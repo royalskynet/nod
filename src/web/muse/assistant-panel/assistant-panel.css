@@ -1,0 +1,116 @@
+.muse-assistant-panel {
+  display: flex;
+  min-height: 0;
+  height: 100%;
+  flex-direction: column;
+  background: var(--muse-surface);
+  color: var(--muse-text);
+}
+
+.muse-assistant-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--muse-border);
+}
+
+.muse-assistant-avatar-mark {
+  display: grid;
+  flex: none;
+  aspect-ratio: 1;
+  padding: 10px;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+
+.muse-assistant-heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.muse-assistant-name {
+  overflow: hidden;
+  color: var(--muse-text);
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muse-assistant-status {
+  overflow: hidden;
+  color: var(--muse-text-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.muse-assistant-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 8px;
+  border-bottom: 1px solid var(--muse-border);
+}
+
+.muse-assistant-tab {
+  min-width: 0;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--muse-surface);
+  color: var(--muse-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+}
+
+.muse-assistant-tab:hover,
+.muse-assistant-tab[aria-selected='true'] {
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+}
+
+.muse-assistant-tab:focus-visible {
+  outline: 2px solid var(--muse-accent);
+  outline-offset: 2px;
+}
+
+.muse-assistant-panels {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.muse-assistant-tabpanel {
+  padding: 12px;
+}
+
+.muse-assistant-tabpanel[hidden] {
+  display: none;
+}
+
+.muse-assistant-section + .muse-assistant-section,
+.muse-assistant-section + .muse-assistant-empty,
+.muse-assistant-empty + .muse-assistant-section {
+  margin-top: 12px;
+}
+
+.muse-assistant-empty {
+  padding: 20px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text-muted);
+  font-size: 13px;
+  text-align: center;
+}
