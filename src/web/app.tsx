@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from './components/icons';
 import { MuseShell } from './muse/shell';
-import { MuseEmptyState } from './muse/empty';
 import { museEnabled } from './muse/enabled';
-import { museRoutes, museView } from './muse/routes';
-import { MuseDesktopToolbar, MuseMobileActions } from './muse/toolbar';
+import { museView } from './muse/routes';
+import { MuseDesktopToolbar } from './muse/toolbar';
+import { MuseCenter, MuseDrawer, MusePanel } from './muse/wiring';
 import './muse/tokens.css';
 import { Chat } from './pages/chat';
 import { Usage } from './pages/usage';
@@ -128,6 +128,7 @@ function Workspace({
   const [collapsed, setCollapsed] = useState(() => readUiPreference('nod.sidebar') !== 'expanded');
   const [toolbarActions, setToolbarActions] = useState<HTMLDivElement | null>(null);
   const [mobileActions, setMobileActions] = useState<HTMLDivElement | null>(null);
+  const setMuseMobileActions = setMobileActions;
   const [mobileHeader, setMobileHeader] = useState(
     () => window.matchMedia?.('(max-width: 640px)').matches ?? false,
   );
@@ -251,14 +252,10 @@ function Workspace({
       <Notice kind={error ? 'error' : 'info'}>{error || 'Reconnecting…'}</Notice>
     </div>
   );
-  const museEmptyTitle = museRoutes[path];
   const museMode = museView(path);
   const museActive = museEnabled();
-  const workspaceMain = (
-    <main id="workspace" className="main-workspace" tabIndex={-1}>
-      <div className="chat-route" hidden={path !== '/'}>
-        {chatContent}
-      </div>
+  const workspaceRoutes = (
+    <>
       {(path === '/usage' || path === '/vault') && (
         <>
           <Usage hidden={path !== '/usage'} />
@@ -277,7 +274,7 @@ function Workspace({
       {!settingsPage(path) &&
         !preparedWorkId(path) &&
         !sidebarItems.some((item) => item.path === path) &&
-        !(museActive && museMode === 'empty') && (
+        !(museActive && museMode !== null) && (
           <div className="empty-state">
             <h1>This page isn’t here.</h1>
             <Button variant="outline" onClick={() => navigate('/')}>
@@ -287,6 +284,14 @@ function Workspace({
           </div>
         )}
       {connectionNotice}
+    </>
+  );
+  const workspaceMain = (
+    <main id="workspace" className="main-workspace" tabIndex={-1}>
+      <div className="chat-route" hidden={path !== '/'}>
+        {chatContent}
+      </div>
+      {workspaceRoutes}
     </main>
   );
   return (
@@ -303,13 +308,16 @@ function Workspace({
             center={
               <>
                 <MuseDesktopToolbar actionsRef={setToolbarActions} />
-                <MuseMobileActions actionsRef={setMobileActions} />
-                {workspaceMain}
-                {museMode === 'empty' && museEmptyTitle && (
-                  <MuseEmptyState title={museEmptyTitle} />
-                )}
+                <MuseCenter
+                  path={path}
+                  chat={chatContent}
+                  workspaceMain={workspaceRoutes}
+                  mobileActionsRef={setMuseMobileActions}
+                />
               </>
             }
+            drawer={<MuseDrawer />}
+            panel={<MusePanel />}
           />
         </div>
       )}
