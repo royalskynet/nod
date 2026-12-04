@@ -5,8 +5,11 @@ NC="$PWD/scripts/no-containers"
 PG_LOG="$NC/pg.log"
 SRV_LOG="$NC/server.log"
 PORT=4377
+PG_TIMEOUT_SECONDS="${BOOT_PG_TIMEOUT_SECONDS:-60}"
+HEALTH_TIMEOUT_SECONDS="${BOOT_HEALTH_TIMEOUT_SECONDS:-90}"
 PG_PID=''
 PG_OWNED=0
+PG_PREEXISTING=0
 SRV_PID=''
 
 kill_tree() {
@@ -31,12 +34,19 @@ cleanup() {
 }
 trap cleanup EXIT
 
+if [ -f "$NC/data/postmaster.pid" ]; then
+  existing_pid="$(sed -n '1p' "$NC/data/postmaster.pid" | tr -d '[:space:]')"
+  if [[ "$existing_pid" =~ ^[0-9]+$ ]] && kill -0 "$existing_pid" 2>/dev/null && ps -p "$existing_pid" -o comm= 2>/dev/null | grep -q postgres; then
+    PG_PREEXISTING=1
+  fi
+fi
+
 : >"$PG_LOG"
 node "$NC/pg.mjs" >"$PG_LOG" 2>&1 &
 PG_PID=$!
 
 DATABASE_URL=''
-for i in $(seq 1 60); do
+for i in $(seq 1 "$PG_TIMEOUT_SECONDS"); do
   line="$(grep '^DATABASE_URL=' "$PG_LOG" | tail -1 || true)"
   if [ -n "$line" ]; then
     DATABASE_URL="${line#DATABASE_URL=}"
@@ -47,15 +57,15 @@ for i in $(seq 1 60); do
     tail -30 "$PG_LOG" >&2
     exit 1
   fi
-  echo "waiting for postgres ($i/60)"
+  echo "waiting for postgres ($i/$PG_TIMEOUT_SECONDS)"
   sleep 1
 done
 if [ -z "$DATABASE_URL" ]; then
-  echo 'postgres did not report a DATABASE_URL within 60 seconds' >&2
+  echo "postgres did not report a DATABASE_URL within $PG_TIMEOUT_SECONDS seconds" >&2
   tail -30 "$PG_LOG" >&2
   exit 1
 fi
-PG_OWNED=1
+if [ "$PG_PREEXISTING" = 0 ]; then PG_OWNED=1; fi
 echo "postgres up: $DATABASE_URL"
 
 TOKEN="$(openssl rand -hex 32)"
@@ -68,7 +78,7 @@ NOD_DATA_ROOT="$NC/nod-data" \
 pnpm exec tsx src/server/index.ts >"$SRV_LOG" 2>&1 &
 SRV_PID=$!
 
-deadline=$((SECONDS+90))
+deadline=$((SECONDS+HEALTH_TIMEOUT_SECONDS))
 while [ "$SECONDS" -lt "$deadline" ]; do
   code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 -H "Authorization: Bearer $TOKEN" "http://127.0.0.1:$PORT/api/health" || true)"
   if [ "$code" = 200 ]; then
