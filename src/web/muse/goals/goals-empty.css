@@ -9,7 +9,7 @@
 
 .muse-goals-empty-card {
   display: flex;
-  width: min(100%, 320px);
+  max-width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 12px;
@@ -28,6 +28,16 @@
 
 .muse-goals-empty-card p {
   margin: 0;
+  color: var(--muse-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muse-goals-empty-slot {
+  padding: 8px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
   color: var(--muse-text-muted);
   font-size: 14px;
   line-height: 1.5;
