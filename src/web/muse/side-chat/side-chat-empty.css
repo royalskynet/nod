@@ -1,0 +1,41 @@
+.muse-side-chat-empty {
+  box-sizing: border-box;
+  width: var(--muse-drawer-w);
+  min-height: 100%;
+  padding: 16px 12px;
+  border-right: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+  color: var(--muse-text);
+}
+
+.muse-side-chat-empty-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.muse-side-chat-empty-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muse-side-chat-empty-copy {
+  margin: 0;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.muse-side-chat-empty-button {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--muse-border);
+  border-radius: 8px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: not-allowed;
+}
