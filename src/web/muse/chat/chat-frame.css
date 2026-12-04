@@ -1,0 +1,53 @@
+.muse-chat-frame {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  background: var(--muse-bg);
+  color: var(--muse-text);
+}
+
+.muse-chat-header {
+  flex: 0 0 auto;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+.muse-chat-stream {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.muse-action-card,
+.muse-browser-handoff {
+  border: 1px solid var(--muse-border);
+  border-radius: 12px;
+  background: var(--muse-surface-raised);
+}
+
+.muse-artifact-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  border-left: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+.muse-composer {
+  flex: 0 0 auto;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
