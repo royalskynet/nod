@@ -1,0 +1,60 @@
+.muse-goals-empty {
+  display: grid;
+  min-height: 100%;
+  place-items: center;
+  padding: 32px;
+  background: var(--muse-bg);
+  color: var(--muse-text);
+}
+
+.muse-goals-empty-card {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px;
+  border: 1px solid var(--muse-border);
+  border-radius: 16px;
+  background: var(--muse-surface);
+  text-align: center;
+}
+
+.muse-goals-empty-card h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.muse-goals-empty-card p {
+  margin: 0;
+  color: var(--muse-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muse-goals-empty-slot {
+  padding: 8px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muse-goals-empty-card button {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  font-size: 14px;
+}
+
+.muse-goals-empty-card button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
