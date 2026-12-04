@@ -1,0 +1,82 @@
+.muse-library-layout {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  background: var(--muse-bg);
+  color: var(--muse-text);
+}
+
+.muse-library-nav {
+  flex: 0 0 var(--muse-library-nav-w);
+  width: var(--muse-library-nav-w);
+  min-width: 0;
+  padding: 16px;
+  border-right: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+  box-sizing: border-box;
+}
+
+.muse-library-main {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.muse-library-controls {
+  flex: none;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+.muse-library-content {
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+}
+
+.muse-library-sharing,
+.muse-library-main > .muse-library-empty {
+  flex: none;
+  padding: 12px 16px;
+  border-top: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+  color: var(--muse-text-muted);
+}
+
+.muse-library-empty {
+  color: var(--muse-text-muted);
+  font-size: 14px;
+}
+
+.muse-library-nav .muse-library-empty {
+  padding: 12px 0;
+}
+
+.muse-artifact-drawer {
+  min-width: 0;
+  overflow: hidden;
+  border-left: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+@media (max-width: 640px) {
+  .muse-library-layout {
+    display: block;
+  }
+
+  .muse-library-nav {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--muse-border);
+  }
+
+  .muse-artifact-drawer {
+    border-left: 0;
+    border-top: 1px solid var(--muse-border);
+  }
+}
