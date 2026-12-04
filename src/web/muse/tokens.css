@@ -3,11 +3,11 @@
   --muse-panel-w: 370px;
   --muse-drawer-w: 200px;
   --muse-library-nav-w: 250px;
-  --muse-bg: #07090f;
-  --muse-surface: #10141d;
-  --muse-surface-raised: #171c27;
-  --muse-border: #262d3a;
-  --muse-text: #f2f5f9;
+  --muse-bg: #181819;
+  --muse-surface: #181819;
+  --muse-surface-raised: #202024;
+  --muse-border: #2c2c31;
+  --muse-text: #ffffff;
   --muse-text-muted: #98a2b3;
   --muse-accent: #8ab4ff;
   --muse-tabbar-h: 64px;
