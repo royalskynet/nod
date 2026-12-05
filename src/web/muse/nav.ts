@@ -3,8 +3,10 @@ import {
   Ellipsis,
   Flag,
   Folder,
+  LayoutGrid,
   Lightbulb,
   List,
+  ListChecks,
   MessageCircle,
   Plus,
   Search,
@@ -47,5 +49,13 @@ export const museTabItems = [
   item('ideas', '/ideas', 'Ideas', Lightbulb),
   item('goals', '/goals', 'Goals', Flag),
   item('library', '/library', 'Library', Folder),
-  item('menu', '/menu', 'Menu', Ellipsis),
+  item('menu', '/menu', 'More', Ellipsis),
+] as const;
+
+export const museAppTabItems = [
+  item('chat', '/', 'Chat', MessageCircle),
+  item('feed', '/feed', 'Feed', List),
+  item('ideas', '/ideas', 'Ideas', Lightbulb),
+  item('goals', '/goals', 'Goals', ListChecks),
+  item('library', '/library', 'Library', LayoutGrid),
 ] as const;

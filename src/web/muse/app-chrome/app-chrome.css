@@ -1,0 +1,178 @@
+.muse-topbar {
+  display: none;
+}
+
+.muse-navdrawer-backdrop,
+.muse-navdrawer {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+}
+
+.muse-navdrawer-backdrop {
+  right: 0;
+  z-index: 40;
+  background: var(--muse-bg);
+  opacity: 0.72;
+}
+
+.muse-navdrawer {
+  z-index: 41;
+  box-sizing: border-box;
+  width: min(300px, 85%);
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border-right: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+.muse-navdrawer-item {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muse-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.muse-navdrawer-item:hover {
+  background: var(--muse-surface-raised);
+}
+
+.muse-navdrawer-item:focus-visible {
+  outline: 2px solid var(--muse-accent);
+  outline-offset: 2px;
+}
+
+.muse-navdrawer-rooms {
+  margin-block: 8px;
+  padding-block: 8px;
+  border-block: 1px solid var(--muse-border);
+}
+
+.muse-frame[data-variant='app'] {
+  position: relative;
+}
+
+@container muse (max-width: 640px) {
+  .muse-frame[data-variant='app'] .muse-topbar {
+    display: grid;
+    box-sizing: border-box;
+    height: calc(60px + env(safe-area-inset-top));
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+    border-bottom: 1px solid var(--muse-border);
+    background: var(--muse-bg);
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-button,
+  .muse-frame[data-variant='app'] .muse-topbar-spacer {
+    width: 44px;
+    height: 44px;
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-button {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--muse-border);
+    border-radius: 50%;
+    background: var(--muse-surface-raised);
+    color: var(--muse-text);
+    cursor: pointer;
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-button:focus-visible {
+    outline: 2px solid var(--muse-accent);
+    outline-offset: 2px;
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-identity {
+    display: flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    justify-self: center;
+    gap: 8px;
+    padding: 4px 14px 4px 4px;
+    border: 1px solid var(--muse-border);
+    border-radius: 999px;
+    background: var(--muse-surface-raised);
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-avatar {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--muse-bg);
+    color: var(--muse-text);
+    font-weight: 600;
+    object-fit: cover;
+  }
+
+  .muse-frame[data-variant='app'] .muse-topbar-name {
+    overflow: hidden;
+    color: var(--muse-text);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .muse-frame[data-variant='app'] .muse-center {
+    box-sizing: border-box;
+    height: calc(100dvh - 60px - env(safe-area-inset-top));
+    padding-bottom: calc(var(--muse-tabbar-h) + 24px + env(safe-area-inset-bottom));
+  }
+
+  .muse-frame[data-variant='app'] .muse-tabbar {
+    position: absolute;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    left: max(12px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    height: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px;
+    border: 1px solid var(--muse-border);
+    border-radius: 999px;
+    background: var(--muse-surface-raised);
+  }
+
+  .muse-frame[data-variant='app'] .muse-tabbar .muse-nav-button {
+    position: relative;
+    min-height: 50px;
+    justify-content: center;
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  .muse-frame[data-variant='app'] .muse-tabbar .muse-nav-button[aria-current='page'] {
+    background: var(--muse-bg);
+    color: var(--muse-text);
+  }
+
+  .muse-frame[data-variant='app'] .muse-tabbar .muse-nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
