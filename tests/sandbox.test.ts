@@ -1004,6 +1004,9 @@ test('self-hosted runtime limits Docker access to unprivileged execution in its 
         const payload = JSON.stringify(body);
         let head = '';
         stream.on('error', reject);
+        stream.on('close', () =>
+          reject(new Error('The runtime proxy closed the connection before responding.')),
+        );
         stream.on('data', function read(chunk) {
           head += chunk.toString();
           if (!head.includes('\r\n\r\n')) return;

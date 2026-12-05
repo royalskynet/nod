@@ -176,11 +176,12 @@ export function createRuntimeProxy({
   const gateway = http.createServer((request, response) => handle(request, response));
   gateway.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy());
-    socket.setTimeout(10_000, () => socket.destroy());
+    socket.setTimeout?.(10_000, () => socket.destroy());
+    if (head.length) socket.unshift(head);
     const response = new http.ServerResponse(request);
     response.assignSocket(socket);
     response.on('finish', () => socket.end());
-    const body = upgradeBody(request, socket, head);
+    const body = upgradeBody(request, socket);
     body.catch(() => {});
     handle(request, response, body);
   });
@@ -190,27 +191,21 @@ export function createRuntimeProxy({
   return gateway;
 }
 
-function upgradeBody(request, socket, head) {
+async function upgradeBody(request, socket) {
   const length = Number(request.headers['content-length'] ?? 0);
   if (!Number.isSafeInteger(length) || length < 0 || length > 65_536)
-    return Promise.reject(new Error('Invalid body length.'));
-  return new Promise((resolve, reject) => {
-    let data = head;
-    const take = (chunk) => {
-      if (chunk) data = Buffer.concat([data, chunk]);
-      if (data.length < length) return;
-      socket.off('data', take);
-      socket.off('end', end);
-      socket.pause();
-      socket.setTimeout(0);
-      if (data.length > length) socket.unshift(data.subarray(length));
-      resolve([data.subarray(0, length)]);
-    };
-    const end = () => reject(new Error('The request body ended early.'));
-    socket.on('data', take);
-    socket.once('end', end);
-    take();
-  });
+    throw new Error('Invalid body length.');
+  const chunks = [];
+  let received = 0;
+  for await (const chunk of request) {
+    received += chunk.length;
+    if (received > 65_536) throw new Error('Request too large.');
+    chunks.push(chunk);
+  }
+  if (received !== length) throw new Error('The request body ended early.');
+  socket.pause();
+  socket.setTimeout?.(0);
+  return chunks;
 }
 
 async function readJson(stream) {
