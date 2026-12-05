@@ -20,6 +20,22 @@ function initials(name: string) {
   return letters.toUpperCase() || '?';
 }
 
+const emptyUpcoming = (
+  <section aria-label="Upcoming">
+    <h2>Upcoming</h2>
+    <p>No scheduled tasks.</p>
+  </section>
+);
+
+const emptyActivity = (
+  <section aria-label="Activity">
+    <h2>Activity</h2>
+    <div data-testid="muse-empty-status" className="muse-assistant-empty">
+      No items yet.
+    </div>
+  </section>
+);
+
 export function MuseAssistantPanel({
   name,
   status,
@@ -54,8 +70,11 @@ export function MuseAssistantPanel({
         </span>
         <span className="muse-assistant-heading">
           <span className="muse-assistant-name">{name}</span>
-          {status ? <span className="muse-assistant-status">{status}</span> : null}
+          <span className="muse-assistant-status">{status ?? 'Status unavailable'}</span>
         </span>
+        <button type="button" aria-label={`Edit ${name}`} disabled>
+          Edit
+        </button>
       </header>
       <div
         data-testid="muse-assistant-tabs"
@@ -92,14 +111,14 @@ export function MuseAssistantPanel({
           >
             {tab.id === 'activity' ? (
               <>
-                {upcoming != null && (
+                {upcoming !== null && (
                   <div data-testid="muse-schedule-run" className="muse-assistant-section">
-                    {upcoming}
+                    {upcoming === undefined ? emptyUpcoming : upcoming}
                   </div>
                 )}
-                {activity != null && (
+                {activity !== null && (
                   <div data-testid="muse-vault-activity" className="muse-assistant-section">
-                    {activity}
+                    {activity === undefined ? emptyActivity : activity}
                   </div>
                 )}
                 {computer != null && (
@@ -107,7 +126,7 @@ export function MuseAssistantPanel({
                     {computer}
                   </div>
                 )}
-                {upcoming == null && activity == null && (
+                {upcoming === null && activity === null && (
                   <div data-testid="muse-empty-status" className="muse-assistant-empty">
                     No items yet.
                   </div>
