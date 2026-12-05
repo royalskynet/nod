@@ -1,6 +1,8 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
+import { MuseSettingsModal } from '../settings/settings-modal';
 import { MuseShell } from '../shell';
+import { MuseCenter, MuseDrawer, MusePanel } from '../wiring';
 import '../../styles.css';
 import '../tokens.css';
 
@@ -28,17 +30,31 @@ function measure() {
   document.body.dataset.museMeasured = '1';
 }
 
+function screenConfig(screen: string | null) {
+  if (screen === 'sidechat') return { path: '/', panel: true, drawer: true };
+  if (screen === 'feed') return { path: '/feed', panel: false, drawer: false };
+  if (screen === 'goals') return { path: '/goals', panel: false, drawer: false };
+  if (screen === 'library' || screen === 'library_mobile')
+    return { path: '/library', panel: false, drawer: false };
+  if (screen === 'settings') return { path: '/settings', panel: false, drawer: false };
+  return { path: '/', panel: true, drawer: false };
+}
+
+const config = screenConfig(new URLSearchParams(location.search).get('screen'));
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root.');
 const root = createRoot(rootElement);
 flushSync(() => {
   root.render(
-    <MuseShell
-      path="/"
-      center={<div>Center fixture</div>}
-      panel={<div>Panel fixture</div>}
-      drawer={<div>Drawer fixture</div>}
-    />,
+    <>
+      <MuseShell
+        path={config.path}
+        center={<MuseCenter path={config.path} chat={null} workspaceMain={null} />}
+        panel={config.panel ? <MusePanel /> : undefined}
+        drawer={config.drawer ? <MuseDrawer /> : undefined}
+      />
+      {config.path === '/settings' ? <MuseSettingsModal open onClose={() => {}} /> : null}
+    </>,
   );
 });
 measure();

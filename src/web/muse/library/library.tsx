@@ -18,7 +18,11 @@ export function MuseLibraryLayout({
 }: MuseLibraryLayoutProps) {
   return (
     <div className="muse-library-layout">
-      <aside className="muse-library-nav" aria-label="Library categories">
+      <aside
+        data-testid="muse-library-nav"
+        className="muse-library-nav"
+        aria-label="Library categories"
+      >
         {categories ?? (
           <div data-testid="muse-empty-library-categories" className="muse-library-empty">
             No categories yet.
