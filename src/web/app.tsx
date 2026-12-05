@@ -1,5 +1,11 @@
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from './components/icons';
+import { MuseShell } from './muse/shell';
+import { museEnabled } from './muse/enabled';
+import { museView } from './muse/routes';
+import { MuseDesktopToolbar } from './muse/toolbar';
+import { MuseCenter, MuseDrawer, MusePanel } from './muse/wiring';
+import './muse/tokens.css';
 import { Chat } from './pages/chat';
 import { Usage } from './pages/usage';
 import { Vault } from './pages/vault';
@@ -122,6 +128,7 @@ function Workspace({
   const [collapsed, setCollapsed] = useState(() => readUiPreference('nod.sidebar') !== 'expanded');
   const [toolbarActions, setToolbarActions] = useState<HTMLDivElement | null>(null);
   const [mobileActions, setMobileActions] = useState<HTMLDivElement | null>(null);
+  const setMuseMobileActions = setMobileActions;
   const [mobileHeader, setMobileHeader] = useState(
     () => window.matchMedia?.('(max-width: 640px)').matches ?? false,
   );
@@ -196,121 +203,163 @@ function Workspace({
   function toggleSidebar() {
     setCollapsed((value) => !value);
   }
-  return (
-    <div
-      className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''} ${entering ? 'shell-entering' : ''} ${settingsPage(path) ? 'settings-open' : ''}`}
-    >
-      <a href="#workspace" className="skip-link">
-        Skip to content
-      </a>
-      {desktopSettingsAvailable() && <DesktopToolbar actionsRef={setToolbarActions} />}
-      {!settingsPage(path) && (
-        <Sidebar
-          path={path}
-          unreadCount={unread.count}
-          unreadPending={unread.pending}
-          presence={
-            !connected
-              ? undefined
-              : state?.turns[0]?.status === 'waiting' ||
-                  state?.tasks?.some((task) => task.status === 'needs_you')
-                ? 'waiting'
-                : state?.activity?.some((item) => !item.background)
-                  ? 'working'
-                  : undefined
-          }
-          onToggle={toggleSidebar}
-          onNavigate={navigate}
-          account={account}
-          actionsRef={setMobileActions}
-        />
-      )}
-      <div className="workspace-frame">
-        {!settingsPage(path) && <SidebarToggle collapsed={collapsed} onToggle={toggleSidebar} />}
-        <div className="workspace-body">
-          <main id="workspace" className="main-workspace" tabIndex={-1}>
-            <div className="chat-route" hidden={path !== '/'}>
-              {state ? (
-                <Chat
-                  turnTraces={session.capabilities.turnTraces === true}
-                  onReset={
-                    session.capabilities.turnTraces === true
-                      ? (threadId) => resetConversation(threadId, true)
-                      : undefined
-                  }
-                  ownerId={session.user!.id}
-                  state={state}
-                  streams={streams}
-                  connected={connected}
-                  refresh={refresh}
-                  initialFocusMessageId={pendingMessageFocus}
-                  onReturnToMemory={onReturnToMemory}
-                  toolbarActions={
-                    path === '/'
-                      ? !desktopSettingsAvailable() && mobileHeader
-                        ? mobileActions
-                        : toolbarActions
-                      : null
-                  }
-                  visible={path === '/'}
-                  readCursor={unread.cursor}
-                  readUnavailable={unread.unavailable}
-                  onReadLatest={unread.markRead}
-                  onFeedback={onFeedback}
-                  onDismissFeedbackDiscovery={onDismissFeedbackDiscovery}
-                  requestedMessage={chatRequests[0]}
-                  onRequestHandled={(id) =>
-                    setChatRequests((current) => current.filter((request) => request.id !== id))
-                  }
-                />
-              ) : error ? (
-                <div className="initial-loading">
-                  <Notice>{error}</Notice>
-                  <Button variant="outline" onClick={() => void refresh()}>
-                    Try again
-                  </Button>
-                </div>
-              ) : (
-                <ChatSkeleton />
-              )}
-            </div>
-            {(path === '/usage' || path === '/vault') && (
-              <>
-                <Usage hidden={path !== '/usage'} />
-                <Vault hidden={path !== '/vault'} />
-              </>
-            )}
-            {path === '/apps' && (
-              <Apps key={session.user!.id} configuration={state?.configuration} onAsk={askInChat} />
-            )}
-            {path === '/channels' && <Channels />}
-            {path === '/tasks' && (
-              <Scheduled onAsk={askInChat} activity={connected ? state?.activity : undefined} />
-            )}
-            {preparedWorkId(path) && <PreparedWork key={path} id={preparedWorkId(path)!} />}
-            {settings}
-            {!settingsPage(path) &&
-              !preparedWorkId(path) &&
-              !sidebarItems.some((item) => item.path === path) && (
-                <div className="empty-state">
-                  <h1>This page isn’t here.</h1>
-                  <Button variant="outline" onClick={() => navigate('/')}>
-                    <ArrowLeft size={16} />
-                    Back to chat
-                  </Button>
-                </div>
-              )}
-            {state && (error || !connected) && (
-              <div className="connection-notice">
-                <Notice kind={error ? 'error' : 'info'}>{error || 'Reconnecting…'}</Notice>
-              </div>
-            )}
-          </main>
-        </div>
-      </div>
+
+  const chatContent = state ? (
+    <Chat
+      turnTraces={session.capabilities.turnTraces === true}
+      onReset={
+        session.capabilities.turnTraces === true
+          ? (threadId) => resetConversation(threadId, true)
+          : undefined
+      }
+      ownerId={session.user!.id}
+      state={state}
+      streams={streams}
+      connected={connected}
+      refresh={refresh}
+      initialFocusMessageId={pendingMessageFocus}
+      onReturnToMemory={onReturnToMemory}
+      toolbarActions={
+        path === '/'
+          ? !desktopSettingsAvailable() && mobileHeader
+            ? mobileActions
+            : toolbarActions
+          : null
+      }
+      visible={path === '/'}
+      readCursor={unread.cursor}
+      readUnavailable={unread.unavailable}
+      onReadLatest={unread.markRead}
+      onFeedback={onFeedback}
+      onDismissFeedbackDiscovery={onDismissFeedbackDiscovery}
+      requestedMessage={chatRequests[0]}
+      onRequestHandled={(id) =>
+        setChatRequests((current) => current.filter((request) => request.id !== id))
+      }
+    />
+  ) : error ? (
+    <div className="initial-loading">
+      <Notice>{error}</Notice>
+      <Button variant="outline" onClick={() => void refresh()}>
+        Try again
+      </Button>
+    </div>
+  ) : (
+    <ChatSkeleton />
+  );
+  const connectionNotice = state && (error || !connected) && (
+    <div className="connection-notice">
+      <Notice kind={error ? 'error' : 'info'}>{error || 'Reconnecting…'}</Notice>
     </div>
   );
+  const museMode = museView(path);
+  const museActive = museEnabled();
+  const workspaceRoutes = (
+    <>
+      {(path === '/usage' || path === '/vault') && (
+        <>
+          <Usage hidden={path !== '/usage'} />
+          <Vault hidden={path !== '/vault'} />
+        </>
+      )}
+      {path === '/apps' && (
+        <Apps key={session.user!.id} configuration={state?.configuration} onAsk={askInChat} />
+      )}
+      {path === '/channels' && <Channels />}
+      {path === '/tasks' && (
+        <Scheduled onAsk={askInChat} activity={connected ? state?.activity : undefined} />
+      )}
+      {preparedWorkId(path) && <PreparedWork key={path} id={preparedWorkId(path)!} />}
+      {settings}
+      {!settingsPage(path) &&
+        !preparedWorkId(path) &&
+        !sidebarItems.some((item) => item.path === path) &&
+        !(museActive && museMode !== null) && (
+          <div className="empty-state">
+            <h1>This page isn’t here.</h1>
+            <Button variant="outline" onClick={() => navigate('/')}>
+              <ArrowLeft size={16} />
+              Back to chat
+            </Button>
+          </div>
+        )}
+      {connectionNotice}
+    </>
+  );
+  const workspaceMain = (
+    <main id="workspace" className="main-workspace" tabIndex={-1}>
+      <div className="chat-route" hidden={path !== '/'}>
+        {chatContent}
+      </div>
+      {workspaceRoutes}
+    </main>
+  );
+  return (
+    <>
+      {museEnabled() && (
+        <div
+          className={`app-shell muse-app-shell sidebar-collapsed ${entering ? 'shell-entering' : ''} ${settingsPage(path) ? 'settings-open' : ''}`}
+        >
+          <a href="#workspace" className="skip-link">
+            Skip to content
+          </a>
+          <MuseShell
+            path={path}
+            center={
+              <>
+                <MuseDesktopToolbar actionsRef={setToolbarActions} />
+                <MuseCenter
+                  path={path}
+                  chat={chatContent}
+                  workspaceMain={workspaceRoutes}
+                  mobileActionsRef={setMuseMobileActions}
+                />
+              </>
+            }
+            drawer={<MuseDrawer />}
+            panel={<MusePanel />}
+          />
+        </div>
+      )}
+      {!museActive && (
+        <div
+          className={`app-shell ${collapsed ? 'sidebar-collapsed' : ''} ${entering ? 'shell-entering' : ''} ${settingsPage(path) ? 'settings-open' : ''}`}
+        >
+          <a href="#workspace" className="skip-link">
+            Skip to content
+          </a>
+          {desktopSettingsAvailable() && <DesktopToolbar actionsRef={setToolbarActions} />}
+          {!settingsPage(path) && (
+            <Sidebar
+              path={path}
+              unreadCount={unread.count}
+              unreadPending={unread.pending}
+              presence={
+                !connected
+                  ? undefined
+                  : state?.turns[0]?.status === 'waiting' ||
+                      state?.tasks?.some((task) => task.status === 'needs_you')
+                    ? 'waiting'
+                    : state?.activity?.some((item) => !item.background)
+                      ? 'working'
+                      : undefined
+              }
+              onToggle={toggleSidebar}
+              onNavigate={navigate}
+              account={account}
+              actionsRef={setMobileActions}
+            />
+          )}
+          <div className="workspace-frame">
+            {!settingsPage(path) && <SidebarToggle collapsed={collapsed} onToggle={toggleSidebar} />}
+            <div className="workspace-body">{workspaceMain}</div>
+          </div>
+        </div>
+      )}
+    </>
+  );
 }
+
 function BrowserNotificationWindow({
   ownerId,
   onFocusMessage,

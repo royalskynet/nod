@@ -12,15 +12,14 @@ const user = 'postgres';
 const password = 'password';
 
 if (process.argv[2] === 'stop') {
-  const pid = Number.parseInt(
-    (await readFile(join(dataDir, 'postmaster.pid'), 'utf8').catch(() => '')).split('\n')[0],
-    10,
+  const pid = Math.trunc(
+    Number((await readFile(join(dataDir, 'postmaster.pid'), 'utf8').catch(() => '')).split('\n')[0]),
   );
   let comm = '';
   try {
     comm = execFileSync('ps', ['-p', String(pid), '-o', 'comm='], { encoding: 'utf8' });
   } catch {}
-  if (Number.isInteger(pid) && comm.includes('postgres')) {
+  if (Number.isInteger(pid) && pid > 0 && comm.includes('postgres')) {
     try {
       process.kill(pid, 'SIGTERM');
     } catch {}

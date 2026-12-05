@@ -1,0 +1,176 @@
+.muse-settings-modal {
+  display: none;
+  max-width: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--muse-border);
+  border-radius: 16px;
+  background: var(--muse-surface);
+  color: var(--muse-text);
+}
+
+.muse-settings-modal[open] {
+  display: flex;
+}
+
+.muse-settings-modal::backdrop {
+  background: color-mix(in srgb, var(--muse-bg) 84%, transparent);
+}
+
+.muse-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--muse-border);
+  background: var(--muse-surface);
+}
+
+.muse-settings-header h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muse-settings-close {
+  padding: 7px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 8px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.muse-settings-close:hover {
+  border-color: var(--muse-accent);
+}
+
+.muse-settings-close:focus-visible,
+.muse-settings-nav-button:focus-visible {
+  outline: 2px solid var(--muse-accent);
+  outline-offset: 2px;
+}
+
+.muse-settings-body {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+}
+
+.muse-settings-nav {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px;
+  border-right: 1px solid var(--muse-border);
+  background: var(--muse-bg);
+}
+
+.muse-settings-nav-button {
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.muse-settings-nav-button:hover,
+.muse-settings-nav-button.is-active {
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+}
+
+.muse-settings-content {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  padding: 20px;
+  background: var(--muse-surface);
+}
+
+.muse-settings-card {
+  min-height: 100%;
+  padding: 20px;
+  border: 1px solid var(--muse-border);
+  border-radius: 12px;
+  background: var(--muse-surface-raised);
+}
+
+.muse-settings-general-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface);
+}
+
+.muse-settings-general-slot + .muse-settings-general-slot {
+  margin-top: 12px;
+}
+
+.muse-settings-general-slot h3 {
+  margin: 0;
+  color: var(--muse-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muse-settings-general-slot p {
+  margin: 4px 0 0;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.muse-settings-general-slot button {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--muse-border);
+  border-radius: 8px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 13px;
+}
+
+.muse-settings-empty,
+.muse-settings-wallet-empty p {
+  margin: 0;
+  color: var(--muse-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muse-settings-wallet-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.muse-settings-wallet-empty h3 {
+  margin: 0;
+  color: var(--muse-text);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}

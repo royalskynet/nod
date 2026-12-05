@@ -176,11 +176,12 @@ export function createRuntimeProxy({
   const gateway = http.createServer((request, response) => handle(request, response));
   gateway.on('upgrade', (request, socket, head) => {
     socket.on('error', () => socket.destroy());
-    socket.setTimeout(10_000, () => socket.destroy());
+    socket.setTimeout?.(10_000, () => socket.destroy());
+    if (head.length) socket.unshift(head);
     const response = new http.ServerResponse(request);
     response.assignSocket(socket);
     response.on('finish', () => socket.end());
-    const body = upgradeBody(request, socket, head);
+    const body = upgradeBody(request, socket);
     body.catch(() => {});
     handle(request, response, body);
   });
@@ -190,26 +191,79 @@ export function createRuntimeProxy({
   return gateway;
 }
 
-function upgradeBody(request, socket, head) {
+export async function upgradeBody(request, socket) {
   const length = Number(request.headers['content-length'] ?? 0);
   if (!Number.isSafeInteger(length) || length < 0 || length > 65_536)
-    return Promise.reject(new Error('Invalid body length.'));
+    throw new Error('Invalid body length.');
   return new Promise((resolve, reject) => {
-    let data = head;
-    const take = (chunk) => {
-      if (chunk) data = Buffer.concat([data, chunk]);
-      if (data.length < length) return;
-      socket.off('data', take);
-      socket.off('end', end);
-      socket.pause();
-      socket.setTimeout(0);
-      if (data.length > length) socket.unshift(data.subarray(length));
-      resolve([data.subarray(0, length)]);
+    const chunks = [];
+    let received = 0;
+    let requestReceived = 0;
+    let socketReceived = 0;
+    let completionScheduled = false;
+    let settled = false;
+    const cleanup = () => {
+      request.off('data', fromRequest);
+      request.off('error', requestFailed);
+      socket.off('data', fromSocket);
+      socket.off('end', endedEarly);
+      socket.off('close', endedEarly);
+      socket.off('error', socketFailed);
     };
-    const end = () => reject(new Error('The request body ended early.'));
-    socket.on('data', take);
-    socket.once('end', end);
-    take();
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      socket.pause();
+      socket.setTimeout?.(0);
+      resolve(chunks);
+    };
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    };
+    const add = (chunk, source) => {
+      if (settled) return;
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      if (source === 'request') requestReceived += bytes.length;
+      else socketReceived += bytes.length;
+      received += bytes.length;
+      if (
+        bytes.length > 65_536 ||
+        requestReceived > 65_536 ||
+        socketReceived > 65_536 ||
+        received > length
+      ) {
+        fail(new Error('Request too large.'));
+        return;
+      }
+      chunks.push(bytes);
+      if (received === length && !completionScheduled) {
+        completionScheduled = true;
+        setImmediate(() => {
+          if (!settled && received === length) finish();
+        });
+      }
+    };
+    const fromRequest = (chunk) => add(chunk, 'request');
+    const fromSocket = (chunk) => add(chunk, 'socket');
+    const endedEarly = () => {
+      if (!settled && received !== length) fail(new Error('The request body ended early.'));
+    };
+    const requestFailed = (error) => fail(error);
+    const socketFailed = (error) => fail(error);
+    if (length === 0) {
+      finish();
+      return;
+    }
+    request.on('data', fromRequest);
+    request.on('error', requestFailed);
+    socket.on('data', fromSocket);
+    socket.on('end', endedEarly);
+    socket.on('close', endedEarly);
+    socket.on('error', socketFailed);
   });
 }
 
