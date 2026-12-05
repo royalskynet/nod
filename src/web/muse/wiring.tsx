@@ -3,7 +3,9 @@ import { MuseAssistantPanel } from './assistant-panel';
 import { MuseChatFrame } from './chat/chat-frame';
 import { MuseEmptyState } from './empty';
 import { MuseFeed, MuseIdeas } from './feed';
+import type { MuseFeedCard } from './feed/muse-feed';
 import { MuseGoalsEmpty } from './goals/goals-empty';
+import type { MuseGoalRow } from './goals/goals-empty';
 import { MuseLibraryLayout } from './library/library';
 import { museRoutes, museView } from './routes';
 import { MuseSideChatEmpty } from './side-chat/side-chat-empty';
@@ -14,18 +16,22 @@ export function MuseCenter({
   chat,
   workspaceMain,
   mobileActionsRef,
+  feedCards = [],
+  goalRows = [],
 }: {
   path: string;
   chat: ReactNode;
   workspaceMain: ReactNode;
   mobileActionsRef?: Ref<HTMLDivElement>;
+  feedCards?: MuseFeedCard[];
+  goalRows?: MuseGoalRow[];
 }) {
   const view = museView(path);
 
   let routeContent: ReactNode = null;
-  if (view === 'feed') routeContent = <MuseFeed cards={[]} />;
+  if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
   else if (view === 'ideas') routeContent = <MuseIdeas />;
-  else if (view === 'goals') routeContent = <MuseGoalsEmpty />;
+  else if (view === 'goals') routeContent = <MuseGoalsEmpty rows={goalRows} />;
   else if (view === 'library') routeContent = <MuseLibraryLayout content={null} />;
 
   const emptyState =

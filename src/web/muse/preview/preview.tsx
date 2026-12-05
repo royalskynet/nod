@@ -49,7 +49,28 @@ flushSync(() => {
     <>
       <MuseShell
         path={config.path}
-        center={<MuseCenter path={config.path} chat={null} workspaceMain={null} />}
+        center={
+          <MuseCenter
+            path={config.path}
+            chat={null}
+            workspaceMain={null}
+            feedCards={[
+              {
+                id: 'preview-feed-structure',
+                title: 'Feed',
+                summary: 'Updates and suggested actions appear here.',
+                time: 'Now',
+              },
+            ]}
+            goalRows={[
+              {
+                id: 'preview-goal-structure',
+                title: 'Goal',
+                detail: 'Progress and next steps appear here.',
+              },
+            ]}
+          />
+        }
         panel={config.panel ? <MusePanel /> : undefined}
         drawer={config.drawer ? <MuseDrawer /> : undefined}
       />

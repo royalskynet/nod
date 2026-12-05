@@ -1,6 +1,6 @@
 import './muse-feed.css';
 
-type MuseFeedCard = {
+export type MuseFeedCard = {
   id: string;
   title: string;
   summary: string;
