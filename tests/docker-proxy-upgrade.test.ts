@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import http from 'node:http';
-import { connect, type Socket } from 'node:net';
+import { connect } from 'node:net';
+import type { Duplex } from 'node:stream';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
-import { upgradeBody } from '../deployment/self-host/docker-proxy.mjs';
+const proxyModule = '../deployment/self-host/docker-proxy.mjs';
+const { upgradeBody } = (await import(proxyModule)) as {
+  upgradeBody(request: http.IncomingMessage, socket: Duplex): Promise<Buffer[]>;
+};
 
 async function collectUpgradeBody({
   body,
@@ -20,13 +24,13 @@ async function collectUpgradeBody({
   omitContentLength?: boolean;
 }) {
   const server = http.createServer();
-  let capture!: (value: { result: Promise<Buffer>; socket: Socket }) => void;
-  const upgraded = new Promise<{ result: Promise<Buffer>; socket: Socket }>((resolve) => {
+  let capture!: (value: { result: Promise<Buffer>; socket: Duplex }) => void;
+  const upgraded = new Promise<{ result: Promise<Buffer>; socket: Duplex }>((resolve) => {
     capture = resolve;
   });
   server.on('upgrade', (request, socket, head) => {
     if (head.length) socket.unshift(head);
-    const result = upgradeBody(request, socket).then((chunks) => Buffer.concat(chunks));
+    const result = upgradeBody(request, socket).then((chunks: Buffer[]) => Buffer.concat(chunks));
     result.catch(() => {});
     capture({ result, socket });
   });
