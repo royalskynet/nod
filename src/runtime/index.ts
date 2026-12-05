@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 import { Value } from '@sinclair/typebox/value';
-import { Kind, Type } from '@sinclair/typebox';
+import { Kind, Type, type TSchema } from '@sinclair/typebox';
 import type {
   Agent,
   AgentEvent,
@@ -58,6 +58,8 @@ import type { ReplyDelivery, Turn } from './turn.ts';
 import type { ExecutionScope, WorkspaceCommandRecord } from '../shared/execution.ts';
 import type { MemoryBrief } from '../ports/memory-recall.ts';
 import { delimit } from './untrusted.ts';
+import type { HostTool } from '../ports/host-tools.ts';
+import { hostTools, isHostTool } from './host-tools.ts';
 
 const imageBytes = (5 * 1024 * 1024 * 3) / 4;
 const invalidToolCall =
@@ -301,6 +303,7 @@ export function createAgentRuntime(dependencies: {
   skills?: SkillLibrary;
   documentation?: Documentation;
   flights?: FlightSearch;
+  hostTools?: readonly HostTool[];
   redactError?(text: string): string;
   redactCommand?(text: string): string;
   observe?(turnId: string, event: RuntimeObservation): void;
@@ -322,6 +325,7 @@ export function createAgentRuntime(dependencies: {
   ): Promise<string | undefined>;
 }) {
   const { agent, computer, skills } = dependencies;
+  const providedHostTools = hostTools(dependencies.hostTools ?? []);
   const activeTurns = new Map<string, { abort(): void; done: Promise<void> }>();
   let disposed = false;
   let disposal: Promise<void> | undefined;
@@ -801,7 +805,7 @@ export function createAgentRuntime(dependencies: {
               ),
             );
           const notice =
-            output === confirmationNotice ||
+            (!isHostTool(name) && output === confirmationNotice) ||
             (name === 'browser_run' &&
               typeof output === 'object' &&
               output !== null &&
@@ -810,7 +814,7 @@ export function createAgentRuntime(dependencies: {
           if (
             !nested &&
             !notice &&
-            (delimitedTools.has(name) || name.startsWith('mcp__') || catalogResult)
+            (delimitedTools.has(name) || name.startsWith('mcp__') || catalogResult || isHostTool(name))
           )
             result = delimit(
               name,
@@ -1001,6 +1005,16 @@ export function createAgentRuntime(dependencies: {
         [
           ...nodTools(turn, skills, dependencies.documentation, dependencies.flights),
           ...(context.proactivity ? [] : connectedTools(turn)),
+          ...(context.proactivity
+            ? []
+            : providedHostTools.map((tool) => ({
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters as TSchema,
+                eager: tool.eager,
+                companions: undefined,
+                execute: (args: Record<string, unknown>) => tool.execute(args, context.signal),
+              }))),
         ]
           .filter(
             (tool) =>
@@ -1038,7 +1052,9 @@ export function createAgentRuntime(dependencies: {
               description,
               parameters,
               ...(eager ? { eager: true } : {}),
-              ...(tool.companions ? { companions: tool.companions } : {}),
+              ...((tool as Partial<Pick<AgentTool, 'companions'>>).companions
+                ? { companions: (tool as Partial<Pick<AgentTool, 'companions'>>).companions }
+                : {}),
               ...(deferred ? { deferred } : {}),
               parallel: Boolean(deferred) || parallelTools.has(name),
               ...(name === 'send_message' || name === 'react_to_message' ? { early: true } : {}),
