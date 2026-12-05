@@ -90,6 +90,75 @@ const libraryContent = (
   </div>
 );
 
+const settingsExtraCategories = [
+  { key: 'browser', label: 'Browser' },
+  { key: 'vault', label: 'Vault' },
+  { key: 'permissions', label: 'Permissions' },
+  { key: 'channels', label: 'Channels' },
+  { key: 'devices', label: 'Devices' },
+  { key: 'dataControls', label: 'Data controls' },
+  { key: 'voiceAvatar', label: 'Voice & avatar' },
+  { key: 'support', label: 'Help & support' },
+  { key: 'legal', label: 'Legal' },
+  { key: 'signOut', label: 'Sign out' },
+];
+
+const settingsGeneral = (
+  <>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-meta-account">
+      <div>
+        <h3 id="muse-preview-meta-account">Meta account</h3>
+        <p>Password, account security, and personal details.</p>
+      </div>
+      <button type="button" disabled>
+        Open
+      </button>
+    </section>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-usage">
+      <div>
+        <h3 id="muse-preview-usage">Usage</h3>
+        <p>Plan usage and reset dates appear here.</p>
+      </div>
+    </section>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-upgrade">
+      <div>
+        <h3 id="muse-preview-upgrade">Upgrade</h3>
+        <p>Plan upgrade options appear here.</p>
+      </div>
+      <button type="button" disabled>
+        Upgrade
+      </button>
+    </section>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-invite">
+      <div>
+        <h3 id="muse-preview-invite">Redeem invite code</h3>
+        <p>Enter an invitation code to activate it.</p>
+      </div>
+      <button type="button" disabled>
+        Redeem
+      </button>
+    </section>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-language">
+      <div>
+        <h3 id="muse-preview-language">Language</h3>
+        <p>Choose the display language.</p>
+      </div>
+      <button type="button" disabled>
+        System
+      </button>
+    </section>
+    <section className="muse-settings-general-slot" aria-labelledby="muse-preview-appearance">
+      <div>
+        <h3 id="muse-preview-appearance">Appearance</h3>
+        <p>Choose the interface theme.</p>
+      </div>
+      <button type="button" disabled>
+        System
+      </button>
+    </section>
+  </>
+);
+
 const config = screenConfig(new URLSearchParams(location.search).get('screen'));
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root.');
@@ -127,7 +196,14 @@ flushSync(() => {
         panel={config.panel ? <MusePanel /> : undefined}
         drawer={config.drawer ? <MuseDrawer /> : undefined}
       />
-      {config.path === '/settings' ? <MuseSettingsModal open onClose={() => {}} /> : null}
+      {config.path === '/settings' ? (
+        <MuseSettingsModal
+          open
+          onClose={() => {}}
+          general={settingsGeneral}
+          extraCategories={settingsExtraCategories}
+        />
+      ) : null}
     </>,
   );
 });

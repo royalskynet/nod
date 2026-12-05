@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './settings.css';
 
-type MuseSettingsCategory = 'general' | 'usage' | 'connectors' | 'wallet';
+type MuseSettingsCategory = string;
 
 export type MuseSettingsModalProps = {
   open: boolean;
@@ -10,6 +10,7 @@ export type MuseSettingsModalProps = {
   general?: ReactNode;
   usage?: ReactNode;
   connectors?: ReactNode;
+  extraCategories?: Array<{ key: string; label: string }>;
 };
 
 const categories: Array<{ key: MuseSettingsCategory; label: string }> = [
@@ -25,6 +26,7 @@ export function MuseSettingsModal({
   general,
   usage,
   connectors,
+  extraCategories = [],
 }: MuseSettingsModalProps) {
   const [category, setCategory] = useState<MuseSettingsCategory>('general');
   const dialog = useRef<HTMLDialogElement>(null);
@@ -50,6 +52,8 @@ export function MuseSettingsModal({
   if (!open) return null;
 
   const empty = <p className="muse-settings-empty">No items yet.</p>;
+  const allCategories = [...categories, ...extraCategories];
+  const activeCategory = allCategories.find((item) => item.key === category) ?? categories[0];
 
   return createPortal(
     <dialog
@@ -92,7 +96,7 @@ export function MuseSettingsModal({
           className="muse-settings-nav"
           aria-label="Settings categories"
         >
-          {categories.map((item) => (
+          {allCategories.map((item) => (
             <button
               key={item.key}
               type="button"
@@ -142,6 +146,14 @@ export function MuseSettingsModal({
                 <h3>Wallet</h3>
                 <p>No payment methods yet.</p>
               </div>
+            </section>
+          ) : null}
+          {!['general', 'usage', 'connectors', 'wallet'].includes(category) ? (
+            <section
+              className="muse-settings-card"
+              aria-label={`${activeCategory.label} settings`}
+            >
+              {empty}
             </section>
           ) : null}
         </div>
