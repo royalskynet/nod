@@ -105,7 +105,7 @@ test('MuseShell renders optional panel and drawer only when supplied', async (t)
 
 test('museView routes navigation destinations without taking over existing pages', () => {
   assert.equal(museView('/'), 'chat');
-  assert.equal(museView('/ideas'), 'empty');
+  assert.equal(museView('/ideas'), 'ideas');
   assert.equal(museView('/apps'), null);
   assert.equal(museView('/settings'), null);
   const items = [...musePrimaryNavItems, ...museSecondaryNavItems, ...museTabItems];
