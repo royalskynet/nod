@@ -36,6 +36,7 @@ import {
   type ToolDefinition,
 } from '@earendil-works/pi-coding-agent';
 import { createPiModelRuntime } from './models.ts';
+import { webBackendResult } from './web-backend.ts';
 import { createTurnFallback, modelKey } from './fallback.ts';
 import { modelContext } from './context.ts';
 import { createContextOutput, toolOutputReference } from './context-output.ts';
@@ -43,6 +44,7 @@ import { audioContext, audioEntries, audioMessage, readsNativeAudio } from './au
 import { modelFailure, piModelTrace, recordPiModelCall } from './traces.ts';
 import type { ModelTraces } from '../../ports/traces.ts';
 import type { ModelAccess } from '../../ports/models.ts';
+import type { WebResearch } from '../../ports/web-research.ts';
 import type { Agent, AgentEvent, AgentToolResult } from '../../ports/agent.ts';
 import {
   closeInterruptedCalls,
@@ -488,6 +490,7 @@ export function createPiAgent(options: {
   configRoot?: string;
   createSession?: typeof createAgentSession;
   traces?: ModelTraces;
+  web?: WebResearch;
 }): Agent {
   configureWebAccess(options.configRoot ?? join(tmpdir(), 'nod-pi'));
   const active = new Map<
@@ -1082,15 +1085,22 @@ export function createPiAgent(options: {
                         workspaceOutputs(
                           () =>
                             web
-                              ? webRequests.run(connections, () =>
-                                  registered.definition.execute(
+                              ? webRequests.run(connections, async () => {
+                                  const backendResult = await webBackendResult(
+                                    name,
+                                    args as Record<string, unknown>,
+                                    options.web,
+                                    signal,
+                                  );
+                                  if (backendResult) return backendResult;
+                                  return registered.definition.execute(
                                     id,
                                     args,
                                     signal,
                                     onUpdate,
                                     context,
-                                  ),
-                                )
+                                  );
+                                })
                               : registered.definition.execute(id, args, signal, onUpdate, context),
                           input.workspace,
                           signal,

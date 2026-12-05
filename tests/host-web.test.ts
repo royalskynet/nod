@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createLadderSearch, LadderUnavailable } from '../src/providers/ladder-search/index.ts';
+import { webBackendResult } from '../src/providers/pi/web-backend.ts';
 
 async function fakeCli(script: string) {
   const directory = await mkdtemp(join(tmpdir(), 'nod-host-web-'));
@@ -233,4 +234,65 @@ test('startup errors redact command and environment paths while preserving the c
     else process.env.HOME = savedHome;
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('web backend result falls back when the ladder backend throws', async () => {
+  const backend = {
+    search: async () => {
+      throw new Error('synthetic failure');
+    },
+    read: async () => {
+      throw new Error('synthetic failure');
+    },
+  };
+  assert.equal(await webBackendResult('web_search', { query: 'synthetic' }, backend), undefined);
+  assert.equal(
+    await webBackendResult('fetch_content', { url: 'https://example.com/a' }, backend),
+    undefined,
+  );
+});
+
+test('web backend result ignores tools outside web search and content fetch', async () => {
+  let calls = 0;
+  const backend = {
+    search: async () => {
+      calls += 1;
+      return [];
+    },
+    read: async () => {
+      calls += 1;
+      return [];
+    },
+  };
+  assert.equal(
+    await webBackendResult('get_search_content', { query: 'synthetic' }, backend),
+    undefined,
+  );
+  assert.equal(await webBackendResult('code_search', { query: 'synthetic' }, backend), undefined);
+  assert.equal(calls, 0);
+});
+
+test('web backend result rejects single and plural fields with swapped shapes', async () => {
+  let calls = 0;
+  const backend = {
+    search: async () => {
+      calls += 1;
+      return [];
+    },
+    read: async () => {
+      calls += 1;
+      return [];
+    },
+  };
+  assert.equal(await webBackendResult('web_search', { query: ['alpha'] }, backend), undefined);
+  assert.equal(await webBackendResult('web_search', { queries: 'alpha' }, backend), undefined);
+  assert.equal(
+    await webBackendResult('fetch_content', { url: ['https://example.com/a'] }, backend),
+    undefined,
+  );
+  assert.equal(
+    await webBackendResult('fetch_content', { urls: 'https://example.com/a' }, backend),
+    undefined,
+  );
+  assert.equal(calls, 0);
 });

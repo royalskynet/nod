@@ -115,6 +115,7 @@ import { createModelService, endpointAddress, modelKeyCredential } from './model
 import { createIntegrationBrowser } from './integration-browser.ts';
 import { createIntegrationIdentityCheckpoint } from './integration-identity.ts';
 import { createPiAgent } from '../providers/pi/index.ts';
+import { createLadderSearch } from '../providers/ladder-search/index.ts';
 import { createSkillLibrary } from '../providers/pi/skills.ts';
 import { createFeedbackActivity, parseFeedbackActivity } from '../shared/feedback-activity.ts';
 import { createFeedbackLog } from './feedback-log.ts';
@@ -542,6 +543,9 @@ export function createDefaultAdapters(
       sessionRoot: join(dataRoot, 'sessions'),
       configRoot: join(dataRoot, 'pi'),
       traces,
+      web: env.NOD_LADDER_SEARCH
+        ? createLadderSearch({ command: env.NOD_LADDER_SEARCH })
+        : undefined,
     }),
     computer:
       env.NOD_NO_CONTAINERS === '1'
