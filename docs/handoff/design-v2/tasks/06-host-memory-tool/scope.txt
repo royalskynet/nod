@@ -1,0 +1,3 @@
+src/server/host-tools.ts
+src/server/composition.ts
+tests/host-memory.test.ts

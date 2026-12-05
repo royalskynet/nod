@@ -1,0 +1,3 @@
+docs/src/content/docs/deploy/configuration.md
+docs/src/content/docs/deploy/muse-skin.md
+docs/src/content/docs/how-it-works/agent-runtime.md

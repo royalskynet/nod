@@ -1,0 +1,6 @@
+src/web/muse/layout.ts
+src/web/muse/layout.css
+src/web/muse/shell.tsx
+src/web/muse/tokens.css
+src/web/muse/library/library.css
+src/web/muse/menu/*

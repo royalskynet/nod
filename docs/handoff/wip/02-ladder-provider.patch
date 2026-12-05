@@ -1,0 +1,590 @@
+diff --git a/src/ports/web-research.ts b/src/ports/web-research.ts
+new file mode 100644
+index 00000000..79026d73
+--- /dev/null
++++ b/src/ports/web-research.ts
+@@ -0,0 +1,6 @@
++export type WebHit = { title: string; url: string };
++export type WebPage = { url: string; status: string; rung: string; title: string; body: string };
++export interface WebResearch {
++  search(query: string, max?: number, signal?: AbortSignal): Promise<WebHit[]>;
++  read(urls: string[], signal?: AbortSignal): Promise<WebPage[]>;
++}
+diff --git a/src/providers/ladder-search/index.ts b/src/providers/ladder-search/index.ts
+new file mode 100644
+index 00000000..c40a63f2
+--- /dev/null
++++ b/src/providers/ladder-search/index.ts
+@@ -0,0 +1,343 @@
++import { spawn } from 'node:child_process';
++import type { WebHit, WebPage, WebResearch } from '../../ports/web-research.ts';
++import { publicUrl } from '../agent-browser/network.ts';
++
++export class LadderUnavailable extends Error {}
++
++type LadderResult = {
++  code: number;
++  stdout: string;
++  stderr: string;
++};
++
++type LadderOptions = {
++  command: string;
++  args?: string[];
++  timeoutMs?: number;
++  maxChars?: number;
++  maxUrls?: number;
++  localBrowser?: boolean;
++  resolve?: (url: string) => Promise<unknown>;
++};
++
++const environmentNames = [
++  'PATH',
++  'HOME',
++  'LANG',
++  'LC_ALL',
++  'TMPDIR',
++  'SSL_CERT_FILE',
++  'REQUESTS_CA_BUNDLE',
++  'JINA_API_KEY',
++  'TINYFISH_API_KEY',
++];
++
++const stdoutLimit = 2 * 1024 * 1024;
++const stderrCaptureLimit = 64 * 1024;
++
++function childEnvironment(localBrowser: boolean) {
++  const environment: Record<string, string> = {};
++  for (const name of environmentNames) {
++    const value = process.env[name];
++    if (value !== undefined) environment[name] = value;
++  }
++  environment.LADDER_NO_CDP = '1';
++  if (!localBrowser) environment.CAMOFOX_URL = 'http://127.0.0.1:9';
++  return environment;
++}
++
++function redactionTerms(environment: Record<string, string>) {
++  const terms = new Set<string>();
++  const add = (value: string | undefined, minimumLength = 4) => {
++    if (!value) return;
++    for (const term of [value, encodeURIComponent(value), encodeURI(value)]) {
++      if (term.length >= minimumLength) terms.add(term);
++    }
++  };
++  for (const value of Object.values(environment)) add(value);
++  add(environment.HOME, 1);
++  add(environment.TMPDIR, 1);
++  add(process.cwd(), 1);
++  return [...terms].sort((left, right) => right.length - left.length);
++}
++
++function firstSensitiveIndex(text: string, terms: string[]) {
++  let first = -1;
++  const consider = (index: number) => {
++    if (index >= 0 && (first < 0 || index < first)) first = index;
++  };
++  for (const term of terms) consider(text.indexOf(term));
++  consider(text.search(/(?<![A-Za-z0-9_.])\/(?=\S)/));
++  return first;
++}
++
++function cleanDetail(output: string) {
++  return output
++    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
++    .replace(/\s+/g, ' ')
++    .trim()
++    .slice(0, 200);
++}
++
++function redactOutput(text: string, terms: string[]) {
++  const first = firstSensitiveIndex(text, terms);
++  return cleanDetail(first >= 0 ? `${text.slice(0, first)}[redacted]` : text);
++}
++
++function redactStartupOutput(text: string, command: string, terms: string[]) {
++  let output = text;
++  const commandTerms = [command, encodeURIComponent(command), encodeURI(command)].filter(
++    (term) => term.length > 0,
++  );
++  for (const term of [...commandTerms, ...terms]) output = output.replaceAll(term, '[redacted]');
++  return cleanDetail(output);
++}
++
++function startupFailure(error: unknown, command: string, terms: string[]) {
++  const original = error instanceof Error && error.message ? error.message : String(error);
++  const detail = redactStartupOutput(original, command, terms);
++  return new Error(`ladder-search failed to start${detail ? `: ${detail}` : ''}`);
++}
++
++function abortError() {
++  const error = new Error('ladder-search aborted');
++  error.name = 'AbortError';
++  return error;
++}
++
++function execute(
++  command: string,
++  argv: string[],
++  timeoutMs: number,
++  localBrowser: boolean,
++  signal?: AbortSignal,
++): Promise<LadderResult> {
++  return new Promise((resolve, reject) => {
++    if (signal?.aborted) {
++      reject(abortError());
++      return;
++    }
++    const environment = childEnvironment(localBrowser);
++    const terms = redactionTerms(environment);
++    let child: ReturnType<typeof spawn>;
++    try {
++      child = spawn(command, argv, {
++        detached: process.platform !== 'win32',
++        env: environment,
++        stdio: ['ignore', 'pipe', 'pipe'],
++      });
++    } catch (error) {
++      reject(startupFailure(error, command, terms));
++      return;
++    }
++    const stdout: Buffer[] = [];
++    const stderr: Buffer[] = [];
++    let stdoutBytes = 0;
++    let stderrBytes = 0;
++    let timedOut = false;
++    let aborted = false;
++    let tooLarge = false;
++    let settled = false;
++    const finish = (error?: Error, result?: LadderResult) => {
++      if (settled) return;
++      settled = true;
++      clearTimeout(timer);
++      signal?.removeEventListener('abort', onAbort);
++      if (error) reject(error);
++      else if (result) resolve(result);
++    };
++    const kill = () => {
++      try {
++        if (process.platform !== 'win32' && child.pid) process.kill(-child.pid, 'SIGKILL');
++        else child.kill('SIGKILL');
++      } catch {
++        child.kill('SIGKILL');
++      }
++    };
++    const onAbort = () => {
++      aborted = true;
++      kill();
++    };
++    const timer = setTimeout(() => {
++      timedOut = true;
++      kill();
++    }, timeoutMs);
++    signal?.addEventListener('abort', onAbort, { once: true });
++    child.stdout!.on('data', (chunk: Buffer) => {
++      stdoutBytes += chunk.length;
++      if (stdoutBytes > stdoutLimit) {
++        tooLarge = true;
++        kill();
++        return;
++      }
++      stdout.push(chunk);
++    });
++    child.stderr!.on('data', (chunk: Buffer) => {
++      const remaining = stderrCaptureLimit - stderrBytes;
++      if (remaining <= 0) return;
++      const part = chunk.length > remaining ? chunk.subarray(0, remaining) : chunk;
++      stderrBytes += part.length;
++      stderr.push(part);
++    });
++    child.on('error', (error) => finish(startupFailure(error, command, terms)));
++    child.on('close', (code) => {
++      if (timedOut) {
++        finish(new Error('ladder-search timed out'));
++        return;
++      }
++      if (aborted) {
++        finish(abortError());
++        return;
++      }
++      if (tooLarge) {
++        finish(new Error('ladder-search output exceeded 2 MB'));
++        return;
++      }
++      if (code === null) {
++        finish(new Error('ladder-search exited without an exit code'));
++        return;
++      }
++      finish(undefined, {
++        code,
++        stdout: Buffer.concat(stdout).toString('utf8'),
++        stderr: redactOutput(Buffer.concat(stderr).toString('utf8'), terms),
++      });
++    });
++  });
++}
++
++function detail(result: LadderResult) {
++  return result.stderr ? `: ${result.stderr}` : '';
++}
++
++function failure(result: LadderResult) {
++  return new Error(`ladder-search exited with code ${result.code}${detail(result)}`);
++}
++
++function unavailable(result: LadderResult) {
++  return new LadderUnavailable(`ladder-search unavailable${detail(result)}`);
++}
++
++function parseHits(stdout: string): WebHit[] {
++  const hits: WebHit[] = [];
++  for (const line of stdout.split('\n')) {
++    const row = line.endsWith('\r') ? line.slice(0, -1) : line;
++    if (!row) continue;
++    const tab = row.indexOf('\t');
++    if (tab < 0) continue;
++    const title = row.slice(0, tab);
++    const url = row.slice(tab + 1);
++    if (url.startsWith('http://') || url.startsWith('https://')) hits.push({ title, url });
++  }
++  return hits;
++}
++
++function parsePage(line: string): WebPage | undefined {
++  const row = line.endsWith('\r') ? line.slice(0, -1) : line;
++  const fields: string[] = [];
++  let rest = row;
++  for (let index = 0; index < 4; index++) {
++    const tab = rest.indexOf('\t');
++    if (tab < 0) return undefined;
++    fields.push(rest.slice(0, tab));
++    rest = rest.slice(tab + 1);
++  }
++  const [url, status, rung, title] = fields;
++  return { url, status, rung, title, body: rest };
++}
++
++function parsePages(stdout: string) {
++  const pages = new Map<string, WebPage>();
++  for (const line of stdout.split('\n')) {
++    const page = parsePage(line);
++    if (page) pages.set(page.url, page);
++  }
++  return pages;
++}
++
++function cleanQuery(query: string) {
++  return query
++    .replace(/[\u0000-\u001f\u007f]/g, ' ')
++    .replace(/\s+/g, ' ')
++    .trim()
++    .slice(0, 300)
++    .trim();
++}
++
++function rejected(url: string, reasonText: string): WebPage {
++  return { url, status: 'REJECTED', rung: '-', title: '', body: reasonText };
++}
++
++function rejectionReason(error: unknown) {
++  return error instanceof Error && error.message ? error.message : String(error);
++}
++
++export function createLadderSearch(options: LadderOptions): WebResearch {
++  const baseArgs = [...(options.args ?? [])];
++  const timeoutMs = options.timeoutMs ?? 90_000;
++  const maxChars = options.maxChars ?? 12_000;
++  const maxUrls = options.maxUrls ?? 5;
++  const localBrowser = options.localBrowser ?? false;
++  const resolveUrl = options.resolve ?? ((url: string) => publicUrl(url));
++  const run = (argv: string[], signal?: AbortSignal) =>
++    execute(options.command, argv, timeoutMs, localBrowser, signal);
++
++  return {
++    async search(query, max = 5, signal) {
++      const cleaned = cleanQuery(query);
++      if (!cleaned) throw new Error('A non-empty query is required.');
++      const limit = Number.isFinite(max) ? Math.min(10, Math.max(1, Math.trunc(max))) : 5;
++      const result = await run([...baseArgs, 'search', '--max', String(limit), cleaned], signal);
++      if (result.code === 2) return [];
++      if (result.code === 3) throw unavailable(result);
++      if (result.code !== 0) throw failure(result);
++      return parseHits(result.stdout);
++    },
++
++    async read(urls, signal) {
++      const rows: WebPage[] = new Array(urls.length);
++      const accepted: Array<{ index: number; url: string }> = [];
++      for (const [index, url] of urls.entries()) {
++        if (!URL.canParse(url)) {
++          rows[index] = rejected(url, 'Invalid URL');
++          continue;
++        }
++        const parsed = new URL(url);
++        if (!['http:', 'https:'].includes(parsed.protocol)) {
++          rows[index] = rejected(url, 'Unsupported protocol');
++          continue;
++        }
++        if (parsed.username || parsed.password) {
++          rows[index] = rejected(url, 'Credentials are not allowed');
++          continue;
++        }
++        try {
++          await resolveUrl(url);
++          accepted.push({ index, url });
++        } catch (error) {
++          rows[index] = rejected(url, rejectionReason(error));
++        }
++      }
++      const passing = accepted.slice(0, Math.max(0, maxUrls));
++      for (const item of accepted.slice(Math.max(0, maxUrls)))
++        rows[item.index] = rejected(item.url, 'Too many URLs');
++      if (!passing.length) return rows;
++      const result = await run(
++        [...baseArgs, 'read', '--max-chars', String(maxChars), ...passing.map((item) => item.url)],
++        signal,
++      );
++      if (result.code === 3) throw unavailable(result);
++      if (![0, 2, 5].includes(result.code)) throw failure(result);
++      const pages = parsePages(result.stdout);
++      for (const item of passing)
++        rows[item.index] = pages.get(item.url) ?? {
++          url: item.url,
++          status: 'ERR',
++          rung: '-',
++          title: '',
++          body: 'no result',
++        };
++      return rows;
++    },
++  };
++}
+diff --git a/tests/host-web.test.ts b/tests/host-web.test.ts
+new file mode 100644
+index 00000000..160cf6d0
+--- /dev/null
++++ b/tests/host-web.test.ts
+@@ -0,0 +1,223 @@
++import assert from 'node:assert/strict';
++import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
++import { tmpdir } from 'node:os';
++import { join } from 'node:path';
++import test from 'node:test';
++import { createLadderSearch, LadderUnavailable } from '../src/providers/ladder-search/index.ts';
++
++async function fakeCli(script: string) {
++  const directory = await mkdtemp(join(tmpdir(), 'nod-host-web-'));
++  const command = join(directory, 'ladder-stub.sh');
++  await writeFile(command, script);
++  await chmod(command, 0o755);
++  return {
++    command,
++    directory,
++    argsLog: join(directory, 'args.log'),
++    envLog: join(directory, 'env.log'),
++    cleanup: () => rm(directory, { recursive: true, force: true }),
++  };
++}
++
++test('private addresses and option-like inputs are rejected before the child process', async () => {
++  const fixture = await fakeCli(`#!/usr/bin/env bash
++D="$(cd "$(dirname "$0")" && pwd)"
++printf '%s\\n' "$*" >> "$D/args.log"
++if [ "$1" = "read" ]; then
++  for value in "$@"; do
++    case "$value" in
++      http*) printf '%s\\t200\\tfixture\\tTitle\\tBody\\n' "$value" ;;
++    esac
++  done
++  exit 0
++fi
++exit 9
++`);
++  try {
++    const ladder = createLadderSearch({
++      command: fixture.command,
++      resolve: async (url) => {
++        if (['127.0.0.1', '169.254.169.254'].includes(new URL(url).hostname))
++          throw new Error('Private network destinations are blocked.');
++      },
++    });
++    const rows = await ladder.read([
++      'https://example.com/a',
++      'http://127.0.0.1/private',
++      'http://169.254.169.254/latest/meta-data',
++      '@/etc/passwd',
++      'file:///etc/passwd',
++      'https://user:pw@example.com/',
++      '--from',
++    ]);
++    assert.equal(rows.length, 7);
++    assert.equal(rows[0].status, '200');
++    assert.deepEqual(
++      rows.slice(1).map((row) => row.status),
++      ['REJECTED', 'REJECTED', 'REJECTED', 'REJECTED', 'REJECTED', 'REJECTED'],
++    );
++    assert.equal(rows[1].body, 'Private network destinations are blocked.');
++    assert.equal(
++      (await readFile(fixture.argsLog, 'utf8')).trim(),
++      'read --max-chars 12000 https://example.com/a',
++    );
++  } finally {
++    await fixture.cleanup();
++  }
++});
++
++test('child process environment excludes server secrets and uses the ladder allowlist', async () => {
++  const fixture = await fakeCli(`#!/usr/bin/env bash
++D="$(cd "$(dirname "$0")" && pwd)"
++printf '%s\\n' "$*" >> "$D/args.log"
++env > "$D/env.log"
++printf 'Title\\thttps://example.com/a\\n'
++exit 0
++`);
++  const authToken = process.env.NOD_AUTH_TOKEN;
++  const databaseUrl = process.env.DATABASE_URL;
++  process.env.NOD_AUTH_TOKEN = 'synthetic-auth-token';
++  process.env.DATABASE_URL = 'synthetic-database-url';
++  try {
++    const ladder = createLadderSearch({ command: fixture.command });
++    assert.deepEqual(await ladder.search('synthetic query'), [
++      { title: 'Title', url: 'https://example.com/a' },
++    ]);
++    const environment = await readFile(fixture.envLog, 'utf8');
++    assert.equal(environment.includes('synthetic-auth-token'), false);
++    assert.equal(environment.includes('synthetic-database-url'), false);
++    assert.equal(environment.includes('NOD_AUTH_TOKEN='), false);
++    assert.equal(environment.includes('DATABASE_URL='), false);
++    assert.ok(environment.includes('LADDER_NO_CDP=1'));
++    assert.ok(environment.includes('CAMOFOX_URL=http://127.0.0.1:9'));
++  } finally {
++    if (authToken === undefined) delete process.env.NOD_AUTH_TOKEN;
++    else process.env.NOD_AUTH_TOKEN = authToken;
++    if (databaseUrl === undefined) delete process.env.DATABASE_URL;
++    else process.env.DATABASE_URL = databaseUrl;
++    await fixture.cleanup();
++  }
++});
++
++test('errors preserve stderr causes while redacting environment values and paths', async () => {
++  const fixture = await fakeCli(`#!/usr/bin/env bash
++case "$4" in
++  unavailable)
++    printf 'backend=fixture-unavailable token=%s trailing\n' "$TINYFISH_API_KEY" >&2
++    exit 3
++    ;;
++  homeleak) printf 'backend=fixture-home home=%s trailing\n' "$HOME" >&2; exit 9 ;;
++  cwdleak) printf 'backend=fixture-cwd cwd=%s trailing\n' "$PWD" >&2; exit 9 ;;
++  tmpleak) printf 'backend=fixture-tmp tmp=%s trailing\n' "$TMPDIR" >&2; exit 9 ;;
++  certleak) printf 'backend=fixture-cert cert=%s trailing\n' "$SSL_CERT_FILE" >&2; exit 9 ;;
++  cafileleak) printf 'backend=fixture-ca ca=%s trailing\n' "$REQUESTS_CA_BUNDLE" >&2; exit 9 ;;
++  langleak) printf 'backend=fixture-lang lang=%s trailing\n' "$LANG" >&2; exit 9 ;;
++  pathvalueleak) printf 'backend=fixture-pathvalue path=%s trailing\n' "$PATH" >&2; exit 9 ;;
++  pathleak) printf 'backend=fixture-path opening /tmp/a b/c.txt trailing\n' >&2; exit 9 ;;
++esac
++printf 'backend=fixture-failure token=%s trailing\n' "$JINA_API_KEY" >&2
++exit 9
++`);
++  const saved = {
++    HOME: process.env.HOME,
++    TMPDIR: process.env.TMPDIR,
++    SSL_CERT_FILE: process.env.SSL_CERT_FILE,
++    REQUESTS_CA_BUNDLE: process.env.REQUESTS_CA_BUNDLE,
++    JINA_API_KEY: process.env.JINA_API_KEY,
++    TINYFISH_API_KEY: process.env.TINYFISH_API_KEY,
++    LANG: process.env.LANG,
++  };
++  const sentinels = [
++    '/synthetic/home-value',
++    '/synthetic/tmpdir-value',
++    '/synthetic/ssl-cert-value',
++    '/synthetic/ca-bundle-value',
++    'synthetic-jina/key with space',
++    'synthetic-tinyfish-key',
++    'synthetic-lang-value',
++  ];
++  process.env.HOME = sentinels[0];
++  process.env.TMPDIR = sentinels[1];
++  process.env.SSL_CERT_FILE = sentinels[2];
++  process.env.REQUESTS_CA_BUNDLE = sentinels[3];
++  process.env.JINA_API_KEY = sentinels[4];
++  process.env.TINYFISH_API_KEY = sentinels[5];
++  process.env.LANG = sentinels[6];
++  try {
++    const ladder = createLadderSearch({ command: fixture.command });
++    const errorFor = async (query: string) =>
++      await ladder.search(query).then(
++        () => undefined,
++        (error: unknown) => error as Error,
++      );
++    const failure = await errorFor('leak');
++    assert.ok(failure instanceof Error);
++    assert.ok(failure.message.startsWith('ladder-search exited with code 9: '));
++    assert.ok(failure.message.includes('backend=fixture-failure'));
++    assert.ok(failure.message.includes('token='));
++    assert.ok(failure.message.includes('[redacted]'));
++    assert.equal(failure.message.includes(sentinels[4]), false);
++    assert.equal(failure.message.includes('key with space'), false);
++    assert.equal(failure.message.includes('trailing'), false);
++    const environmentCases: Array<[string, string, string | undefined]> = [
++      ['homeleak', 'backend=fixture-home', sentinels[0]],
++      ['cwdleak', 'backend=fixture-cwd', process.cwd()],
++      ['tmpleak', 'backend=fixture-tmp', sentinels[1]],
++      ['certleak', 'backend=fixture-cert', sentinels[2]],
++      ['cafileleak', 'backend=fixture-ca', sentinels[3]],
++      ['langleak', 'backend=fixture-lang', sentinels[6]],
++      ['pathvalueleak', 'backend=fixture-pathvalue', process.env.PATH],
++    ];
++    for (const [query, cause, secret] of environmentCases) {
++      const error = await errorFor(query);
++      assert.ok(error instanceof Error);
++      assert.ok(error.message.includes(cause));
++      assert.equal(error.message.includes('trailing'), false);
++      if (secret) assert.equal(error.message.includes(secret), false);
++    }
++    const pathFailure = await errorFor('pathleak');
++    assert.ok(pathFailure instanceof Error);
++    assert.ok(pathFailure.message.includes('backend=fixture-path'));
++    assert.ok(pathFailure.message.includes('opening'));
++    assert.equal(pathFailure.message.includes('a b'), false);
++    assert.equal(pathFailure.message.includes('c.txt'), false);
++    assert.equal(pathFailure.message.includes('trailing'), false);
++    const unavailable = await errorFor('unavailable');
++    assert.ok(unavailable instanceof LadderUnavailable);
++    assert.ok(unavailable.message.startsWith('ladder-search unavailable: '));
++    assert.ok(unavailable.message.includes('backend=fixture-unavailable'));
++    assert.ok(unavailable.message.includes('token='));
++    assert.ok(unavailable.message.includes('[redacted]'));
++    assert.equal(unavailable.message.includes(sentinels[5]), false);
++    assert.equal(unavailable.message.includes('trailing'), false);
++  } finally {
++    for (const [name, value] of Object.entries(saved)) {
++      if (value === undefined) delete process.env[name];
++      else process.env[name] = value;
++    }
++    await fixture.cleanup();
++  }
++});
++
++test('startup errors redact command and environment paths while preserving the cause', async () => {
++  const directory = await mkdtemp(join(tmpdir(), 'nod-host-web-missing-'));
++  const command = join(directory, 'missing ladder');
++  const savedHome = process.env.HOME;
++  process.env.HOME = directory;
++  try {
++    const ladder = createLadderSearch({ command });
++    const failure = await ladder.search('synthetic query').then(
++      () => undefined,
++      (error: unknown) => error as Error,
++    );
++    assert.ok(failure instanceof Error);
++    assert.ok(failure.message.startsWith('ladder-search failed to start: '));
++    assert.ok(failure.message.includes('ENOENT'));
++    assert.equal(failure.message.includes(command), false);
++    assert.equal(failure.message.includes(directory), false);
++  } finally {
++    if (savedHome === undefined) delete process.env.HOME;
++    else process.env.HOME = savedHome;
++    await rm(directory, { recursive: true, force: true });
++  }
++});

@@ -1,0 +1,3 @@
+src/web/muse/search/*
+src/web/muse/routes.ts
+src/web/muse/wiring.tsx

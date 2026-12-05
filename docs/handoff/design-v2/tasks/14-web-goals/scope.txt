@@ -1,0 +1,2 @@
+src/web/muse/goals/*
+src/web/muse/wiring.tsx

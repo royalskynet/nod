@@ -1,0 +1,422 @@
+diff --git a/src/web/muse/nav.ts b/src/web/muse/nav.ts
+index 16e67f3f..29196376 100644
+--- a/src/web/muse/nav.ts
++++ b/src/web/muse/nav.ts
+@@ -47,5 +47,5 @@ export const museTabItems = [
+   item('ideas', '/ideas', 'Ideas', Lightbulb),
+   item('goals', '/goals', 'Goals', Flag),
+   item('library', '/library', 'Library', Folder),
+-  item('menu', '/menu', 'Menu', Ellipsis),
++  item('menu', '/menu', 'More', Ellipsis),
+ ] as const;
+diff --git a/src/web/muse/routes.ts b/src/web/muse/routes.ts
+index c4093de5..439792b7 100644
+--- a/src/web/muse/routes.ts
++++ b/src/web/muse/routes.ts
+@@ -4,7 +4,7 @@ export const museRoutes: Record<string, string> = {
+   '/library': 'Library',
+   '/feed': 'Feed',
+   '/search': 'Search',
+-  '/menu': 'Menu',
++  '/menu': 'More',
+   '/spaces': 'Spaces',
+   '/spaces/new': 'Create space',
+   '/apps': 'Install app',
+@@ -13,7 +13,7 @@ export const museRoutes: Record<string, string> = {
+ 
+ export const museExistingRoutes = ['/apps', '/settings'];
+ 
+-export type MuseView = 'chat' | 'feed' | 'ideas' | 'goals' | 'library' | 'empty' | null;
++export type MuseView = 'chat' | 'feed' | 'ideas' | 'goals' | 'library' | 'menu' | 'empty' | null;
+ 
+ export function museView(path: string): MuseView {
+   if (path === '/') return 'chat';
+@@ -21,6 +21,7 @@ export function museView(path: string): MuseView {
+   if (path === '/ideas') return 'ideas';
+   if (path === '/goals') return 'goals';
+   if (path === '/library') return 'library';
++  if (path === '/menu') return 'menu';
+   if (museRoutes[path] && !museExistingRoutes.includes(path)) return 'empty';
+   return null;
+ }
+diff --git a/src/web/muse/shell.tsx b/src/web/muse/shell.tsx
+index a6e43f32..1830a683 100644
+--- a/src/web/muse/shell.tsx
++++ b/src/web/muse/shell.tsx
+@@ -1,20 +1,34 @@
+-import type { ReactNode } from 'react';
++import { useCallback, useEffect, useState, type ReactNode } from 'react';
+ import { navigate } from '../lib/navigation';
++import { MuseMoreSheet } from './menu/more-sheet';
+ import { musePrimaryNavItems, museSecondaryNavItems, museTabItems, type MuseNavItem } from './nav';
+ 
+ function active(path: string, itemPath: string) {
+   return itemPath === '/' ? path === '/' : path === itemPath || path.startsWith(`${itemPath}/`);
+ }
+ 
+-function MuseNavButton({ item, path }: { item: MuseNavItem; path: string }) {
++function MuseNavButton({
++  item,
++  path,
++  onClick,
++  expanded,
++}: {
++  item: MuseNavItem;
++  path: string;
++  onClick?: () => void;
++  expanded?: boolean;
++}) {
+   const Icon = item.icon;
++  const menu = item.key === 'menu';
+   return (
+     <button
+       type="button"
+       data-testid={item.testid}
+       className="muse-nav-button"
+       aria-current={active(path, item.path) ? 'page' : undefined}
+-      onClick={() => navigate(item.path)}
++      aria-haspopup={menu ? 'dialog' : undefined}
++      aria-expanded={menu ? expanded : undefined}
++      onClick={onClick ?? (() => navigate(item.path))}
+     >
+       <Icon size={20} />
+       <span className="muse-nav-label">{item.label}</span>
+@@ -33,6 +47,25 @@ export function MuseShell({
+   drawer?: ReactNode;
+   path: string;
+ }) {
++  const [moreOpen, setMoreOpen] = useState(false);
++  const sheetOpen = moreOpen || path === '/menu';
++  const closeMore = useCallback(() => {
++    setMoreOpen(false);
++    if (window.location.pathname === '/menu') navigate('/');
++  }, []);
++  useEffect(() => {
++    setMoreOpen(false);
++  }, [path]);
++  const openTab = (item: MuseNavItem) => {
++    const before = window.location.pathname + window.location.search + window.location.hash;
++    navigate(item.path);
++    if (window.location.pathname + window.location.search + window.location.hash !== before) closeMore();
++  };
++  const toggleMore = () => {
++    if (sheetOpen) closeMore();
++    else setMoreOpen(true);
++  };
++
+   return (
+     <div data-testid="muse-shell" className="muse-shell">
+       <nav data-testid="muse-nav" className="muse-nav" aria-label="Muse navigation">
+@@ -64,9 +97,16 @@ export function MuseShell({
+       ) : null}
+       <nav data-testid="muse-tabbar" className="muse-tabbar" aria-label="Muse tabs">
+         {museTabItems.map((item) => (
+-          <MuseNavButton key={item.key} item={item} path={path} />
++          <MuseNavButton
++            key={item.key}
++            item={item}
++            path={path}
++            expanded={item.key === 'menu' ? sheetOpen : undefined}
++            onClick={item.key === 'menu' ? toggleMore : () => openTab(item)}
++          />
+         ))}
+       </nav>
++      <MuseMoreSheet open={sheetOpen} onClose={closeMore} />
+     </div>
+   );
+ }
+diff --git a/src/web/muse/wiring.tsx b/src/web/muse/wiring.tsx
+index e891c51f..40bbc937 100644
+--- a/src/web/muse/wiring.tsx
++++ b/src/web/muse/wiring.tsx
+@@ -9,6 +9,7 @@ import type { MuseGoalRow } from './goals/goals-empty';
+ import { MuseLibraryLayout } from './library/library';
+ import { museRoutes, museView } from './routes';
+ import { MuseSideChatEmpty } from './side-chat/side-chat-empty';
++import './menu/more-sheet.css';
+ import { MuseMobileActions } from './toolbar';
+ 
+ export function MuseCenter({
+@@ -35,7 +36,8 @@ export function MuseCenter({
+   const view = museView(path);
+ 
+   let routeContent: ReactNode = null;
+-  if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
++  if (view === 'menu') routeContent = null;
++  else if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
+   else if (view === 'ideas') routeContent = <MuseIdeas />;
+   else if (view === 'goals') routeContent = <MuseGoalsEmpty rows={goalRows} />;
+   else if (view === 'library')
+diff --git a/src/web/muse/menu/more-sheet.css b/src/web/muse/menu/more-sheet.css
+new file mode 100644
+index 00000000..461a7fb9
+--- /dev/null
++++ b/src/web/muse/menu/more-sheet.css
+@@ -0,0 +1,110 @@
++.muse-more-backdrop {
++  position: fixed;
++  inset: 0;
++  z-index: 28;
++  background: color-mix(in srgb, var(--muse-bg) 78%, transparent);
++}
++
++.muse-more-sheet {
++  position: fixed;
++  right: 0;
++  bottom: 0;
++  left: 0;
++  z-index: 29;
++  width: 100%;
++  max-height: 80vh;
++  overflow-y: auto;
++  padding: 18px 16px;
++  border: 1px solid var(--muse-border);
++  border-bottom: 0;
++  border-radius: 20px 20px 0 0;
++  background: var(--muse-surface);
++  color: var(--muse-text);
++  box-shadow: 0 -16px 48px color-mix(in srgb, var(--muse-bg) 72%, transparent);
++  animation: muse-more-sheet-enter 180ms ease-out;
++}
++
++@keyframes muse-more-sheet-enter {
++  from {
++    transform: translateY(100%);
++  }
++
++  to {
++    transform: translateY(0);
++  }
++}
++
++@media (max-width: 640px) {
++  .muse-more-sheet {
++    bottom: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
++  }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .muse-more-sheet {
++    animation: none;
++  }
++}
++
++.muse-more-title {
++  margin: 0;
++  padding: 0 4px 14px;
++  font-size: 20px;
++  font-weight: 600;
++  line-height: 1.3;
++}
++
++.muse-more-section {
++  padding-bottom: 8px;
++}
++
++.muse-more-heading {
++  margin: 0;
++  padding: 6px 4px;
++  color: var(--muse-text-muted);
++  font-size: 12px;
++  font-weight: 600;
++  line-height: 1.3;
++  text-transform: uppercase;
++}
++
++.muse-more-item {
++  display: flex;
++  width: 100%;
++  min-height: 44px;
++  align-items: center;
++  padding: 10px 12px;
++  border: 0;
++  border-radius: 10px;
++  background: transparent;
++  color: var(--muse-text);
++  font: inherit;
++  font-size: 15px;
++  line-height: 1.3;
++  text-align: left;
++  cursor: pointer;
++}
++
++.muse-more-item:hover {
++  background: var(--muse-surface-raised);
++}
++
++.muse-more-item:focus-visible {
++  outline: 2px solid var(--muse-accent);
++  outline-offset: 2px;
++}
++
++.muse-more-item:disabled {
++  color: var(--muse-text-muted);
++  cursor: default;
++}
++
++.muse-more-item:disabled:hover {
++  background: transparent;
++}
++
++.muse-more-separator {
++  height: 1px;
++  margin: 8px 0;
++  background: var(--muse-border);
++}
+diff --git a/src/web/muse/menu/more-sheet.tsx b/src/web/muse/menu/more-sheet.tsx
+new file mode 100644
+index 00000000..a0f401ce
+--- /dev/null
++++ b/src/web/muse/menu/more-sheet.tsx
+@@ -0,0 +1,151 @@
++import { useEffect, useRef } from 'react';
++import { navigate } from '../../lib/navigation';
++import { museTabItems } from '../nav';
++
++const moreTabs = museTabItems.filter((item) => item.key !== 'menu');
++
++export function MuseMoreSheet({
++  open,
++  spaces = [],
++  onClose,
++  onReport,
++}: {
++  open: boolean;
++  spaces?: Array<{ id: string; name: string }>;
++  onClose: () => void;
++  onReport?: () => void;
++}) {
++  const sheet = useRef<HTMLDivElement>(null);
++
++  useEffect(() => {
++    if (!open) return;
++    const node = sheet.current;
++    if (!node) return;
++    const tabbar =
++      node.parentElement?.querySelector<HTMLElement>('[data-testid="muse-tabbar"]') ?? null;
++    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
++    const inScope = (target: EventTarget | null) =>
++      target instanceof Node && (node.contains(target) || Boolean(tabbar?.contains(target)));
++    const focusableItems = () => [
++      ...Array.from(tabbar?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? []),
++      ...Array.from(node.querySelectorAll<HTMLElement>('button:not(:disabled)')),
++    ];
++    const firstSheetItem = () => node.querySelector<HTMLElement>('button:not(:disabled)');
++    const keydown = (event: KeyboardEvent) => {
++      if (event.key === 'Escape') {
++        event.preventDefault();
++        onClose();
++        return;
++      }
++      if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
++      const items = focusableItems();
++      if (items.length === 0) {
++        event.preventDefault();
++        return;
++      }
++      event.preventDefault();
++      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
++      const index = active ? items.indexOf(active) : -1;
++      const next = event.shiftKey
++        ? items[index <= 0 ? items.length - 1 : index - 1]
++        : items[index === -1 || index === items.length - 1 ? 0 : index + 1];
++      next.focus({ preventScroll: true });
++    };
++    const containFocus = (event: FocusEvent) => {
++      if (inScope(event.target)) return;
++      firstSheetItem()?.focus({ preventScroll: true });
++    };
++    firstSheetItem()?.focus({ preventScroll: true });
++    document.addEventListener('keydown', keydown);
++    document.addEventListener('focusin', containFocus);
++    return () => {
++      document.removeEventListener('keydown', keydown);
++      document.removeEventListener('focusin', containFocus);
++      const active = document.activeElement;
++      if (active instanceof Node && tabbar?.contains(active)) return;
++      if (previous?.isConnected) previous.focus({ preventScroll: true });
++    };
++  }, [open, onClose]);
++
++  if (!open) return null;
++
++  const go = (path: string) => {
++    navigate(path);
++    onClose();
++  };
++
++  return (
++    <>
++      <div data-testid="muse-more-backdrop" className="muse-more-backdrop" onClick={onClose} />
++      <div
++        data-testid="muse-more-sheet"
++        className="muse-more-sheet"
++        role="dialog"
++        aria-modal="true"
++        aria-label="More"
++        ref={sheet}
++      >
++        <h2 className="muse-more-title">More</h2>
++        <section className="muse-more-section" aria-label="Tabs">
++          <h3 className="muse-more-heading">Tabs</h3>
++          {moreTabs.map((item) => (
++            <button
++              key={item.key}
++              type="button"
++              data-testid={`muse-more-tab-${item.key}`}
++              className="muse-more-item"
++              onClick={() => go(item.path)}
++            >
++              {item.label}
++            </button>
++          ))}
++        </section>
++        <section className="muse-more-section" aria-label="Spaces">
++          <h3 className="muse-more-heading">Spaces</h3>
++          {spaces.map((space) => (
++            <button
++              key={space.id}
++              type="button"
++              data-testid="muse-more-space"
++              data-space={space.id}
++              className="muse-more-item"
++              onClick={() => go('/library')}
++            >
++              {space.name}
++            </button>
++          ))}
++        </section>
++        <button
++          type="button"
++          data-testid="muse-more-create-space"
++          className="muse-more-item"
++          onClick={() => go('/spaces/new')}
++        >
++          Create space
++        </button>
++        <div className="muse-more-separator" />
++        <button
++          type="button"
++          data-testid="muse-more-report"
++          className="muse-more-item"
++          disabled={!onReport}
++          onClick={() => {
++            if (!onReport) return;
++            onReport();
++            onClose();
++          }}
++        >
++          Report a problem
++        </button>
++        <button
++          type="button"
++          data-testid="muse-more-settings"
++          className="muse-more-item"
++          onClick={() => go('/settings')}
++        >
++          Settings
++        </button>
++      </div>
++    </>
++  );
++}

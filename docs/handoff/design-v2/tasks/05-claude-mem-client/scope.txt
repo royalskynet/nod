@@ -1,0 +1,3 @@
+src/ports/session-memory.ts
+src/providers/claude-mem/*
+tests/host-memory.test.ts
