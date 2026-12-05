@@ -120,12 +120,6 @@
   min-height: 0;
 }
 
-.muse-app-shell > .muse-shell {
-  height: 100%;
-  min-height: 0;
-  flex: 1;
-}
-
 .muse-center:has(> .muse-empty-state) > .main-workspace {
   height: 0;
   flex: none;
@@ -154,7 +148,7 @@
   font-weight: 600;
 }
 
-@media (max-width: 640px) {
+@container muse (max-width: 640px) {
   .muse-shell {
     display: block;
     min-height: 100vh;

@@ -176,7 +176,7 @@
   background: var(--muse-surface);
 }
 
-@media (max-width: 640px) {
+@container muse (max-width: 640px) {
   .muse-library-layout {
     display: block;
   }

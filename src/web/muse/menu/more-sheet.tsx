@@ -9,11 +9,13 @@ export function MuseMoreSheet({
   spaces = [],
   onClose,
   onReport,
+  onLayout,
 }: {
   open: boolean;
   spaces?: Array<{ id: string; name: string }>;
   onClose: () => void;
   onReport?: () => void;
+  onLayout?: () => void;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -138,6 +140,16 @@ export function MuseMoreSheet({
         >
           Report a problem
         </button>
+        {onLayout ? (
+          <button
+            type="button"
+            data-testid="muse-more-layout"
+            className="muse-more-item"
+            onClick={onLayout}
+          >
+            Desktop layout
+          </button>
+        ) : null}
         <button
           type="button"
           data-testid="muse-more-settings"

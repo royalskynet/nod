@@ -34,7 +34,7 @@
   }
 }
 
-@media (max-width: 640px) {
+@container muse (max-width: 640px) {
   .muse-more-sheet {
     bottom: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
   }
