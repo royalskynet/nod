@@ -10,12 +10,14 @@ export function MuseMoreSheet({
   onClose,
   onReport,
   onLayout,
+  onVariant,
 }: {
   open: boolean;
   spaces?: Array<{ id: string; name: string }>;
   onClose: () => void;
   onReport?: () => void;
   onLayout?: () => void;
+  onVariant?: () => void;
 }) {
   const sheet = useRef<HTMLDivElement>(null);
 
@@ -148,6 +150,16 @@ export function MuseMoreSheet({
             onClick={onLayout}
           >
             Desktop layout
+          </button>
+        ) : null}
+        {onVariant ? (
+          <button
+            type="button"
+            data-testid="muse-more-variant"
+            className="muse-more-item"
+            onClick={onVariant}
+          >
+            App style
           </button>
         ) : null}
         <button

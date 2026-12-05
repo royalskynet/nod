@@ -1,9 +1,23 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { navigate } from '../lib/navigation';
-import { museLayout, museVariant, setMuseLayout } from './layout';
+import { MuseNavDrawer } from './app-chrome/nav-drawer';
+import { MuseTopBar, type MuseTopAction } from './app-chrome/top-bar';
+import {
+  museLayout,
+  museVariant,
+  setMuseLayout,
+  setMuseVariant,
+  type MuseLayout,
+  type MuseVariant,
+} from './layout';
 import { MuseMoreSheet } from './menu/more-sheet';
-import { musePrimaryNavItems, museSecondaryNavItems, museTabItems, type MuseNavItem } from './nav';
-
+import {
+  museAppTabItems,
+  musePrimaryNavItems,
+  museSecondaryNavItems,
+  museTabItems,
+  type MuseNavItem,
+} from './nav';
 
 function active(path: string, itemPath: string) {
   return itemPath === '/' ? path === '/' : path === itemPath || path.startsWith(`${itemPath}/`);
@@ -43,15 +57,22 @@ export function MuseShell({
   panel,
   drawer,
   path,
+  name = 'Nod',
+  avatar,
+  onTopAction,
 }: {
   center: ReactNode;
   panel?: ReactNode;
   drawer?: ReactNode;
   path: string;
+  name?: string;
+  avatar?: string;
+  onTopAction?: (kind: MuseTopAction) => void;
 }) {
   const [layout, setLayout] = useState(museLayout);
-  const variant = museVariant();
+  const [variant, setVariant] = useState(museVariant);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const sheetOpen = moreOpen || path === '/menu';
   const closeMore = useCallback(() => {
     setMoreOpen(false);
@@ -59,6 +80,7 @@ export function MuseShell({
   }, []);
   useEffect(() => {
     setMoreOpen(false);
+    setMenuOpen(false);
   }, [path]);
   const [cssReady, setCssReady] = useState(false);
   const [cssError, setCssError] = useState<unknown>();
@@ -68,7 +90,7 @@ export function MuseShell({
       return;
     }
     let cancelled = false;
-    void import('./layout.css').then(
+    void Promise.all([import('./layout.css'), import('./app-chrome/app-chrome.css')]).then(
       () => {
         if (!cancelled) setCssReady(true);
       },
@@ -90,18 +112,25 @@ export function MuseShell({
     if (sheetOpen) closeMore();
     else setMoreOpen(true);
   };
-  const choosePhone = () => {
-    setMuseLayout('phone');
-    setLayout('phone');
+  const chooseLayout = (next: MuseLayout) => {
+    setMuseLayout(next);
+    setLayout(next);
+    if (next === 'desktop') closeMore();
+    setMenuOpen(false);
   };
-  const chooseDesktop = () => {
-    setMuseLayout('desktop');
-    setLayout('desktop');
+  const choosePhone = () => chooseLayout('phone');
+  const chooseDesktop = () => chooseLayout('desktop');
+  const chooseVariant = (next: MuseVariant) => {
+    setMuseVariant(next);
+    setVariant(next);
     closeMore();
+    setMenuOpen(false);
   };
 
   if (cssError) throw cssError;
   if (!cssReady) return null;
+
+  const tabs = variant === 'app' ? museAppTabItems : museTabItems;
 
   return (
     <div
@@ -110,6 +139,17 @@ export function MuseShell({
       data-layout={layout}
       data-variant={variant}
     >
+      {variant === 'app' ? (
+        <MuseNavDrawer
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          layout={layout}
+          onLayout={chooseLayout}
+          onVariant={chooseVariant}
+        >
+          {drawer}
+        </MuseNavDrawer>
+      ) : null}
       <div data-testid="muse-shell" className="muse-shell">
         <nav data-testid="muse-nav" className="muse-nav" aria-label="Muse navigation">
           <div className="muse-nav-section">
@@ -131,6 +171,16 @@ export function MuseShell({
             </button>
           </div>
         </nav>
+        {variant === 'app' ? (
+          <MuseTopBar
+            path={path}
+            name={name}
+            avatar={avatar}
+            menuOpen={menuOpen}
+            onMenu={() => setMenuOpen((open) => !open)}
+            onAction={onTopAction}
+          />
+        ) : null}
         <div className="muse-main">
           {drawer ? (
             <aside data-testid="muse-drawer" className="muse-drawer">
@@ -152,7 +202,7 @@ export function MuseShell({
           className="muse-tabbar"
           aria-label="Muse tabs"
         >
-          {museTabItems.map((item) => (
+          {tabs.map((item) => (
             <MuseNavButton
               key={item.key}
               item={item}
@@ -162,7 +212,14 @@ export function MuseShell({
             />
           ))}
         </nav>
-        <MuseMoreSheet open={sheetOpen} onClose={closeMore} onLayout={chooseDesktop} />
+        {variant === 'web' ? (
+          <MuseMoreSheet
+            open={sheetOpen}
+            onClose={closeMore}
+            onLayout={chooseDesktop}
+            onVariant={() => chooseVariant('app')}
+          />
+        ) : null}
       </div>
     </div>
   );
