@@ -39,6 +39,118 @@
   padding: 16px;
 }
 
+.muse-library-control-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.muse-library-control-bar button {
+  padding: 7px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 9px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.muse-library-control-bar button:disabled {
+  color: var(--muse-text-muted);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.muse-library-control-bar .muse-library-create {
+  border-color: var(--muse-accent);
+  color: var(--muse-text);
+}
+
+.muse-library-spaces {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  gap: 16px;
+  padding: 12px;
+}
+
+.muse-library-space-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.muse-library-space-header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.muse-library-space-header span {
+  color: var(--muse-text-muted);
+  font-size: 13px;
+}
+
+.muse-library-space-card {
+  max-width: 420px;
+  padding: 16px;
+  border: 1px solid var(--muse-border);
+  border-radius: 14px;
+  background: var(--muse-surface);
+}
+
+.muse-library-space-card p {
+  margin: 0;
+  color: var(--muse-text-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.muse-library-space-card p + p {
+  margin-top: 4px;
+}
+
+.muse-library-categories {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.muse-library-category-search {
+  box-sizing: border-box;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--muse-border);
+  border-radius: 8px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.muse-library-category-search::placeholder {
+  color: var(--muse-text-muted);
+}
+
+.muse-library-category {
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.muse-library-category:disabled {
+  cursor: not-allowed;
+}
+
 .muse-library-sharing,
 .muse-library-main > .muse-library-empty {
   flex: none;

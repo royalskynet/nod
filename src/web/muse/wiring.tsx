@@ -18,6 +18,9 @@ export function MuseCenter({
   mobileActionsRef,
   feedCards = [],
   goalRows = [],
+  libraryCategories,
+  libraryControls,
+  libraryContent,
 }: {
   path: string;
   chat: ReactNode;
@@ -25,6 +28,9 @@ export function MuseCenter({
   mobileActionsRef?: Ref<HTMLDivElement>;
   feedCards?: MuseFeedCard[];
   goalRows?: MuseGoalRow[];
+  libraryCategories?: ReactNode;
+  libraryControls?: ReactNode;
+  libraryContent?: ReactNode;
 }) {
   const view = museView(path);
 
@@ -32,7 +38,14 @@ export function MuseCenter({
   if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
   else if (view === 'ideas') routeContent = <MuseIdeas />;
   else if (view === 'goals') routeContent = <MuseGoalsEmpty rows={goalRows} />;
-  else if (view === 'library') routeContent = <MuseLibraryLayout content={null} />;
+  else if (view === 'library')
+    routeContent = (
+      <MuseLibraryLayout
+        content={libraryContent ?? null}
+        categories={libraryCategories}
+        controls={libraryControls}
+      />
+    );
 
   const emptyState =
     view === 'empty' && museRoutes[path] ? (

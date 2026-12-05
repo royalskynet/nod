@@ -40,6 +40,56 @@ function screenConfig(screen: string | null) {
   return { path: '/', panel: true, drawer: false };
 }
 
+const libraryCategories = (
+  <div
+    data-testid="muse-empty-library-categories"
+    className="muse-library-categories"
+    aria-label="Library categories"
+  >
+    <input
+      type="search"
+      className="muse-library-category-search"
+      aria-label="Search library"
+      placeholder="Search library"
+      disabled
+    />
+    {['Files', 'Spaces', 'Documents', 'Media', 'Images', 'Videos', 'Podcast', 'System files'].map(
+      (label) => (
+        <button type="button" className="muse-library-category" key={label} disabled>
+          {label}
+        </button>
+      ),
+    )}
+  </div>
+);
+
+const libraryControls = (
+  <div className="muse-library-control-bar">
+    <button type="button" disabled>
+      Select
+    </button>
+    <button type="button" disabled>
+      Sort: Recent
+    </button>
+    <button type="button" className="muse-library-create" disabled>
+      Create space
+    </button>
+  </div>
+);
+
+const libraryContent = (
+  <div className="muse-library-spaces" aria-labelledby="muse-library-spaces-title">
+    <div className="muse-library-space-header">
+      <h1 id="muse-library-spaces-title">Spaces</h1>
+      <span>Recent</span>
+    </div>
+    <div className="muse-library-space-card">
+      <p>No spaces yet.</p>
+      <p>Spaces you create will show up here.</p>
+    </div>
+  </div>
+);
+
 const config = screenConfig(new URLSearchParams(location.search).get('screen'));
 const rootElement = document.getElementById('root');
 if (!rootElement) throw new Error('Missing #root.');
@@ -69,6 +119,9 @@ flushSync(() => {
                 detail: 'Progress and next steps appear here.',
               },
             ]}
+            libraryCategories={libraryCategories}
+            libraryControls={libraryControls}
+            libraryContent={libraryContent}
           />
         }
         panel={config.panel ? <MusePanel /> : undefined}
