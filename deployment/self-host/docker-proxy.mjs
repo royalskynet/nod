@@ -191,21 +191,80 @@ export function createRuntimeProxy({
   return gateway;
 }
 
-async function upgradeBody(request, socket) {
+export async function upgradeBody(request, socket) {
   const length = Number(request.headers['content-length'] ?? 0);
   if (!Number.isSafeInteger(length) || length < 0 || length > 65_536)
     throw new Error('Invalid body length.');
-  const chunks = [];
-  let received = 0;
-  for await (const chunk of request) {
-    received += chunk.length;
-    if (received > 65_536) throw new Error('Request too large.');
-    chunks.push(chunk);
-  }
-  if (received !== length) throw new Error('The request body ended early.');
-  socket.pause();
-  socket.setTimeout?.(0);
-  return chunks;
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let received = 0;
+    let requestReceived = 0;
+    let socketReceived = 0;
+    let completionScheduled = false;
+    let settled = false;
+    const cleanup = () => {
+      request.off('data', fromRequest);
+      request.off('error', requestFailed);
+      socket.off('data', fromSocket);
+      socket.off('end', endedEarly);
+      socket.off('close', endedEarly);
+      socket.off('error', socketFailed);
+    };
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      socket.pause();
+      socket.setTimeout?.(0);
+      resolve(chunks);
+    };
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      cleanup();
+      reject(error);
+    };
+    const add = (chunk, source) => {
+      if (settled) return;
+      const bytes = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      if (source === 'request') requestReceived += bytes.length;
+      else socketReceived += bytes.length;
+      received += bytes.length;
+      if (
+        bytes.length > 65_536 ||
+        requestReceived > 65_536 ||
+        socketReceived > 65_536 ||
+        received > length
+      ) {
+        fail(new Error('Request too large.'));
+        return;
+      }
+      chunks.push(bytes);
+      if (received === length && !completionScheduled) {
+        completionScheduled = true;
+        setImmediate(() => {
+          if (!settled && received === length) finish();
+        });
+      }
+    };
+    const fromRequest = (chunk) => add(chunk, 'request');
+    const fromSocket = (chunk) => add(chunk, 'socket');
+    const endedEarly = () => {
+      if (!settled && received !== length) fail(new Error('The request body ended early.'));
+    };
+    const requestFailed = (error) => fail(error);
+    const socketFailed = (error) => fail(error);
+    if (length === 0) {
+      finish();
+      return;
+    }
+    request.on('data', fromRequest);
+    request.on('error', requestFailed);
+    socket.on('data', fromSocket);
+    socket.on('end', endedEarly);
+    socket.on('close', endedEarly);
+    socket.on('error', socketFailed);
+  });
 }
 
 async function readJson(stream) {
