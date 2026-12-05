@@ -1,4 +1,4 @@
-# 由各工單 verify.sh source；cwd 必須是 nod repo 根目錄（/Users/51mini/dev/nod-live 或其 worktree）。
+# 由各工單 verify.sh source；cwd 必須是 nod repo 根目錄（<nod repo 根目錄> 或其 worktree）。
 LIB=${DESIGN_V2:-docs/handoff/design-v2}/lib
 if ! test -f package.json || ! test -d src/web/muse; then
   echo "verify: 請在 nod repo 根目錄執行" >&2

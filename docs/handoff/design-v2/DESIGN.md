@@ -1,6 +1,6 @@
 # Nod 改造設計 v2：預設搜尋走 ladder-search、接上 claude-mem、Muse 各頁接真資料
 
-日期：2026-12-05（台灣時間）｜對象：`/Users/51mini/dev/nod-live`（n8n-io/nod 的 fork）｜執行人：Devin｜本文件只有設計，沒有改任何程式碼。
+日期：2026-12-05（台灣時間）｜對象：`<nod repo 根目錄>`（n8n-io/nod 的 fork）｜執行人：Devin｜本文件只有設計，沒有改任何程式碼。
 
 查證標示：**[實測]** 我在本機跑過並看到輸出；**[讀碼]** 我或子代理讀過原始碼；**[文件]** 只看過文件；**[未查證]** 沒查或查不到。
 
@@ -104,7 +104,7 @@
 ### 3.2 設定開關
 | 變數 | 作用 | 預設 |
 |---|---|---|
-| `NOD_LADDER_SEARCH` | ladder 進入點的絕對路徑。建議 `/Users/51mini/dev/ladder-search/skills/ladder-search/scripts/ladder-bot`（它固定帶 `LADDER_NO_CDP=1`）| 未設＝只用內建 |
+| `NOD_LADDER_SEARCH` | ladder 進入點的絕對路徑。建議 `$HOME/dev/ladder-search/skills/ladder-search/scripts/ladder-bot`（它固定帶 `LADDER_NO_CDP=1`）| 未設＝只用內建 |
 
 拿掉這個變數並重啟就回到原狀。
 
