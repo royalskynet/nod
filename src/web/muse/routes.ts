@@ -4,7 +4,7 @@ export const museRoutes: Record<string, string> = {
   '/library': 'Library',
   '/feed': 'Feed',
   '/search': 'Search',
-  '/menu': 'Menu',
+  '/menu': 'More',
   '/spaces': 'Spaces',
   '/spaces/new': 'Create space',
   '/apps': 'Install app',
@@ -13,7 +13,7 @@ export const museRoutes: Record<string, string> = {
 
 export const museExistingRoutes = ['/apps', '/settings'];
 
-export type MuseView = 'chat' | 'feed' | 'ideas' | 'goals' | 'library' | 'empty' | null;
+export type MuseView = 'chat' | 'feed' | 'ideas' | 'goals' | 'library' | 'menu' | 'empty' | null;
 
 export function museView(path: string): MuseView {
   if (path === '/') return 'chat';
@@ -21,6 +21,7 @@ export function museView(path: string): MuseView {
   if (path === '/ideas') return 'ideas';
   if (path === '/goals') return 'goals';
   if (path === '/library') return 'library';
+  if (path === '/menu') return 'menu';
   if (museRoutes[path] && !museExistingRoutes.includes(path)) return 'empty';
   return null;
 }

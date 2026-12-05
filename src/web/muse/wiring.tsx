@@ -9,6 +9,7 @@ import type { MuseGoalRow } from './goals/goals-empty';
 import { MuseLibraryLayout } from './library/library';
 import { museRoutes, museView } from './routes';
 import { MuseSideChatEmpty } from './side-chat/side-chat-empty';
+import './menu/more-sheet.css';
 import { MuseMobileActions } from './toolbar';
 
 export function MuseCenter({
@@ -35,7 +36,8 @@ export function MuseCenter({
   const view = museView(path);
 
   let routeContent: ReactNode = null;
-  if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
+  if (view === 'menu') routeContent = null;
+  else if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
   else if (view === 'ideas') routeContent = <MuseIdeas />;
   else if (view === 'goals') routeContent = <MuseGoalsEmpty rows={goalRows} />;
   else if (view === 'library')

@@ -47,5 +47,5 @@ export const museTabItems = [
   item('ideas', '/ideas', 'Ideas', Lightbulb),
   item('goals', '/goals', 'Goals', Flag),
   item('library', '/library', 'Library', Folder),
-  item('menu', '/menu', 'Menu', Ellipsis),
+  item('menu', '/menu', 'More', Ellipsis),
 ] as const;
