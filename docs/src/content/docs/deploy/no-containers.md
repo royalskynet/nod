@@ -27,3 +27,5 @@ NOD_NO_CONTAINERS=1 DATABASE_URL=postgres://user:password@127.0.0.1:5432/nod pnp
 (cd scripts/no-containers && npm install)
 bash scripts/no-containers/boot-check.sh
 ```
+
+The check gives Postgres 60 seconds to report its database URL and gives the server 90 seconds to return a healthy response. `BOOT_PG_TIMEOUT_SECONDS` and `BOOT_HEALTH_TIMEOUT_SECONDS` change those limits. If the embedded Postgres data directory already belongs to a running Postgres, the check uses it and leaves it running when the check exits; otherwise it stops the Postgres it started.
