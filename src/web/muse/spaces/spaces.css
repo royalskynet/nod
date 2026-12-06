@@ -1,0 +1,65 @@
+.muse-spaces-page {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  color: var(--muse-text);
+}
+
+.muse-spaces-page h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.muse-space-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border: 0;
+  border-bottom: 1px solid var(--muse-border);
+  background: transparent;
+  color: var(--muse-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.muse-space-row span:last-child,
+.muse-spaces-page p {
+  color: var(--muse-text-muted);
+}
+
+.muse-space-new,
+.muse-space-form button {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.muse-space-form {
+  display: flex;
+  gap: 8px;
+}
+
+.muse-space-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+}
+
+.muse-space-form button {
+  margin-top: 0;
+}

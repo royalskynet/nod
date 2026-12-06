@@ -85,6 +85,27 @@ test('MuseShell renders slots and navigation in testid order', async (t) => {
     'muse-nav-item-ideas',
     'muse-nav-item-goals',
     'muse-nav-item-library',
+  ]);
+});
+
+test('MuseShell web variant keeps the menu tab', async (t) => {
+  const { document } = await renderDom(
+    t,
+    createElement(MuseShell, {
+      path: '/',
+      center: createElement('div', null, 'Synthetic center'),
+    }),
+    'https://nod.example.test/?variant=web',
+  );
+  const tabOrder = [
+    ...document.querySelectorAll('[data-testid="muse-tabbar"] [data-testid^="muse-nav-item-"]'),
+  ].map((node) => node.getAttribute('data-testid'));
+  assert.deepEqual(tabOrder, [
+    'muse-nav-item-chat',
+    'muse-nav-item-feed',
+    'muse-nav-item-ideas',
+    'muse-nav-item-goals',
+    'muse-nav-item-library',
     'muse-nav-item-menu',
   ]);
 });
@@ -157,4 +178,3 @@ test('Muse center keeps the desktop toolbar portal target', async (t) => {
   assert.ok(toolbar);
   assert.ok(toolbar.querySelector('.desktop-toolbar-actions'));
 });
-

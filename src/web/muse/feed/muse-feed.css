@@ -93,3 +93,17 @@
   font-size: 14px;
   text-align: center;
 }
+
+.muse-feed-page {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+.muse-feed-page [data-testid='muse-feed-loading'],
+.muse-feed-page [data-testid='muse-feed-error'],
+.muse-feed-page [data-testid='muse-feed-source-unavailable'] {
+  color: var(--muse-text-muted);
+  font-size: 13px;
+}

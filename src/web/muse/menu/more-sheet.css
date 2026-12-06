@@ -1,0 +1,110 @@
+.muse-more-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  background: color-mix(in srgb, var(--muse-bg) 78%, transparent);
+}
+
+.muse-more-sheet {
+  position: fixed;
+  right: 0;
+  bottom: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
+  left: 0;
+  z-index: 29;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 18px 16px;
+  border: 1px solid var(--muse-border);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--muse-surface);
+  color: var(--muse-text);
+  box-shadow: 0 -16px 48px color-mix(in srgb, var(--muse-bg) 72%, transparent);
+  animation: muse-more-sheet-enter 180ms ease-out;
+}
+
+@keyframes muse-more-sheet-enter {
+  from {
+    transform: translateY(100%);
+  }
+
+  to {
+    transform: translateY(0);
+  }
+}
+
+@container muse (max-width: 640px) {
+  .muse-more-sheet {
+    bottom: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .muse-more-sheet {
+    animation: none;
+  }
+}
+
+.muse-more-title {
+  margin: 0;
+  padding: 0 4px 14px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.muse-more-section {
+  padding-bottom: 8px;
+}
+
+.muse-more-heading {
+  margin: 0;
+  padding: 6px 4px;
+  color: var(--muse-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.muse-more-item {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muse-text);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+.muse-more-item:hover {
+  background: var(--muse-surface-raised);
+}
+
+.muse-more-item:focus-visible {
+  outline: 2px solid var(--muse-accent);
+  outline-offset: 2px;
+}
+
+.muse-more-item:disabled {
+  color: var(--muse-text-muted);
+  cursor: default;
+}
+
+.muse-more-item:disabled:hover {
+  background: transparent;
+}
+
+.muse-more-separator {
+  height: 1px;
+  margin: 8px 0;
+  background: var(--muse-border);
+}

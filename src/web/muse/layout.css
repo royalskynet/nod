@@ -1,0 +1,26 @@
+.muse-frame {
+  container: muse / inline-size;
+  width: 100%;
+  min-height: 100dvh;
+}
+
+.muse-frame[data-layout='phone'] {
+  max-width: 430px;
+  height: 100dvh;
+  min-height: 0;
+  margin-inline: auto;
+  overflow: clip;
+  contain: layout;
+}
+
+.muse-app-shell > .muse-frame {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.muse-frame > .muse-shell {
+  min-height: 0;
+  flex: 1;
+}
