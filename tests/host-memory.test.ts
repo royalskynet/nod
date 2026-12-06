@@ -166,3 +166,56 @@ test('claude-mem recent accepts items, observations, and array response shapes',
     await close(server);
   }
 });
+
+test('claude-mem readiness is true only for HTTP 200', async () => {
+  let status = 200;
+  const server = createServer((_request, response) => {
+    response.writeHead(status, { 'content-type': 'application/json' });
+    response.end('{}');
+  });
+  try {
+    const memory = createClaudeMem({ url: await listen(server) });
+    assert.equal(await memory.ready(), true);
+    status = 202;
+    assert.equal(await memory.ready(), false);
+  } finally {
+    await close(server);
+  }
+});
+
+test('claude-mem ignores out-of-range epoch dates', async () => {
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(
+      JSON.stringify({ items: [{ id: 1, title: 'Synthetic', narrative: 'text', created_at_epoch: 1e20 }] }),
+    );
+  });
+  try {
+    const memory = createClaudeMem({ url: await listen(server) });
+    assert.deepEqual(await memory.recent(1), [
+      { id: '1', kind: 'observation', title: 'Synthetic', text: 'text' },
+    ]);
+  } finally {
+    await close(server);
+  }
+});
+
+test('host memory tool follows the agent switch and degrades unavailable memory', async () => {
+  const { createHostTools, sessionMemoryFrom } = await import('../src/server/host-tools.ts');
+  assert.equal(sessionMemoryFrom({}, createClaudeMem), undefined);
+  const memory = {
+    ready: async () => true,
+    search: async () => {
+      throw new Error('claude-mem /api/search failed: HTTP 500');
+    },
+    recent: async () => [],
+  };
+  assert.deepEqual(createHostTools({}, memory), []);
+  const [tool] = createHostTools({ NOD_CLAUDE_MEM_AGENT: '1' }, memory);
+  assert.equal(tool.name, 'host_memory_search');
+  assert.equal(await tool.execute({}), 'Session memory needs a query.');
+  assert.equal(
+    await tool.execute({ query: 'synthetic' }),
+    'Session memory is unavailable: claude-mem /api/search failed: HTTP 500',
+  );
+});

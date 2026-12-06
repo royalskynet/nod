@@ -116,6 +116,7 @@ import { createIntegrationBrowser } from './integration-browser.ts';
 import { createIntegrationIdentityCheckpoint } from './integration-identity.ts';
 import { createPiAgent } from '../providers/pi/index.ts';
 import { createLadderSearch } from '../providers/ladder-search/index.ts';
+import { createClaudeMem } from '../providers/claude-mem/index.ts';
 import { createSkillLibrary } from '../providers/pi/skills.ts';
 import { createFeedbackActivity, parseFeedbackActivity } from '../shared/feedback-activity.ts';
 import { createFeedbackLog } from './feedback-log.ts';
@@ -210,6 +211,8 @@ import { createProcedureCurator } from './procedure-curator.ts';
 import { createScheduleIdeas } from './schedule-ideas.ts';
 import { createMemoryService, importMemoryFile } from './memory.ts';
 import { createMemoryRecall } from './memory-recall.ts';
+import { createHostTools, sessionMemoryFrom } from './host-tools.ts';
+import { registerMuseRoutes } from './muse/index.ts';
 import { createLearnedSkills } from './learned-skills.ts';
 import { automaticSpeechVoice, createSpeech } from './speech.ts';
 import {
@@ -976,6 +979,7 @@ async function initializeApplication(
   );
   const analyzeImages =
     adapters.imageCurator && createImageAnalysis(ledger.curator(adapters.imageCurator));
+  const sessionMemory = sessionMemoryFrom(process.env, createClaudeMem);
   const runtime = createAgentRuntime({
     agent: ledger.agent(adapters.agent),
     withExecution: ledger.withExecution,
@@ -990,6 +994,7 @@ async function initializeApplication(
       fileURLToPath(new URL('../../docs/src/content/docs/', import.meta.url)),
     ),
     flights: adapters.flights,
+    hostTools: createHostTools(process.env, sessionMemory),
     computer,
     workspace,
     redactError: createErrorRedactor(secrets),
@@ -3541,6 +3546,16 @@ async function initializeApplication(
   onboardingSuggestions.registerRoutes(app);
   onboardingProfile.registerRoutes(app);
   tasks.registerRoutes(app);
+  const museWorkspace = async () => {
+    if (process.env.NOD_NO_CONTAINERS === '1') return undefined;
+    const result = await pool.query<{ id: string }>(
+      'SELECT id FROM threads WHERE owner_id=$1 AND archived_at IS NULL LIMIT 1',
+      [ownerId],
+    );
+    return result.rows[0] ? join(dataRoot, 'workspaces', result.rows[0].id) : undefined;
+  };
+  const museMemory = process.env.NOD_CLAUDE_MEM_UI === '1' ? sessionMemory : undefined;
+  registerMuseRoutes(app, { workspace: museWorkspace, memory: museMemory });
   triage.registerRoutes(app);
   let channelSettings: Awaited<ReturnType<typeof createChannelSettings>> | undefined;
   let lastChannelObservation: { consentVersion: number; signature: string } | undefined;

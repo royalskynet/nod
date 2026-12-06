@@ -63,8 +63,11 @@ function timestamp(row: Row) {
     if (!Number.isNaN(time)) return new Date(time).toISOString();
   }
   const epoch = row.created_at_epoch;
-  if (typeof epoch === 'number' && Number.isFinite(epoch))
-    return new Date(epoch > 1e12 ? epoch : epoch * 1000).toISOString();
+  if (typeof epoch === 'number' && Number.isFinite(epoch)) {
+    const milliseconds = epoch > 1e12 ? epoch : epoch * 1000;
+    const date = new Date(milliseconds);
+    if (!Number.isNaN(date.getTime())) return date.toISOString();
+  }
   return undefined;
 }
 
@@ -122,7 +125,12 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
   const maxItems = positiveInteger(options.maxItems, 20);
   const maxChars = positiveInteger(options.maxChars, 600);
 
-  async function fetchJson(path: string, parameters: [string, string][], signal?: AbortSignal) {
+  async function fetchJson(
+    path: string,
+    parameters: [string, string][],
+    signal?: AbortSignal,
+    expectedStatus?: number,
+  ) {
     const url = new URL(path, base);
     for (const [key, value] of parameters) url.searchParams.append(key, value);
     const operation = AbortSignal.any([
@@ -132,7 +140,8 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
     const headers: Record<string, string> = {};
     if (options.token) headers.authorization = `Bearer ${options.token}`;
     const response = await fetch(url, { redirect: 'error', headers, signal: operation });
-    if (!response.ok) throw new Error(`claude-mem ${path} failed: HTTP ${response.status}`);
+    const ok = expectedStatus === undefined ? response.ok : response.status === expectedStatus;
+    if (!ok) throw new Error(`claude-mem ${path} failed: HTTP ${response.status}`);
     try {
       return (await response.json()) as unknown;
     } catch {
@@ -143,7 +152,7 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
   return {
     async ready(signal?: AbortSignal) {
       try {
-        await fetchJson('/api/readiness', [], signal);
+        await fetchJson('/api/readiness', [], signal, 200);
         return true;
       } catch {
         return false;
