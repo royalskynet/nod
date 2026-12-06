@@ -43,7 +43,11 @@
   line-height: 1.5;
 }
 
-.muse-goal-row { display: flex; align-items: flex-start; gap: 8px; }
+.muse-goal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
 
 .muse-goal-copy {
   text-align: left;
@@ -63,4 +67,118 @@
 .muse-goals-empty-card button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
+}
+
+.muse-goals-page {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+  background: var(--muse-bg);
+  color: var(--muse-text);
+}
+
+.muse-goals-page h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.muse-goals-section {
+  margin: 0 0 22px;
+}
+
+.muse-goals-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.muse-goals-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.muse-goals-dot.is-tracking {
+  background: #34c759;
+}
+.muse-goals-dot.is-done {
+  background: #0a84ff;
+}
+
+.muse-goals-page .muse-goal-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--muse-border);
+}
+
+.muse-goals-page .muse-goal-copy {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+
+.muse-goals-page .muse-goal-title {
+  color: var(--muse-text);
+  font-size: 15px;
+}
+
+.muse-goals-page .muse-goal-detail {
+  margin-top: 3px;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+}
+
+.muse-goals-page [data-testid='muse-goal-delete'] {
+  border: 0;
+  background: transparent;
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.muse-goal-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.muse-goal-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+}
+
+.muse-goal-form button,
+.muse-goals-more {
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.muse-goals-state {
+  padding: 14px 0;
+  color: var(--muse-text-muted);
+}
+
+.muse-goals-error {
+  margin: 12px 0;
+  color: #ff8a80;
 }

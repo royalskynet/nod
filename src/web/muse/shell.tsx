@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { navigate } from '../lib/navigation';
+import { useMuseData, type MuseLoad } from './data';
 import { MuseNavDrawer } from './app-chrome/nav-drawer';
 import { MuseTopBar, type MuseTopAction } from './app-chrome/top-bar';
 import {
@@ -60,6 +61,7 @@ export function MuseShell({
   name = 'Nod',
   avatar,
   onTopAction,
+  load,
 }: {
   center: ReactNode;
   panel?: ReactNode;
@@ -68,10 +70,15 @@ export function MuseShell({
   name?: string;
   avatar?: string;
   onTopAction?: (kind: MuseTopAction) => void;
+  load?: MuseLoad;
 }) {
   const [layout, setLayout] = useState(museLayout);
   const [variant, setVariant] = useState(museVariant);
   const [moreOpen, setMoreOpen] = useState(false);
+  const spacesState = useMuseData<{
+    available: boolean;
+    spaces: Array<{ id: string; name: string }>;
+  }>(variant === 'web' && moreOpen ? '/api/muse/spaces' : null, load);
   const [menuOpen, setMenuOpen] = useState(false);
   const sheetOpen = moreOpen || path === '/menu';
   const closeMore = useCallback(() => {
@@ -215,6 +222,10 @@ export function MuseShell({
         {variant === 'web' ? (
           <MuseMoreSheet
             open={sheetOpen}
+            spaces={(spacesState.data?.available === false
+              ? []
+              : (spacesState.data?.spaces ?? [])
+            ).filter((space) => space.id !== '_root' && space.id !== 'muse')}
             onClose={closeMore}
             onLayout={chooseDesktop}
             onVariant={() => chooseVariant('app')}
