@@ -137,7 +137,7 @@ test('MuseCenter mounts the mobile actions target', async (t) => {
   assert.ok(document.querySelector('[data-testid="muse-mobile-actions"]'));
 });
 
-test('MuseCenter renders the empty state directly inside the shell center', async (t) => {
+test('MuseCenter renders the search page directly inside the shell center', async (t) => {
   hookAssetImports(t);
   const { MuseCenter } = await import('../src/web/muse/wiring.tsx');
   const { document } = await renderDom(
@@ -148,9 +148,9 @@ test('MuseCenter renders the empty state directly inside the shell center', asyn
     }),
   );
 
-  const emptyState = document.querySelector('.muse-empty-state');
-  assert.ok(emptyState);
-  assert.equal(emptyState.parentElement?.getAttribute('data-testid'), 'muse-center');
+  const search = document.querySelector('[data-testid="muse-search"]');
+  assert.ok(search);
+  assert.equal(document.querySelector('.muse-empty-state'), null);
 });
 
 test('Muse wiring fills the shell drawer and panel slots', async (t) => {
@@ -174,6 +174,6 @@ test('Muse wiring fills the shell drawer and panel slots', async (t) => {
 test('museView gives the six Muse-controlled paths distinct views', () => {
   const paths = ['/', '/feed', '/ideas', '/goals', '/library', '/search'];
   const views = paths.map((path) => museView(path));
-  assert.deepEqual(views, ['chat', 'feed', 'ideas', 'goals', 'library', 'empty']);
+  assert.deepEqual(views, ['chat', 'feed', 'ideas', 'goals', 'library', 'search']);
   assert.equal(new Set(views).size, paths.length);
 });

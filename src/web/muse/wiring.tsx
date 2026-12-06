@@ -2,14 +2,20 @@ import type { ReactNode, Ref } from 'react';
 import { MuseAssistantPanel } from './assistant-panel';
 import { MuseChatFrame } from './chat/chat-frame';
 import { MuseEmptyState } from './empty';
-import { MuseFeed, MuseIdeas } from './feed';
+import { MuseFeed } from './feed';
+import { MuseFeedPage } from './feed/feed-page';
+import { MuseIdeasPage } from './feed/ideas-page';
 import type { MuseFeedCard } from './feed/muse-feed';
 import { MuseGoalsEmpty } from './goals/goals-empty';
+import { MuseGoalsPage } from './goals/goals-page';
 import type { MuseGoalRow } from './goals/goals-empty';
 import { MuseLibraryLayout } from './library/library';
+import { MuseLibraryPage } from './library/library-page';
 import { museRoutes, museView } from './routes';
 import { MuseSideChatEmpty } from './side-chat/side-chat-empty';
 import './menu/more-sheet.css';
+import { MuseSearchPage } from './search/search-page';
+import { MuseSpacesPage } from './spaces/spaces-page';
 import { MuseMobileActions } from './toolbar';
 
 export function MuseCenter({
@@ -37,22 +43,28 @@ export function MuseCenter({
 
   let routeContent: ReactNode = null;
   if (view === 'menu') routeContent = null;
-  else if (view === 'feed') routeContent = <MuseFeed cards={feedCards} />;
-  else if (view === 'ideas') routeContent = <MuseIdeas />;
-  else if (view === 'goals') routeContent = <MuseGoalsEmpty rows={goalRows} />;
+  else if (view === 'feed')
+    routeContent = feedCards.length ? <MuseFeed cards={feedCards} /> : <MuseFeedPage />;
+  else if (view === 'ideas') routeContent = <MuseIdeasPage />;
+  else if (view === 'goals')
+    routeContent = goalRows.length ? <MuseGoalsEmpty rows={goalRows} /> : <MuseGoalsPage />;
+  else if (view === 'search') routeContent = <MuseSearchPage />;
+  else if (view === 'spaces') routeContent = <MuseSpacesPage create={false} />;
+  else if (view === 'space-new') routeContent = <MuseSpacesPage create />;
   else if (view === 'library')
-    routeContent = (
-      <MuseLibraryLayout
-        content={libraryContent ?? null}
-        categories={libraryCategories}
-        controls={libraryControls}
-      />
-    );
+    routeContent =
+      libraryContent || libraryCategories || libraryControls ? (
+        <MuseLibraryLayout
+          content={libraryContent ?? null}
+          categories={libraryCategories}
+          controls={libraryControls}
+        />
+      ) : (
+        <MuseLibraryPage />
+      );
 
   const emptyState =
-    view === 'empty' && museRoutes[path] ? (
-      <MuseEmptyState title={museRoutes[path]} />
-    ) : null;
+    view === 'empty' && museRoutes[path] ? <MuseEmptyState title={museRoutes[path]} /> : null;
 
   return (
     <>

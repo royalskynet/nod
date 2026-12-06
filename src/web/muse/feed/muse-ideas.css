@@ -46,3 +46,97 @@
   font-size: 14px;
   text-align: center;
 }
+
+.muse-ideas-list {
+  width: 100%;
+  max-width: 430px;
+  margin: 0 auto;
+  padding: 24px 20px 32px;
+}
+
+.muse-page-title {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 650;
+}
+
+.muse-idea-group-section h2 {
+  margin: 18px 0 6px;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.muse-idea-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--muse-border);
+}
+
+.muse-idea-icon {
+  color: var(--muse-accent);
+  line-height: 1.3;
+}
+
+.muse-idea-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.muse-idea-title {
+  font-size: 15px;
+}
+
+.muse-idea-detail {
+  margin-top: 3px;
+  color: var(--muse-text-muted);
+  font-size: 13px;
+}
+
+.muse-idea-row button {
+  border: 0;
+  background: transparent;
+  color: var(--muse-text-muted);
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.muse-idea-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.muse-idea-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+}
+
+.muse-idea-form button {
+  padding: 10px 12px;
+  border: 1px solid var(--muse-border);
+  border-radius: 10px;
+  background: var(--muse-surface-raised);
+  color: var(--muse-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.muse-ideas-state {
+  padding: 14px 0;
+  color: var(--muse-text-muted);
+}
+
+.muse-ideas-error {
+  margin: 12px 0;
+  color: #ff8a80;
+}
