@@ -1,0 +1,9 @@
+LINT WARN: 拆單分數 1/4（行數 15/40、### 0/2、writes 6/2、動詞 0/3）——2 分起擋
+LINT WARN: 驗收區塊無任何會非零退出的斷言（test／[ ]／grep -q／diff）——deep 什麼都沒做也會 verify=pass
+dcq: 難度 hard，順序 sub，模型 devin/swe-2-1-high
+ds-claude: 已入列 id=1796390289-8044-contract-1796390289-8044，等待完成（背景跑即可，不必另外 dcq wait）
+FAIL 1796390289-8044-contract-1796390289-8044 rc=5
+1796390289-8044-contract-1796390289-8044  result=fail rc=5 scope=over
+  /<MASKED_OPAQUE>: line 211: printf: write error: <PERSON_11> pipe
+  /<MASKED_OPAQUE>: line 211: printf: write error: <PERSON_10> pipe
+ds-claude: 結果=FAIL wait rc=1 id=1796390289-8044-contract-1796390289-8044（看 dcq status 1796390289-8044-contract-1796390289-8044 與 ~/.dcq/logs）

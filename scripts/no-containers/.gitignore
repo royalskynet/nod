@@ -3,3 +3,5 @@ data/
 nod-data/
 pg.log
 server.log
+data-test-*/
+test-*.log

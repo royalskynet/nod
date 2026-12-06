@@ -1,0 +1,6 @@
+src/server/*
+src/providers/*
+src/ports/*
+tests/no-containers.test.ts
+docs/src/content/docs/deploy/no-containers.md
+scripts/no-containers/*

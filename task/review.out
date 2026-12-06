@@ -1,0 +1,2 @@
+REJECT recorded for /Users/51mini/dev/nod-nodocker fingerprint=c12e5ebd21a1
+FAIL review: REJECT: PID 記錄存在清理空窗、HTTP 清理等待超出規格，且包含未證明必要的啟動流程改寫。, see task/review.md

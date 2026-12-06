@@ -1,0 +1,18 @@
+✔ NOD_NO_CONTAINERS=1 assembles adapters without the container browser or docker workspace (4.957542ms)
+✔ without NOD_NO_CONTAINERS the docker workspace and container browser are assembled (0.888625ms)
+✔ postgres startup timeout exits and cleans up the launcher it started (1043.857791ms)
+✔ cleanup does not stop postgres that was already running (1102.028083ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3179.329375
+
+> nod@0.1.0 typecheck /Users/51mini/dev/nod-nodocker
+> bun check --no-script
+
+✓ No type errors in 550 files [398.53ms]
+test-owned did not detect removed PG_OWNED guard
