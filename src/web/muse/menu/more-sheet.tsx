@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { navigate } from '../../lib/navigation';
-import { museTabItems } from '../nav';
+import { musePrimaryNavItems, museSecondaryNavItems, museTabItems } from '../nav';
 
 const moreTabs = museTabItems.filter((item) => item.key !== 'menu');
+const searchItem = musePrimaryNavItems.find((item) => item.key === 'search');
+const menuOnlyItems = [
+  ...(searchItem ? [searchItem] : []),
+  ...museSecondaryNavItems.filter((item) => item.key !== 'create-space' && item.key !== 'settings'),
+];
 
 export function MuseMoreSheet({
   open,
@@ -91,6 +96,20 @@ export function MuseMoreSheet({
         ref={sheet}
       >
         <h2 className="muse-more-title">More</h2>
+        <section className="muse-more-section" aria-label="Menu">
+          <h3 className="muse-more-heading">Menu</h3>
+          {menuOnlyItems.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              data-testid={`muse-more-menu-${item.key}`}
+              className="muse-more-item"
+              onClick={() => go(item.path)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </section>
         <section className="muse-more-section" aria-label="Tabs">
           <h3 className="muse-more-heading">Tabs</h3>
           {moreTabs.map((item) => (

@@ -1,14 +1,16 @@
 export function museEnabled() {
-  const query = new URLSearchParams(window.location.search).get('muse') === '1';
-  if (query) {
-    try {
-      window.localStorage.setItem('nod.muse', '1');
-    } catch {}
-    return true;
-  }
+  const param = new URLSearchParams(window.location.search).get('muse');
   try {
-    return window.localStorage.getItem('nod.muse') === '1';
+    if (param === '1') {
+      window.localStorage.setItem('nod.muse', '1');
+      return true;
+    }
+    if (param === '0') {
+      window.localStorage.setItem('nod.muse', '0');
+      return false;
+    }
+    return window.localStorage.getItem('nod.muse') !== '0';
   } catch {
-    return false;
+    return param !== '0';
   }
 }

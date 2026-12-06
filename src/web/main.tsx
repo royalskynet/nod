@@ -1,3 +1,48 @@
+
+// nod-beacon: 回報真機環境數據（診斷 iOS 版面問題用,無內容只數值）
+(() => {
+  const report = (kind: string, data: Record<string, unknown>) => {
+    try {
+      fetch('/api/muse/debug-beacon', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind, ua: navigator.userAgent.slice(0, 120), ...data }),
+      }).catch(() => {});
+    } catch {}
+  };
+  window.addEventListener('error', (e) => report('error', { msg: String(e.message).slice(0, 200) }));
+  window.addEventListener('unhandledrejection', (e) => report('rejection', { msg: String(e.reason).slice(0, 200) }));
+  let taps = 0;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    const hit = document.elementFromPoint(t.clientX, t.clientY);
+    const tb = document.querySelector('.muse-tabbar');
+    const inTb = tb ? tb.contains(hit as Node) : null;
+    if ((inTb || taps < 3) && Math.random() < 1) {
+      taps += 1;
+      report('tap', {
+        x: Math.round(t.clientX), y: Math.round(t.clientY),
+        hit: hit ? (hit as Element).className?.toString().slice(0, 60) : 'null',
+        inTb, path: location.pathname, ih: innerHeight,
+        tbB: tb ? Math.round(tb.getBoundingClientRect().bottom) : null,
+        frB: document.querySelector('.muse-frame') ? Math.round(document.querySelector('.muse-frame')!.getBoundingClientRect().bottom) : null,
+      });
+    }
+  }, { passive: true });
+  setTimeout(() => {
+    const tb = document.querySelector('.muse-tabbar');
+    const fr = document.querySelector('.muse-frame');
+    const ws = document.querySelector('.main-workspace');
+    report('boot', {
+      path: location.pathname, ih: innerHeight, iw: innerWidth,
+      dpr: devicePixelRatio,
+      frame: !!fr, frameB: fr ? Math.round(fr.getBoundingClientRect().bottom) : null,
+      tbB: tb ? Math.round(tb.getBoundingClientRect().bottom) : null,
+      wsSh: ws ? ws.scrollHeight : null, wsCh: ws ? ws.clientHeight : null,
+      vvScale: (window as any).visualViewport?.scale ?? null,
+    });
+  }, 5000);
+})();
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';

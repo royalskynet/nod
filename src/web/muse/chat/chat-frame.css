@@ -26,6 +26,7 @@
   gap: 12px;
   padding: 16px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .muse-action-card,

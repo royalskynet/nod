@@ -299,6 +299,15 @@ export function registerMuseRoutes(app: FastifyInstance, deps: MuseDeps): void {
   }
 
   function registerFeedSearchRoutes() {
+    app.post('/api/muse/debug-beacon', async (request, reply) => {
+      try {
+        const fs = await import('node:fs');
+        const line = JSON.stringify({ t: Date.now(), body: request.body }) + '\n';
+        fs.appendFileSync('/tmp/nod-beacon.log', line);
+      } catch {}
+      return reply.send({ ok: true });
+    });
+
     app.get('/api/muse/feed', async (_request, reply) => {
       const root = await workspace(deps);
       return reply.send(await museFeed({ root, tasks: deps.tasks, memory: deps.memory }));

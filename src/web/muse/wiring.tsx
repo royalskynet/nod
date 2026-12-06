@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from 'react';
+import { useEffect, useRef, type ReactNode, type Ref } from 'react';
 import { MuseAssistantPanel } from './assistant-panel';
 import { MuseChatFrame } from './chat/chat-frame';
 import { MuseEmptyState } from './empty';
@@ -40,6 +40,11 @@ export function MuseCenter({
   libraryContent?: ReactNode;
 }) {
   const view = museView(path);
+  const workspaceRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    workspaceRef.current?.scrollTo({ left: 0, top: 0, behavior: 'auto' });
+  }, [path]);
 
   let routeContent: ReactNode = null;
   if (view === 'menu') routeContent = null;
@@ -69,7 +74,7 @@ export function MuseCenter({
   return (
     <>
       <MuseMobileActions actionsRef={mobileActionsRef} />
-      <main id="workspace" className="main-workspace" tabIndex={-1}>
+      <main ref={workspaceRef} id="workspace" className="main-workspace" tabIndex={-1}>
         <div className="chat-route" hidden={view !== 'chat'}>
           <MuseChatFrame stream={chat} />
         </div>

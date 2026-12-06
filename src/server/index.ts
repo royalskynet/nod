@@ -93,7 +93,6 @@ if (!desktopMode && process.env.NODE_ENV !== 'production') {
   await app.register((await import('@fastify/static')).default, {
     root: webRoot,
     index: 'index.html',
-    wildcard: false,
   });
   app.setNotFoundHandler((request, reply) =>
     request.url.startsWith('/api/')

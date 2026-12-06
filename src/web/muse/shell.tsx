@@ -186,6 +186,7 @@ export function MuseShell({
             menuOpen={menuOpen}
             onMenu={() => setMenuOpen((open) => !open)}
             onAction={onTopAction}
+            onIdentity={toggleMore}
           />
         ) : null}
         <div className="muse-main">
@@ -219,7 +220,7 @@ export function MuseShell({
             />
           ))}
         </nav>
-        {variant === 'web' ? (
+        {(
           <MuseMoreSheet
             open={sheetOpen}
             spaces={(spacesState.data?.available === false
@@ -230,7 +231,7 @@ export function MuseShell({
             onLayout={chooseDesktop}
             onVariant={() => chooseVariant('app')}
           />
-        ) : null}
+        )}
       </div>
     </div>
   );
