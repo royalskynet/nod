@@ -104,7 +104,10 @@ test('MuseCenter renders the wired component for each Muse route', async (t) => 
   for (const [path, testid] of cases) {
     const route = document.querySelector(`[data-route="${path}"]`);
     assert.ok(route?.querySelector(`[data-testid="${testid}"]`), `${path} renders ${testid}`);
-    assert.ok(route?.querySelector('[data-testid="synthetic-workspace"]'), `${path} keeps workspaceMain`);
+    assert.ok(
+      route?.querySelector('[data-testid="synthetic-workspace"]'),
+      `${path} keeps workspaceMain`,
+    );
     assert.ok(route?.querySelector('[data-testid="synthetic-chat"]'), `${path} keeps chat mounted`);
   }
   const chatStream = document.querySelector('[data-route="/"] [data-testid="muse-chat-stream"]');
@@ -114,10 +117,7 @@ test('MuseCenter renders the wired component for each Muse route', async (t) => 
 test('MuseCenter keeps the same chat DOM node across route changes', async (t) => {
   hookAssetImports(t);
   const { MuseCenter } = await import('../src/web/muse/wiring.tsx');
-  const { document, render } = await renderDom(
-    t,
-    createElement(MuseCenter, museCenterProps('/')),
-  );
+  const { document, render } = await renderDom(t, createElement(MuseCenter, museCenterProps('/')));
   const before = document.querySelector('[data-testid="synthetic-chat"]');
   assert.ok(before);
 
@@ -166,8 +166,12 @@ test('Muse wiring fills the shell drawer and panel slots', async (t) => {
     }),
   );
 
-  assert.ok(document.querySelector('[data-testid="muse-drawer"] [data-testid="muse-empty-side-chats"]'));
-  assert.ok(document.querySelector('[data-testid="muse-panel"] [data-testid="muse-assistant-avatar"]'));
+  assert.ok(
+    document.querySelector('[data-testid="muse-drawer"] [data-testid="muse-empty-side-chats"]'),
+  );
+  assert.ok(
+    document.querySelector('[data-testid="muse-panel"] [data-testid="muse-assistant-avatar"]'),
+  );
   assert.ok(document.querySelector('[data-testid="muse-panel"] [data-testid="muse-empty-status"]'));
 });
 

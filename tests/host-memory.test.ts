@@ -187,7 +187,9 @@ test('claude-mem ignores out-of-range epoch dates', async () => {
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'content-type': 'application/json' });
     response.end(
-      JSON.stringify({ items: [{ id: 1, title: 'Synthetic', narrative: 'text', created_at_epoch: 1e20 }] }),
+      JSON.stringify({
+        items: [{ id: 1, title: 'Synthetic', narrative: 'text', created_at_epoch: 1e20 }],
+      }),
     );
   });
   try {
