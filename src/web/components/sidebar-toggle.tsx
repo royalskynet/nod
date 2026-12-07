@@ -10,7 +10,7 @@ export function SidebarToggle({ collapsed, onToggle }: { collapsed: boolean; onT
   const [revealed, setRevealed] = useState(false);
   const desktop = desktopSettingsAvailable();
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
-  const label = collapsed ? 'Expand sidebar' : 'Collapse sidebar';
+  const label = collapsed ? '展開側邊欄' : '收合側邊欄';
   useEffect(() => {
     const edge = boundary.current;
     const control = button.current;

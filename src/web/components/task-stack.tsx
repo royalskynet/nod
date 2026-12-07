@@ -12,7 +12,7 @@ function progress(task: Task, finishing: boolean) {
   if (task.status === 'needs_you') return 'Needs you';
   if (finishing) return 'Finishing';
   const steps = task.steps?.length ?? 0;
-  return steps ? `${Math.min((task.stepIndex ?? 0) + 1, steps)}/${steps}` : 'Working';
+  return steps ? `${Math.min((task.stepIndex ?? 0) + 1, steps)}/${steps}` : '處理中';
 }
 
 function textBottom(element: Element) {
@@ -211,13 +211,13 @@ export function TaskLine({
           ref={pop}
           tabIndex={-1}
           role="group"
-          aria-label={current ? current.title : 'Running tasks'}
+          aria-label={current ? current.title : '執行中的任務'}
           style={room ? { maxHeight: room } : undefined}
         >
           {current ? (
             card(current, () => move(null), count > 1 ? () => move('list') : undefined)
           ) : (
-            <div className="task-line-list" aria-label="Running tasks">
+            <div className="task-line-list" aria-label="執行中的任務">
               {open.map((task) => (
                 <button
                   key={task.id}
@@ -265,7 +265,7 @@ export function TaskStackCard({
           <button
             type="button"
             className="task-stack-close task-stack-back"
-            aria-label="All running tasks"
+            aria-label="所有執行中的任務"
             onClick={onBack}
           >
             <ChevronLeft size={16} aria-hidden="true" />
@@ -275,7 +275,7 @@ export function TaskStackCard({
         <button
           type="button"
           className="task-stack-close"
-          aria-label="Close task"
+          aria-label="關閉任務"
           onClick={onClose}
         >
           <ChevronDown size={16} aria-hidden="true" />
@@ -307,7 +307,7 @@ export function TaskStackCard({
       )}
       {details && task.doneWhen && (
         <div className="task-stack-details" id={`task-details-${task.id}`}>
-          <span className="task-stack-details-head">Done when</span>
+          <span className="task-stack-details-head">完成條件</span>
           <p>{task.doneWhen}</p>
         </div>
       )}
@@ -328,7 +328,7 @@ export function TaskStackCard({
                 setDetails(!details);
               }}
             >
-              {details ? 'Less' : 'Details'}
+              {details ? '顯示較少' : '細節'}
             </button>
           )}
           {handoff ? (
@@ -342,7 +342,7 @@ export function TaskStackCard({
                 onClose();
               }}
             >
-              Open browser
+              開啟瀏覽器
             </button>
           ) : (
             onReply && (
@@ -353,7 +353,7 @@ export function TaskStackCard({
                   onReply();
                 }}
               >
-                Reply
+                回覆
               </button>
             )
           )}
@@ -373,7 +373,7 @@ export function TaskStackCard({
               }
             }}
           >
-            {stopping ? 'Stopping…' : 'Stop'}
+            {stopping ? '停止中…' : '停止'}
           </button>
         </span>
       </footer>
@@ -406,24 +406,24 @@ export function TaskChip({
           : 'idle';
   const kicker =
     task.status === 'needs_you'
-      ? 'Needs you'
+      ? '需要你處理'
       : inStack
         ? started(task)
-          ? 'Task started'
-          : 'Finishing'
+          ? '任務已開始'
+          : '正在完成'
         : task.status === 'done'
-          ? 'Task done'
+          ? '任務完成'
           : task.status === 'failed'
-            ? 'Task failed'
+            ? '任務失敗'
             : task.status === 'cancelled'
-              ? 'Task stopped'
-              : 'Task waiting';
+              ? '任務已停止'
+              : '任務等待中';
   const action = inStack
     ? task.status === 'needs_you'
-      ? 'Reply'
-      : 'Show'
+      ? '回覆'
+      : '顯示'
     : task.status === 'done' && answerId
-      ? 'See answer'
+      ? '查看答案'
       : null;
   const link = (taskId: string | null) =>
     window.dispatchEvent(new CustomEvent('nod:hover-task', { detail: { taskId } }));
@@ -450,7 +450,7 @@ export function TaskChip({
       type="button"
       className="task-chip"
       data-status={state}
-      aria-label={inStack ? `${action}: ${task.title}` : `See the answer to ${task.title}`}
+      aria-label={inStack ? `${action}: ${task.title}` : `查看答案： ${task.title}`}
       onPointerEnter={() => inStack && link(task.id)}
       onPointerLeave={() => link(null)}
       onFocus={() => inStack && link(task.id)}

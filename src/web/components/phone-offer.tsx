@@ -52,7 +52,7 @@ export function PhoneOfferCard({
     >
       <div className="choice-card-heading">
         <div id={`${id}-question`} className="choice-card-title">
-          Get the result on your phone too?
+          也要在手機上取得結果嗎？
         </div>
       </div>
       <div className="choice-card-list" role="group" aria-labelledby={`${id}-question`}>
@@ -84,7 +84,7 @@ export function PhoneOfferCard({
           aria-disabled={busy || undefined}
           onClick={() => void answer('not_now')}
         >
-          Not now
+          現在不要
         </button>
       </div>
     </section>

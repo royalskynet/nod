@@ -224,8 +224,8 @@ export function AppAccountManager({
                         variant="ghost"
                         size="icon"
                         className="account-reconnect"
-                        aria-label={`Reconnect ${label} to ${account.name}`}
-                        title={`Reconnect ${label}`}
+                        aria-label={`重新連線 ${label} to ${account.name}`}
+                        title={`重新連線 ${label}`}
                         disabled={busy || editingName}
                         onClick={() => onConnect(account, false)}
                       >
@@ -237,8 +237,8 @@ export function AppAccountManager({
                       size="icon"
                       className="account-disconnect"
                       data-disconnect-account={account.connectionId}
-                      aria-label={`Disconnect ${label} from ${account.name}`}
-                      title={`Disconnect ${label}`}
+                      aria-label={`中斷連線 ${label} from ${account.name}`}
+                      title={`中斷連線 ${label}`}
                       disabled={busy || editingName}
                       onClick={(event) => {
                         accountTrigger.current = event.currentTarget;
@@ -255,7 +255,7 @@ export function AppAccountManager({
           </div>
           {editingName && (
             <form className="app-rename-form" onSubmit={(event) => void saveName(event)}>
-              <Field label="App name">
+              <Field label="應用程式名稱">
                 <Input
                   ref={renameInput}
                   autoFocus
@@ -280,13 +280,13 @@ export function AppAccountManager({
                   disabled={savingName}
                   onClick={finishRenaming}
                 >
-                  Cancel
+                  取消
                 </Button>
                 <Button
                   type="submit"
                   disabled={busy || savingName || !name || name === group?.service.name}
                 >
-                  {savingName ? 'Saving…' : 'Save'}
+                  {savingName ? '儲存中…' : '儲存'}
                 </Button>
               </div>
             </form>
@@ -301,7 +301,7 @@ export function AppAccountManager({
                   onClick={() => setNameDraft(group.service.name)}
                 >
                   <Pencil size={16} aria-hidden="true" />
-                  Rename
+                  重新命名
                 </Button>
               )}
               {showAddAccount && (
@@ -315,7 +315,7 @@ export function AppAccountManager({
                   ) : (
                     <Plus size={16} aria-hidden="true" />
                   )}
-                  Add account
+                  新增帳號
                 </Button>
               )}
             </div>
@@ -344,12 +344,12 @@ export function AppAccountManager({
           }}
         >
           <DialogTitle>
-            Disconnect from{' '}
+            中斷連線：{' '}
             {selected?.canRename ? selected.name : selected?.name.replace(/\s+MCP$/i, '')}?
           </DialogTitle>
           <DialogDescription data-analytics-private>
             {selected && accountLabel(selected)}
-            <span>Nod will lose access to this account. You can connect it again later.</span>
+            <span>Nod 將失去此帳號的存取權。你之後可以重新連線。</span>
           </DialogDescription>
           {disconnectError && (
             <div data-analytics-private>
@@ -364,14 +364,14 @@ export function AppAccountManager({
               disabled={disconnecting}
               onClick={() => setSelected(undefined)}
             >
-              Keep account
+              保留帳號
             </Button>
             <Button
               variant="destructive"
               disabled={disconnecting}
               onClick={() => void disconnect()}
             >
-              {disconnecting ? 'Disconnecting…' : 'Disconnect'}
+              {disconnecting ? '正在中斷連線…' : '中斷連線'}
             </Button>
           </div>
         </DialogContent>

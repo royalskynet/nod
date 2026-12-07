@@ -58,8 +58,8 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
     setRetryable(canRetry);
     setError(
       canRetry
-        ? 'The deletion may still finish. The schedule is still present. Check again or try deleting it again.'
-        : 'The deletion may still finish. Check schedule status before trying again.',
+        ? '刪除仍可能完成。排程仍存在。請再檢查一次，或再試著刪除。'
+        : '刪除仍可能完成。再試一次前，請檢查排程狀態。',
     );
   }
   async function remove(retrying = false) {
@@ -125,7 +125,7 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
         <Button
           variant="ghost"
           size="icon"
-          aria-label={`Delete schedule ${title}`}
+          aria-label={`刪除排程 ${title}`}
           title="Delete"
           onClick={() => !uncertain && setError('')}
         >
@@ -139,30 +139,30 @@ export function DeletePlan({ id, title }: { id: string; title: string }) {
           document.querySelector<HTMLButtonElement>('[data-keep-plan]')?.focus();
         }}
       >
-        <DialogTitle>Delete schedule?</DialogTitle>
+        <DialogTitle>刪除排程？</DialogTitle>
         <DialogDescription>
           {title}
-          <span>Future runs will stop. Past activity stays in Usage.</span>
+          <span>未來的執行將停止。過去的活動會保留在用量中。</span>
         </DialogDescription>
         {error && <Notice kind={uncertain ? 'info' : 'error'}>{error}</Notice>}
         <div className="delete-plan-actions">
           <Button variant="ghost" data-keep-plan disabled={busy} onClick={close}>
-            {uncertain ? 'Close' : 'Keep schedule'}
+            {uncertain ? '關閉' : '保留排程'}
           </Button>
           {uncertain && (
             <>
               <Button variant="outline" disabled={busy} onClick={() => void check()}>
-                Check status
+                檢查狀態
               </Button>
               {retryable && (
                 <Button variant="destructive" disabled={busy} onClick={retry}>
-                  Try deleting again
+                  再試著刪除
                 </Button>
               )}
             </>
           )}
           <Button variant="destructive" disabled={busy || uncertain} onClick={() => void remove()}>
-            {busy ? 'Deleting…' : 'Delete schedule'}
+            {busy ? '刪除中…' : '刪除排程'}
           </Button>
         </div>
       </DialogContent>

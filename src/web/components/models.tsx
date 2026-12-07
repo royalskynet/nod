@@ -153,41 +153,40 @@ export function ModelKeyHelp({
     <>
       <p className={className}>
         <a href={`https://${info.keyUrl}`} target="_blank" rel="noreferrer">
-          Get API key
+          取得 API 金鑰
         </a>
         {info.catalog === 'bundled' && ' Access is checked after you select a model.'}
       </p>
       {provider === 'google' && (
         <p className={className}>
-          Gemini 4 Argon requires paid API access. Gemini 3.8 Flash is a lower-cost option with{' '}
+          Gemini 4 Argon 需要付費 API 存取。Gemini 3.8 Flash 是成本較低的選項，具有{' '}
           <a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noreferrer">
             limited free access.
           </a>{' '}
-          Google sign-in and AI app plans are separate from API access.
+          Google 登入與 AI 應用程式方案都和 API 存取分開。
         </p>
       )}
       {provider === 'cloudflare-workers-ai' && (
         <p className={className}>
-          Use a token with Workers AI Read and Edit permissions.{' '}
+          使用具有 Workers AI 讀取和編輯權限的權杖。{' '}
           <a
             href="https://developers.cloudflare.com/workers-ai/get-started/rest-api/"
             target="_blank"
             rel="noreferrer"
           >
-            Token setup
+            權杖設定
           </a>
         </p>
       )}
       {provider === 'cloudflare-ai-gateway' && (
         <p className={className}>
-          Use a token with AI Gateway Read and Run permissions. Add Read to tokens created from the
-          gateway.{' '}
+          使用具有 AI Gateway 讀取和執行權限的權杖。為從 Gateway 建立的權杖新增讀取權限。{' '}
           <a
             href="https://developers.cloudflare.com/ai-gateway/configuration/authentication/"
             target="_blank"
             rel="noreferrer"
           >
-            Token setup
+            權杖設定
           </a>
         </p>
       )}
@@ -220,13 +219,13 @@ function providerDescription(provider: ModelProvider) {
     case 'bifrost':
       return 'Models through your Bifrost gateway, with prices';
     default:
-      return `Models with a ${modelProviderNames[provider]} API key`;
+      return `具有…的模型 ${modelProviderNames[provider]} API key`;
   }
 }
 
 function connectionName(connection: ModelConnection, short = false) {
   if (!connection.keyEnding) return connection.label;
-  const key = `Key …${connection.keyEnding}`;
+  const key = `金鑰 …${connection.keyEnding}`;
   return short && connection.label === modelSource(connection)
     ? key
     : `${connection.label} · ${key}`;
@@ -268,7 +267,7 @@ export function CloudKeyFields({
   }, [showWorkspace, provider]);
   if (provider === 'openai')
     return (
-      <Field label="API region" hint="Match the region of your OpenAI API project.">
+      <Field label="API 區域" hint="Match the region of your OpenAI API project.">
         <select
           className="input"
           value={value.region || 'global'}
@@ -287,7 +286,7 @@ export function CloudKeyFields({
     return showWorkspace || workspaceFallback || workspaces.length > 0 ? (
       <>
         {workspaces.length > 0 && (
-          <Field label="Workspace" hint="Choose the workspace Nod should use.">
+          <Field label="工作區" hint="Choose the workspace Nod should use.">
             <select
               className="input"
               value={
@@ -297,7 +296,7 @@ export function CloudKeyFields({
               onChange={(event) => onChange({ ...value, workspaceId: event.target.value })}
             >
               <option value="" disabled>
-                Choose a workspace
+                選擇工作區
               </option>
               {workspaces.map((workspace) => (
                 <option key={workspace.id} value={workspace.id}>
@@ -308,9 +307,9 @@ export function CloudKeyFields({
           </Field>
         )}
         <details className="model-details">
-          <summary>Enter workspace ID manually</summary>
+          <summary>手動輸入工作區 ID</summary>
           <Field
-            label="Workspace ID (optional)"
+            label="工作區 ID（選填）"
             hint="Leave empty to find the workspace automatically."
           >
             <Input
@@ -328,7 +327,7 @@ export function CloudKeyFields({
     ) : null;
   if (provider === 'amazon-bedrock')
     return (
-      <Field label="Region">
+      <Field label="區域">
         <Input
           value={value.region}
           required
@@ -346,7 +345,7 @@ export function CloudKeyFields({
   if (provider === 'cloudflare-workers-ai' || provider === 'cloudflare-ai-gateway')
     return (
       <>
-        <Field label="Account ID">
+        <Field label="帳號 ID">
           <Input
             value={value.accountId}
             required
@@ -359,7 +358,7 @@ export function CloudKeyFields({
           />
         </Field>
         {provider === 'cloudflare-ai-gateway' && (
-          <Field label="Gateway ID">
+          <Field label="閘道 ID">
             <Input
               value={value.gatewayId}
               required
@@ -389,7 +388,7 @@ function AzureKeyFields({
   const models = catalog.data?.models ?? [];
   return (
     <>
-      <Field label="Endpoint">
+      <Field label="端點">
         <Input
           inputMode="url"
           value={value.url}
@@ -403,7 +402,7 @@ function AzureKeyFields({
           onChange={(event) => onChange({ ...value, url: event.target.value })}
         />
       </Field>
-      <Field label="Deployment name">
+      <Field label="部署名稱">
         <Input
           value={value.deployment}
           required
@@ -418,7 +417,7 @@ function AzureKeyFields({
           }}
         />
       </Field>
-      <Field label="Model">
+      <Field label="模型">
         <select
           className="input"
           value={value.model}
@@ -427,7 +426,7 @@ function AzureKeyFields({
           onChange={(event) => onChange({ ...value, model: event.target.value })}
         >
           <option value="" disabled>
-            {catalog.error ? 'Models couldn’t load' : 'Choose the model it runs'}
+            {catalog.error ? '模型無法載入' : '選擇執行時使用的模型'}
           </option>
           {models.map((model) => (
             <option key={model.id} value={model.id}>
@@ -575,7 +574,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
     <div className="model-settings">
       {available && <ModelSentences />}
       <div className="model-section-heading">
-        <h3>{connections.length ? 'Connections' : 'Connect a model'}</h3>
+        <h3>{connections.length ? '連線' : '連線到模型'}</h3>
         {!!connections.length && (
           <Button
             type="button"
@@ -589,7 +588,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
             }}
           >
             <Plus size={16} />
-            Add
+            新增
           </Button>
         )}
       </div>
@@ -615,14 +614,14 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                 type="button"
                 variant="ghost"
                 size="sm"
-                aria-label={`Manage ${modelProviderNames[provider]}`}
+                aria-label={`管理 ${modelProviderNames[provider]}`}
                 onClick={(event) => {
                   trigger.current = event.currentTarget;
                   models.setError('');
                   setPanel({ type: 'manage', provider });
                 }}
               >
-                Manage
+                管理
               </Button>
             </div>
           );
@@ -630,7 +629,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
       </div>
       {!connections.length && (
         <div className="model-empty-state">
-          <p>Use your plan, an API key or your own model server.</p>
+          <p>使用你的方案、API 金鑰或自己的模型伺服器。</p>
           <Button
             type="button"
             variant="secondary"
@@ -641,7 +640,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
             }}
           >
             <Plus size={16} />
-            Add connection
+            新增連線
           </Button>
         </div>
       )}
@@ -666,23 +665,23 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
           <DialogTitle tabIndex={-1} className="model-dialog-title">
             {panelProvider && <ModelProviderLogo provider={panelProvider} size={24} />}
             {panel?.type === 'providers'
-              ? 'Add connection'
+              ? '新增連線'
               : panel?.type === 'connect'
-                ? `Connect ${modelProviderNames[panel.provider]}`
+                ? `連線 ${modelProviderNames[panel.provider]}`
                 : panelProvider
                   ? modelProviderNames[panelProvider]
-                  : 'Connections'}
+                  : '連線'}
           </DialogTitle>
           {panel?.type === 'providers' && (
             <>
               <SearchField
-                placeholder="Search providers"
-                aria-label="Search providers"
+                placeholder="搜尋提供者"
+                aria-label="搜尋提供者"
                 value={providerSearch}
                 onChange={(event) => setProviderSearch(event.target.value)}
                 onClear={() => setProviderSearch('')}
               />
-              <div className="model-provider-options" aria-label="Model providers">
+              <div className="model-provider-options" aria-label="模型提供者">
                 {listedProviders.map((provider) => (
                   <button
                     type="button"
@@ -700,7 +699,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                 ))}
                 {!listedProviders.length && (
                   <p className="model-empty" role="status">
-                    No matching providers.
+                    沒有相符的提供者。
                   </p>
                 )}
               </div>
@@ -721,14 +720,14 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                             className={`model-connection-meta ${connection.issue ? 'reconnect' : connection.status}`}
                           >
                             {connection.managed
-                              ? 'Server settings'
+                              ? '伺服器設定'
                               : connection.method === 'subscription'
                                 ? 'ChatGPT plan'
                                 : connection.method === 'oauth'
-                                  ? 'Connected with sign-in'
+                                  ? '已透過登入連線'
                                   : usesServerAddress(connection.provider)
-                                    ? 'Model server'
-                                    : 'API key'}
+                                    ? '模型伺服器'
+                                    : 'API 金鑰'}
                             {connection.status === 'reconnect'
                               ? ' · Needs attention'
                               : connection.issue
@@ -752,7 +751,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                             })()}
                           {data.selection?.connectionId === connection.id && (
                             <span className="model-connection-meta model-connection-selected">
-                              Current model:{' '}
+                              目前模型：{' '}
                               {connection.models.find(
                                 (model) => model.id === data.selection?.modelId,
                               )?.name ?? data.selection.modelId}
@@ -764,7 +763,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                         {data.selection?.connectionId === connection.id && available && (
                           <ModelPicker
                             appearance="quiet"
-                            label="Change model"
+                            label="變更模型"
                             manageConnections={false}
                           />
                         )}
@@ -782,10 +781,10 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                             }
                           >
                             {connection.method !== 'api_key'
-                              ? 'Reconnect'
+                              ? '重新連線'
                               : usesServerAddress(connection.provider)
-                                ? 'Add server'
-                                : 'Add key'}
+                                ? '新增伺服器'
+                                : '新增金鑰'}
                           </Button>
                         )}
                         {(connection.status === 'connected' ||
@@ -804,10 +803,10 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                             }
                           >
                             {connection.status === 'connected'
-                              ? 'Reload models'
+                              ? '重新載入模型'
                               : connection.status === 'loading'
-                                ? 'Load models'
-                                : 'Try again'}
+                                ? '載入模型'
+                                : '再試一次'}
                           </Button>
                         )}
                         {!connection.managed && (
@@ -815,8 +814,8 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                             type="button"
                             variant="ghost"
                             size="icon"
-                            title="Remove connection"
-                            aria-label={`Remove ${connectionName(connection)}`}
+                            title="移除連線"
+                            aria-label={`移除 ${connectionName(connection)}`}
                             disabled={busy}
                             onClick={() =>
                               void models
@@ -843,7 +842,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                   onClick={() => startConnection(panel.provider)}
                 >
                   <Plus size={16} />
-                  Add connection
+                  新增連線
                 </Button>
               </div>
             </>
@@ -864,10 +863,10 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                     }
                   >
                     {panel.connectionId
-                      ? 'Reconnect'
+                      ? '重新連線'
                       : panel.provider === 'openai'
-                        ? 'Sign in with ChatGPT'
-                        : 'Sign in with OpenRouter'}
+                        ? '使用 ChatGPT 登入'
+                        : '使用 OpenRouter 登入'}
                   </Button>
                   <Button
                     type="button"
@@ -876,7 +875,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                     onClick={() => setKeyForm(true)}
                   >
                     <KeyRound size={16} />
-                    Use an API key
+                    使用 API 金鑰
                   </Button>
                 </div>
               ) : (
@@ -888,7 +887,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                   }}
                 >
                   {usesServerAddress(panel.provider) && (
-                    <Field label="Server address">
+                    <Field label="伺服器位址">
                       <Input
                         inputMode="url"
                         value={url}
@@ -919,7 +918,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                     disabled={busy}
                   />
                   <Field
-                    label={usesServerAddress(panel.provider) ? 'API key (optional)' : 'API key'}
+                    label={usesServerAddress(panel.provider) ? 'API 金鑰（選填）' : 'API 金鑰'}
                   >
                     <Input
                       type="password"
@@ -948,20 +947,19 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                   {!usesServerAddress(panel.provider) && <ModelKeyHelp provider={panel.provider} />}
                   {usesServerAddress(panel.provider) && (
                     <p className="model-key-note">
-                      Nod also uses this model to check actions. Smaller models decide less
-                      reliably.
+                      Nod 也會用這個模型檢查操作。較小的模型判斷較不可靠。
                     </p>
                   )}
                   <div className="model-dialog-actions">
                     <Button type="button" variant="ghost" disabled={busy} onClick={closePanel}>
-                      Cancel
+                      取消
                     </Button>
                     <Button type="submit" disabled={busy || !canSaveKey}>
                       {models.busy
-                        ? 'Saving…'
+                        ? '儲存中…'
                         : modelProviderInfo[panel.provider].catalog === 'bundled'
-                          ? 'Save key'
-                          : 'Connect'}
+                          ? '儲存金鑰'
+                          : '連線'}
                     </Button>
                   </div>
                 </form>
@@ -970,10 +968,10 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
           )}
           {flow.signIn && (
             <div className="model-sign-in">
-              <p>Finish sign-in in your browser.</p>
+              <p>請在瀏覽器中完成登入。</p>
               <div className="model-service-actions">
                 <Button type="button" variant="secondary" size="sm" onClick={flow.reopen}>
-                  Open sign-in
+                  開啟登入
                   <ExternalLink size={16} />
                 </Button>
                 <Button
@@ -987,18 +985,18 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                     })
                   }
                 >
-                  Cancel sign-in
+                  取消登入
                 </Button>
               </div>
               <details className="model-details">
-                <summary>Browser didn’t return to Nod?</summary>
+                <summary>瀏覽器沒有回到 Nod 嗎？</summary>
                 <form
                   onSubmit={(event) => {
                     event.preventDefault();
                     void flow.complete(callback);
                   }}
                 >
-                  <Field label="Callback URL">
+                  <Field label="回呼 URL">
                     <Input
                       value={callback}
                       autoComplete="off"
@@ -1009,7 +1007,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                     />
                   </Field>
                   <Button type="submit" size="sm" disabled={models.busy || !callback.trim()}>
-                    Complete sign-in
+                    完成登入
                   </Button>
                 </form>
               </details>
@@ -1022,16 +1020,16 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
       </Dialog>
       <Dialog open={discard} onOpenChange={setDiscard}>
         <DialogContent aria-describedby={`${keyErrorId}-discard`} className="model-discard-dialog">
-          <DialogTitle>Discard connection details?</DialogTitle>
+          <DialogTitle>捨棄連線細節？</DialogTitle>
           <p id={`${keyErrorId}-discard`} className="model-intro">
-            These details haven’t been saved.
+            這些詳細資訊尚未儲存。
           </p>
           <div className="model-dialog-actions">
             <Button type="button" variant="secondary" onClick={() => setDiscard(false)}>
-              Keep editing
+              繼續編輯
             </Button>
             <Button type="button" onClick={closePanel}>
-              Discard
+              捨棄
             </Button>
           </div>
         </DialogContent>
@@ -1050,11 +1048,11 @@ export interface ModelTarget {
 
 function tokenPrice(pricing: ModelChoice['pricing']) {
   return pricing === 'variable'
-    ? 'Price varies'
+    ? '價格會變動'
     : !pricing
-      ? 'Price unavailable'
+      ? '無法取得價格'
       : pricing.input === 0 && pricing.output === 0
-        ? 'Free tokens'
+        ? '免費權杖'
         : `${modelPrice.format(pricing.input)} in · ${modelPrice.format(pricing.output)} out / 1M`;
 }
 
@@ -1063,7 +1061,7 @@ export function workPrice(usage: WorkUsage | undefined, model: ModelChoice | und
   if (!usage || spent <= 0 || !model) return null;
   if (canReuseWorkCost(usage, model.id, model.pricing)) return money(spent);
   const value = repriceUsd(usage, model.pricing, model.audio);
-  return value === null ? 'No price' : `≈ ${money(value)}`;
+  return value === null ? '沒有價格' : `≈ ${money(value)}`;
 }
 
 export function ModelPicker({
@@ -1296,12 +1294,12 @@ export function ModelPicker({
   const triggerLabel = target
     ? `${target.title}: ${model ? `${model.name}, ${sourceDescription}` : 'not available'}`
     : model
-      ? `Choose model: ${model.name}, ${sourceDescription}`
+      ? `選擇模型： ${model.name}, ${sourceDescription}`
       : canChoose
-        ? 'Choose a model'
-        : 'Connect a model';
+        ? '選擇模型'
+        : '連線到模型';
   const triggerTitle = model
-    ? `${model.name} · ${sourceDescription}${model.audio ? ` · ${model.textModelName ? `Text support: ${model.textModelName}` : 'Text model unavailable'}` : ''}`
+    ? `${model.name} · ${sourceDescription}${model.audio ? ` · ${model.textModelName ? `文字支援： ${model.textModelName}` : '文字模型無法使用'}` : ''}`
     : undefined;
   const Wrapper = appearance === 'statement' ? 'span' : 'div';
   return (
@@ -1335,7 +1333,7 @@ export function ModelPicker({
           {label ?? (
             <>
               <span className="model-picker-name">
-                {model?.name ?? (canChoose ? 'Choose a model' : 'Connect a model')}
+                {model?.name ?? (canChoose ? '選擇模型' : '連線到模型')}
               </span>
               {model ? <ChevronDown size={12} /> : <Plus size={16} />}
             </>
@@ -1347,7 +1345,7 @@ export function ModelPicker({
         model &&
         connection?.status === 'reconnect' && (
           <a className="model-needs-reconnect" href="/settings/models">
-            Reconnect in {appPages['/settings/models']}
+            重新連線倒數 {appPages['/settings/models']}
           </a>
         )}
       <Dialog
@@ -1371,13 +1369,13 @@ export function ModelPicker({
         >
           <DialogTitle>{target?.title ?? 'Choose a model'}</DialogTitle>
           <p className="field-hint">
-            {target ? 'Applies from the next run.' : 'Applies to your next message.'}
+            {target ? '從下次執行開始套用。' : '套用到你的下一則訊息。'}
           </p>
           <div className="model-picker-toolbar">
             <SearchField
               inputRef={searchInput}
-              placeholder="Search models or accounts"
-              aria-label="Search models or accounts"
+              placeholder="搜尋模型或帳號"
+              aria-label="搜尋模型或帳號"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               onClear={() => {
@@ -1391,7 +1389,7 @@ export function ModelPicker({
               onChange={setProvider}
               disabled={busy}
               options={[
-                { value: 'all', label: 'All providers' },
+                { value: 'all', label: '所有提供者' },
                 ...Array.from(new Set(connections.map((source) => source.provider))).map(
                   (value) => ({ value, label: modelProviderNames[value] }),
                 ),
@@ -1399,7 +1397,7 @@ export function ModelPicker({
               labels={{
                 choose: 'Filter model providers',
                 search: 'Search model providers',
-                placeholder: 'Search providers',
+                placeholder: '搜尋提供者',
                 clear: 'Clear provider search',
                 list: 'Model providers',
                 empty: 'No matching providers',
@@ -1410,12 +1408,12 @@ export function ModelPicker({
             ref={results}
             className="model-options"
             role={choices.length ? 'listbox' : 'region'}
-            aria-label="Available models"
+            aria-label="可用模型"
             aria-busy={busy}
             style={{ '--model-results-height': `${height}px` } as CSSProperties}
           >
             {!!leading.length && (
-              <div className="model-option-group" role="group" aria-label="Defaults">
+              <div className="model-option-group" role="group" aria-label="預設值">
                 {leading.map((item) => {
                   const { source, model: chosen } = describe(item.model);
                   const price = workPrice(usage, chosen);
@@ -1442,7 +1440,7 @@ export function ModelPicker({
                         <span className="model-option-detail">
                           {chosen && source
                             ? `${chosen.name} · ${modelProviderNames[source.provider]}`
-                            : 'No model available'}
+                            : '沒有可用的模型'}
                         </span>
                       </span>
                       <span className="model-option-capabilities" />
@@ -1497,11 +1495,11 @@ export function ModelPicker({
                         <span className="model-option-heading">
                           <strong>{item.name}</strong>
                           {recommended && (
-                            <span className="model-option-recommended">Recommended</span>
+                            <span className="model-option-recommended">建議</span>
                           )}
                         </span>
                         {source.provider === 'google' && item.id === 'gemini-4-argon' && (
-                          <span className="model-option-detail">Requires paid API access</span>
+                          <span className="model-option-detail">需要付費的 API 存取</span>
                         )}
                         {source.provider === 'google' && item.id === 'gemini-3.8-flash' && (
                           <span className="model-option-detail">
@@ -1511,29 +1509,29 @@ export function ModelPicker({
                         {item.audio && (
                           <span className="model-option-detail">
                             {item.textModelName
-                              ? `Text support: ${item.textModelName}`
-                              : 'Text model unavailable'}
+                              ? `文字支援： ${item.textModelName}`
+                              : '文字模型無法使用'}
                           </span>
                         )}
                       </span>
                       <span className="model-option-capabilities">
                         {item.images && (
                           <Tooltip content="Reads images">
-                            <span role="img" aria-label="Reads images">
+                            <span role="img" aria-label="可讀取圖片">
                               <FileImage size={14} />
                             </span>
                           </Tooltip>
                         )}
                         {item.audio && (
                           <Tooltip content="Audio input">
-                            <span role="img" aria-label="Audio input">
+                            <span role="img" aria-label="音訊輸入">
                               <FileAudio size={14} />
                             </span>
                           </Tooltip>
                         )}
                         {item.efforts.some((effort) => effort !== 'off') && (
                           <Tooltip content="Extra thinking">
-                            <span role="img" aria-label="Extra thinking">
+                            <span role="img" aria-label="延伸思考">
                               <Brain size={14} />
                             </span>
                           </Tooltip>
@@ -1559,7 +1557,7 @@ export function ModelPicker({
             ))}
             {!choices.length && (
               <div className="model-picker-empty" role="status">
-                <span>No matching models.</span>
+                <span>沒有相符的模型。</span>
                 <Button
                   type="button"
                   variant="ghost"
@@ -1570,7 +1568,7 @@ export function ModelPicker({
                     searchInput.current?.focus();
                   }}
                 >
-                  Clear filters
+                  清除篩選條件
                 </Button>
               </div>
             )}
@@ -1597,7 +1595,7 @@ export function ModelPicker({
                 }}
               >
                 <SlidersHorizontal size={15} />
-                Manage connections
+                管理連線
               </Button>
             )}
           </div>
@@ -1613,7 +1611,7 @@ export function ModelPicker({
             trigger.current?.focus();
           }}
         >
-          <DialogTitle>Models</DialogTitle>
+          <DialogTitle>模型</DialogTitle>
           <ModelSettings />
         </DialogContent>
       </Dialog>

@@ -14,7 +14,6 @@ import { MuseLibraryLayout } from './library/library';
 import { MuseLibraryPage } from './library/library-page';
 import { museRoutes, museView } from './routes';
 import { MuseSideChatEmpty } from './side-chat/side-chat-empty';
-import './menu/more-sheet.css';
 import { MuseSearchPage } from './search/search-page';
 import { MuseSpacesPage } from './spaces/spaces-page';
 import { MuseMobileActions } from './toolbar';
@@ -52,8 +51,7 @@ export function MuseCenter({
   }, [path]);
 
   let routeContent: ReactNode = null;
-  if (view === 'menu') routeContent = null;
-  else if (view === 'feed')
+  if (view === 'feed')
     routeContent = feedCards.length ? <MuseFeed cards={feedCards} /> : <MuseFeedPage />;
   else if (view === 'ideas') routeContent = <MuseIdeasPage />;
   else if (view === 'goals')

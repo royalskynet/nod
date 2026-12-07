@@ -178,7 +178,7 @@ function parseWorkflow(text: string): Workflow | null {
   const url = [root?.url, workflow.url].find((value) => typeof value === 'string');
   const link = typeof url === 'string' ? safeMessageLink(url, window.location.origin) : null;
   return {
-    name: typeof workflow.name === 'string' && workflow.name.trim() ? workflow.name : 'Workflow',
+    name: typeof workflow.name === 'string' && workflow.name.trim() ? workflow.name : '工作流程',
     nodes,
     connections,
     url: link?.kind === 'external' ? link.href : null,
@@ -722,8 +722,8 @@ function Canvas({ workflow }: { workflow: Workflow }) {
         <Button
           variant="outline"
           size="icon"
-          aria-label="Fit to view"
-          title="Fit to view"
+          aria-label="符合檢視"
+          title="符合檢視"
           shortcut="0"
           onClick={() => fit(true)}
         >
@@ -733,7 +733,7 @@ function Canvas({ workflow }: { workflow: Workflow }) {
           <Button variant="outline" size="sm" asChild>
             <a href={workflow.url} target="_blank" rel="noopener noreferrer">
               <ExternalLink size={16} aria-hidden="true" />
-              Open in n8n
+              在 n8n 中開啟
             </a>
           </Button>
         )}
@@ -751,8 +751,8 @@ function Canvas({ workflow }: { workflow: Workflow }) {
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Close details"
-              title="Close"
+              aria-label="關閉細節"
+              title="關閉"
               shortcut="Esc"
               onClick={close}
             >

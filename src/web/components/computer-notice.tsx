@@ -51,15 +51,15 @@ export function ComputerNotice() {
   };
 
   return (
-    <aside className="desktop-update-toast" role="status" aria-label="Private computer">
+    <aside className="desktop-update-toast" role="status" aria-label="私人電腦">
       <div className="desktop-update-toast-content">
-        <strong>Nod’s browser and workspace aren’t available</strong>
+        <strong>Nod 的瀏覽器與工作區無法使用</strong>
         <p role="alert">{message}</p>
-        <p>Chat, your apps and schedules keep working.</p>
+        <p>聊天、你的應用程式與排程會繼續運作。</p>
         {failed && <p role="alert">{failed}</p>}
         <div className="desktop-update-toast-actions">
           <Button type="button" size="sm" disabled={busy} onClick={() => act(action)}>
-            {busy ? 'Please wait…' : label}
+            {busy ? '請稍候…' : label}
           </Button>
           <Button
             type="button"
@@ -68,7 +68,7 @@ export function ComputerNotice() {
             disabled={busy}
             onClick={() => setDismissed(message)}
           >
-            Not now
+            現在不要
           </Button>
         </div>
       </div>

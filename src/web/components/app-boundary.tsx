@@ -23,13 +23,13 @@ class AppBoundary extends Component<
     if (this.state.failed)
       return (
         <main className="empty-state">
-          <h1>Let’s try that again.</h1>
-          <p>The workspace could not be displayed.</p>
+          <h1>我們再試一次。</h1>
+          <p>工作區無法顯示。</p>
           <button
             className="button button-primary button-default"
             onClick={() => window.location.reload()}
           >
-            Reload Nod
+            重新載入 Nod
           </button>
           {this.props.ownerId && (
             <>
@@ -38,7 +38,7 @@ class AppBoundary extends Component<
                 className="button button-outline button-default"
                 onClick={() => this.setState({ feedbackOpen: true })}
               >
-                Report bug
+                回報錯誤
               </button>
               <FeedbackDialog
                 ownerId={this.props.ownerId}

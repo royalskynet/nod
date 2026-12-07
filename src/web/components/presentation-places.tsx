@@ -131,12 +131,12 @@ export function Places({ visual }: { visual: PlacesVisual }) {
           <MapPin size={16} aria-hidden="true" />
           {visual.places.length} {visual.places.length === 1 ? 'place' : 'places'}
         </span>
-        <div className="places-view" role="group" aria-label="Location view">
+        <div className="places-view" role="group" aria-label="位置檢視">
           <Button variant="ghost" size="sm" aria-pressed={!map} onClick={() => setMap(false)}>
-            Overview
+            總覽
           </Button>
           <Button variant="ghost" size="sm" aria-pressed={map} onClick={() => setMap(true)}>
-            Map
+            地圖
           </Button>
         </div>
       </div>
@@ -145,7 +145,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
           {map ? (
             <iframe
               key={selected}
-              title={`Map of ${place.name}`}
+              title={`地圖： ${place.name}`}
               src={`https://www.openstreetmap.org/export/embed.html?${query}`}
               sandbox="allow-scripts allow-same-origin"
               referrerPolicy="no-referrer"
@@ -156,7 +156,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
               <div
                 ref={plot}
                 className="places-plot"
-                aria-label="Relative location overview"
+                aria-label="相對位置總覽"
                 data-place-options
               >
                 {groups.map((group) => {
@@ -177,7 +177,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
                             type="button"
                             className="place-pin"
                             data-place-id={item.id}
-                            aria-label={`Show ${item.name}`}
+                            aria-label={`顯示 ${item.name}`}
                             aria-pressed={item.id === selected}
                             onClick={() => setSelected(item.id)}
                             onKeyDown={(event) => move(event, index)}
@@ -190,11 +190,11 @@ export function Places({ visual }: { visual: PlacesVisual }) {
                   );
                 })}
               </div>
-              <span className="places-map-label">Relative locations</span>
+              <span className="places-map-label">相對位置</span>
             </>
           )}
         </div>
-        <ol className="places-list" aria-label="Places" data-place-options>
+        <ol className="places-list" aria-label="地點" data-place-options>
           {visual.places.map((item, index) => (
             <li key={item.id}>
               <button
@@ -227,7 +227,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
               rel="noopener noreferrer"
               referrerPolicy="no-referrer"
             >
-              Source<span className="sr-only"> for {place.name}</span>
+              來源<span className="sr-only"> for {place.name}</span>
               <ExternalLink size={13} aria-hidden="true" />
             </a>
           )}
@@ -237,7 +237,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
           >
-            Open in Maps<span className="sr-only"> for {place.name}</span>
+            在地圖中開啟<span className="sr-only"> for {place.name}</span>
             <ExternalLink size={13} aria-hidden="true" />
           </a>
         </div>

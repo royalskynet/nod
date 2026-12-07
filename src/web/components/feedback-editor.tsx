@@ -119,8 +119,7 @@ export const FeedbackEditor = forwardRef<FeedbackEditorHandle, FeedbackEditorPro
         <EditorFormatting editor={editor} active={!disabled} />
         {limitReached && (
           <p className="feedback-length-error" role="alert">
-            Feedback can contain up to 12,000 characters, including formatting. Shorten it before
-            adding more.
+            意見回饋最多可包含 12,000 個字元（含格式）。加入更多內容前請先縮短。
           </p>
         )}
       </>

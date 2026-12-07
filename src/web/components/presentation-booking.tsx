@@ -38,13 +38,13 @@ function VenuePhotos({
         {failed.has(photo.artifactId) ? (
           <div className="booking-photo-unavailable" role="status">
             <span>{photo.alt}</span>
-            <small>This photo is unavailable.</small>
+            <small>這張照片無法使用。</small>
           </div>
         ) : (
           <button
             className="booking-photo"
             type="button"
-            aria-label={`Open photo of ${name}: ${photo.alt}`}
+            aria-label={`開啟照片： ${name}: ${photo.alt}`}
             onClick={(event) =>
               drawer.open(photo.artifactId, {
                 element: event.currentTarget,
@@ -68,12 +68,12 @@ function VenuePhotos({
         {action}
       </div>
       {photos.length > 1 && (
-        <div className="booking-photo-picker" role="group" aria-label={`Photos of ${name}`}>
+        <div className="booking-photo-picker" role="group" aria-label={`照片： ${name}`}>
           {photos.map((item, index) => (
             <button
               type="button"
               key={`${item.artifactId}-${index}`}
-              aria-label={`Photo ${index + 1}: ${item.alt}`}
+              aria-label={`照片 ${index + 1}: ${item.alt}`}
               aria-pressed={active === index}
               onClick={() => setActive(index)}
             >
@@ -159,7 +159,7 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
             {venue.rating && <Rating rating={venue.rating} />}
             {venue.notes && venue.notes.length > 0 && (
               <div className="booking-notes">
-                <ul aria-label="Booking notes">
+                <ul aria-label="預訂備註">
                   {venue.notes.map((note, index) => (
                     <li key={index}>{note}</li>
                   ))}
@@ -181,9 +181,9 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
                 >
                   {venue.status === 'option'
                     ? host
-                      ? `Check on ${host}`
-                      : 'Check on the site'
-                    : 'View booking'}
+                      ? `查看 ${host}`
+                      : '在網站上查看'
+                    : '查看預訂'}
                   <ArrowUpRight size={16} aria-hidden="true" />
                 </a>
               )}
@@ -195,7 +195,7 @@ function VenueCard({ venue, action }: { venue: Venue; action?: ReactNode }) {
                   aria-controls={detailsId}
                   onClick={() => setOpen(!open)}
                 >
-                  {open ? 'Hide details' : 'See details'}
+                  {open ? '隱藏詳細資料' : '查看詳細資訊'}
                   <ChevronDown size={14} aria-hidden="true" />
                 </button>
               )}

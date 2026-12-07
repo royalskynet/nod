@@ -65,7 +65,7 @@ export function ChatSkeleton({
           ) : (
             <div className="welcome ghost-welcome">
               <BrandMark />
-              <h2>What’s on your mind?</h2>
+              <h2>你在想什麼？</h2>
             </div>
           )}
         </div>
@@ -74,15 +74,15 @@ export function ChatSkeleton({
         <div className="chat-bottom-fade" aria-hidden="true" />
         <p className="skeleton-note" role="status">
           {long ? (
-            <span key="long">Still working on it.</span>
+            <span key="long">仍在處理中。</span>
           ) : slow ? (
-            <span key="slow">Getting things ready…</span>
+            <span key="slow">正在準備…</span>
           ) : (
-            <span className="sr-only">Opening Nod…</span>
+            <span className="sr-only">正在開啟 Nod…</span>
           )}
         </p>
         <div className="composer ghost-composer" aria-hidden="true">
-          <p>Message Nod…</p>
+          <p>傳訊息給 Nod…</p>
           <div className="composer-tools">
             <div className="composer-left" />
             <div className="composer-right">

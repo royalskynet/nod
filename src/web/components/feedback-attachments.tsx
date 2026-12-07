@@ -476,7 +476,7 @@ function AttachmentEditor({
         source.naturalHeight > 16_384 ||
         source.naturalWidth * source.naturalHeight > 32_000_000
       ) {
-        setError('This image is too large to edit. Your original is unchanged.');
+        setError('這張圖片太大，無法編輯。你的原圖未變更。');
         return;
       }
       try {
@@ -486,11 +486,11 @@ function AttachmentEditor({
         paint(canvas.current, source, marks.current);
         setReady(true);
       } catch {
-        setError('Couldn’t open this image for editing. Your original is unchanged.');
+        setError('無法開啟此圖片進行編輯。原始圖片未變更。');
       }
     };
     source.onerror = () => {
-      if (active) setError('Couldn’t open this image. Your original is unchanged.');
+      if (active) setError('無法開啟此圖片。原始圖片未變更。');
     };
     source.src = url;
     return () => {
@@ -970,10 +970,10 @@ function AttachmentEditor({
           }
         : { id: attachment.id, file };
       if (mounted.current && !onSave(result))
-        setError('The edited image exceeds the 4 MB attachment total. Your edits are preserved.');
+        setError('編輯後的圖片超過 4 MB 的附件總量上限。你的編輯已保留。');
     } catch (cause) {
       if (mounted.current)
-        setError(cause instanceof Error ? cause.message : 'Couldn’t save this image.');
+        setError(cause instanceof Error ? cause.message : '無法儲存此圖片。');
     } finally {
       if (mounted.current) setSaving(false);
     }
@@ -1083,10 +1083,10 @@ function AttachmentEditor({
           }}
         >
           <header className="feedback-image-heading">
-            <DialogTitle>Annotate image</DialogTitle>
+            <DialogTitle>標註圖片</DialogTitle>
           </header>
           <div className="feedback-image-toolbar">
-            <div className="feedback-image-tools" role="group" aria-label="Image tools">
+            <div className="feedback-image-tools" role="group" aria-label="圖片工具">
               <Button
                 type="button"
                 variant="ghost"
@@ -1096,7 +1096,7 @@ function AttachmentEditor({
                 onClick={() => changeTool('move')}
               >
                 <MousePointer2 size={15} aria-hidden="true" />
-                Move
+                移動
               </Button>
               <Button
                 type="button"
@@ -1107,7 +1107,7 @@ function AttachmentEditor({
                 onClick={() => changeTool('pen')}
               >
                 <PenLine size={16} aria-hidden="true" />
-                Pen
+                畫筆
               </Button>
               <Button
                 type="button"
@@ -1118,7 +1118,7 @@ function AttachmentEditor({
                 onClick={() => changeTool('highlight')}
               >
                 <Highlighter size={16} aria-hidden="true" />
-                Highlight
+                螢光筆
               </Button>
               <Button
                 type="button"
@@ -1129,7 +1129,7 @@ function AttachmentEditor({
                 onClick={() => changeTool('redact')}
               >
                 <Square size={14} fill="currentColor" aria-hidden="true" />
-                Cover
+                填滿
               </Button>
               <Button
                 type="button"
@@ -1140,10 +1140,10 @@ function AttachmentEditor({
                 onClick={() => changeTool('comment')}
               >
                 <MessageSquare size={15} aria-hidden="true" />
-                Comment
+                註解
               </Button>
             </div>
-            <div className="feedback-image-colors" role="group" aria-label="Annotation color">
+            <div className="feedback-image-colors" role="group" aria-label="標註顏色">
               {annotationColors.map((option) => (
                 <button
                   type="button"
@@ -1190,7 +1190,7 @@ function AttachmentEditor({
               onClick={() => navigateHistory()}
             >
               <Undo2 size={16} aria-hidden="true" />
-              Undo
+              復原
             </Button>
             <Button
               type="button"
@@ -1200,20 +1200,20 @@ function AttachmentEditor({
               onClick={() => navigateHistory(true)}
             >
               <Redo2 size={16} aria-hidden="true" />
-              Redo
+              重做
             </Button>
             <span id={description} className="feedback-image-help">
               {panMode || spaceHeld
-                ? 'Drag image to pan'
+                ? '拖曳圖片即可平移'
                 : tool === 'move'
                   ? 'Drag marks to move · drag empty space to pan'
                   : tool === 'pen'
-                    ? 'Draw with pen'
+                    ? '用畫筆繪製'
                     : tool === 'highlight'
-                      ? 'Draw over a detail'
+                      ? '在細節上繪製'
                       : tool === 'redact'
-                        ? 'Drag over private information'
-                        : 'Click to add or edit a note'}
+                        ? '拖曳遮住私密資訊'
+                        : '按一下即可新增或編輯註解'}
             </span>
           </div>
           <div className="feedback-image-stage">
@@ -1255,7 +1255,7 @@ function AttachmentEditor({
                 <canvas
                   ref={canvas}
                   role="img"
-                  aria-label={`Image annotation area. ${panMode || spaceHeld ? 'Drag image to pan. Arrow keys scroll the image.' : tool === 'move' ? 'Drag a mark to move it, or drag empty space to pan. Use arrow keys to move the selected mark.' : tool === 'pen' ? 'Draw with pen.' : tool === 'highlight' ? 'Draw to highlight.' : tool === 'redact' ? 'Drag to cover private details.' : 'Click or press Enter to add a comment. Drag notes to move them.'}`}
+                  aria-label={`圖片標註區域。 ${panMode || spaceHeld ? '拖曳圖片即可平移。方向鍵可捲動圖片。' : tool === 'move' ? '拖曳標記即可移動，或拖曳空白處即可平移。使用方向鍵移動所選標記。' : tool === 'pen' ? '用畫筆繪製。' : tool === 'highlight' ? '繪製以標示重點。' : tool === 'redact' ? '拖曳以遮蓋私密細節。' : '按一下或按 Enter 即可新增註解。拖曳註解即可移動位置。'}`}
                   tabIndex={
                     (panMode || tool === 'comment' || tool === 'move') && !locked && !draft ? 0 : -1
                   }
@@ -1412,7 +1412,7 @@ function AttachmentEditor({
                         type="button"
                         className="feedback-image-note"
                         key={index}
-                        aria-label={`Edit comment: ${mark.text}`}
+                        aria-label={`編輯註解： ${mark.text}`}
                         disabled={locked || !!draft || panMode}
                         style={{
                           left: (fitted.areaWidth - fitted.width) / 2 + note.x * scale,
@@ -1465,7 +1465,7 @@ function AttachmentEditor({
                           key={corner}
                           className="feedback-image-resize"
                           data-corner={corner}
-                          aria-label={`Resize ${label}`}
+                          aria-label={`調整大小 ${label}`}
                           disabled={locked || panMode}
                           style={{
                             left: corner.includes('e') ? '100%' : 0,
@@ -1541,7 +1541,7 @@ function AttachmentEditor({
                     }}
                   >
                     <label htmlFor={`${description}-comment`}>
-                      {draft.index === undefined ? 'Add comment' : 'Edit comment'}
+                      {draft.index === undefined ? '新增註解' : '編輯註解'}
                     </label>
                     <textarea
                       id={`${description}-comment`}
@@ -1550,7 +1550,7 @@ function AttachmentEditor({
                       maxLength={600}
                       disabled={locked}
                       value={draft.mark.text}
-                      placeholder="Describe this detail…"
+                      placeholder="描述這個細節…"
                       onChange={(event) =>
                         setDraft({ ...draft, mark: { ...draft.mark, text: event.target.value } })
                       }
@@ -1569,7 +1569,7 @@ function AttachmentEditor({
                       }}
                     />
                     {draftLayout && !draftLayout.fits && (
-                      <p role="alert">Shorten this comment to fit the image.</p>
+                      <p role="alert">縮短這則註解，讓它放進圖片。</p>
                     )}
                     <div className="feedback-comment-actions">
                       {draft.index !== undefined && (
@@ -1593,7 +1593,7 @@ function AttachmentEditor({
                         variant="ghost"
                         onClick={() => requestClose('comment')}
                       >
-                        Cancel
+                        取消
                       </Button>
                       <Button
                         type="button"
@@ -1601,7 +1601,7 @@ function AttachmentEditor({
                         disabled={locked || !draft.mark.text.trim() || !draftLayout?.fits}
                         onClick={saveComment}
                       >
-                        {draft.index === undefined ? 'Add' : 'Update'}
+                        {draft.index === undefined ? '新增' : '更新'}
                       </Button>
                     </div>
                   </div>
@@ -1615,12 +1615,12 @@ function AttachmentEditor({
             </p>
           )}
           <footer className="feedback-image-footer">
-            <div className="feedback-image-zoom" role="group" aria-label="Image zoom">
+            <div className="feedback-image-zoom" role="group" aria-label="圖片縮放">
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Pan image"
+                aria-label="平移圖片"
                 aria-pressed={panMode}
                 disabled={locked || !!draft || !!movePreview || panning}
                 onClick={() => {
@@ -1634,18 +1634,18 @@ function AttachmentEditor({
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Zoom out"
+                aria-label="縮小"
                 disabled={locked || !!draft || !!movePreview || panning || zoom <= minZoom}
                 onClick={() => changeZoom(zoomValue.current * 0.8)}
               >
                 <Minus size={15} aria-hidden="true" />
               </Button>
-              <output aria-label="Zoom level">{Math.round(fitScale * zoom * 100)}%</output>
+              <output aria-label="縮放層級">{Math.round(fitScale * zoom * 100)}%</output>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Zoom in"
+                aria-label="放大"
                 disabled={locked || !!draft || !!movePreview || panning || zoom >= maxZoom}
                 onClick={() => changeZoom(zoomValue.current * 1.25)}
               >
@@ -1658,7 +1658,7 @@ function AttachmentEditor({
                 disabled={locked || !!draft || !!movePreview || panning}
                 onClick={() => changeZoom(1)}
               >
-                Fit
+                符合
               </Button>
             </div>
             <Button
@@ -1668,7 +1668,7 @@ function AttachmentEditor({
               disabled={saving}
               onClick={() => requestClose()}
             >
-              Cancel
+              取消
             </Button>
             <Button
               type="button"
@@ -1676,7 +1676,7 @@ function AttachmentEditor({
               disabled={locked || !!draft || !!movePreview || panning || !dirty}
               onClick={() => void save()}
             >
-              {saving ? 'Saving…' : 'Save changes'}
+              {saving ? '儲存中…' : '儲存變更'}
             </Button>
           </footer>
         </DialogContent>
@@ -1696,15 +1696,15 @@ function AttachmentEditor({
             event.stopPropagation();
           }}
         >
-          <DialogTitle>Discard changes?</DialogTitle>
+          <DialogTitle>捨棄變更？</DialogTitle>
           <p id={`${description}-discard`}>
             {discard === 'comment'
-              ? 'Your comment has unsaved changes.'
-              : 'Your image has unsaved changes.'}
+              ? '你的註解有未儲存的變更。'
+              : '你的圖片有未儲存的變更。'}
           </p>
           <div>
             <Button type="button" variant="ghost" onClick={() => setDiscard(undefined)}>
-              Keep editing
+              繼續編輯
             </Button>
             <Button
               type="button"
@@ -1715,7 +1715,7 @@ function AttachmentEditor({
                 setDiscard(undefined);
               }}
             >
-              Discard changes
+              捨棄變更
             </Button>
           </div>
         </DialogContent>
@@ -1731,12 +1731,12 @@ function Thumbnail({ file, onOpen }: { file: File; onOpen(): void }) {
       type="button"
       className="feedback-thumbnail"
       onClick={onOpen}
-      aria-label={`Preview and annotate ${file.name}`}
+      aria-label={`預覽並標註 ${file.name}`}
     >
       {url && <img src={url} alt="" draggable={false} />}
       <span className="feedback-thumbnail-edit">
         <Pencil size={13} aria-hidden="true" />
-        Annotate
+        標註
       </span>
     </button>
   );
@@ -1750,7 +1750,7 @@ function DocumentPreview({ file }: { file: File }) {
         ? 'JSON'
         : file.type === 'text/csv'
           ? 'CSV'
-          : 'Text';
+          : '文字';
   const Icon = type === 'JSON' ? FileJson : type === 'CSV' ? FileSpreadsheet : FileText;
   const size =
     file.size >= 1024 * 1024
@@ -1801,7 +1801,7 @@ export function FeedbackAttachments({
               size="icon"
               className="feedback-thumbnail-remove"
               disabled={disabled}
-              aria-label={`Remove ${file.name}`}
+              aria-label={`移除 ${file.name}`}
               onClick={() => onRemove(index)}
             >
               <X size={14} aria-hidden="true" />

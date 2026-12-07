@@ -59,18 +59,18 @@ export function ConnectApps({
               error={mine ? signInIssue(signIn) || signIn.error : ''}
               actions={
                 linked(slug) ? (
-                  <span className="connect-row-done">Connected</span>
+                  <span className="connect-row-done">已連線</span>
                 ) : mine && signIn.pending ? (
                   <SignInActions signIn={signIn} onRestart={() => start(slug)} />
                 ) : (
                   <Button
                     variant="secondary"
                     size="sm"
-                    aria-label={`${mine && signIn.error ? 'Try again' : 'Connect'} ${name(slug)}`}
+                    aria-label={`${mine && signIn.error ? '再試一次' : '連線'} ${name(slug)}`}
                     disabled={Boolean(signIn.pending)}
                     onClick={() => start(slug)}
                   >
-                    {mine && signIn.error ? 'Try again' : 'Connect'}
+                    {mine && signIn.error ? '再試一次' : '連線'}
                   </Button>
                 )
               }
@@ -89,15 +89,15 @@ export function ConnectApps({
               void catalog.refresh();
             }}
           >
-            Try again
+            再試一次
           </Button>
         </Notice>
       )}
       {unavailable && (
         <Notice kind="info">
-          Open Apps to see the available connections.{' '}
+          開啟應用程式以查看可用的連線。{' '}
           <Button variant="ghost" onClick={() => navigate('/apps')}>
-            Open Apps
+            開啟應用程式
           </Button>
         </Notice>
       )}

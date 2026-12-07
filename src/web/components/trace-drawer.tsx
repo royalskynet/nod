@@ -80,11 +80,11 @@ type TraceTurn = {
 type View = 'timeline' | 'prompt' | 'tools' | 'messages' | 'raw';
 
 const views: { value: View; label: string }[] = [
-  { value: 'timeline', label: 'Timeline' },
-  { value: 'prompt', label: 'System prompt' },
-  { value: 'tools', label: 'Tools' },
-  { value: 'messages', label: 'Messages' },
-  { value: 'raw', label: 'Raw' },
+  { value: 'timeline', label: '時間軸' },
+  { value: 'prompt', label: '系統提示詞' },
+  { value: 'tools', label: '工具' },
+  { value: 'messages', label: '訊息' },
+  { value: 'raw', label: '原始' },
 ];
 const minimumWidth = 360;
 
@@ -119,8 +119,8 @@ function Copyable({ text, label }: { text: string; label: string }) {
     <Button
       variant="ghost"
       size="icon"
-      aria-label={copied ? 'Copied' : label}
-      title={copied ? 'Copied' : label}
+      aria-label={copied ? '已複製' : label}
+      title={copied ? '已複製' : label}
       onClick={() =>
         void navigator.clipboard?.writeText(text).then(
           () => setCopied(true),
@@ -288,7 +288,7 @@ function Timeline({
   );
   const span = Math.max(end - start, 1);
   if (!trace.calls.length)
-    return <p className="trace-empty">No model calls recorded for this turn yet.</p>;
+    return <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
   return (
     <ol className="trace-timeline">
       {trace.calls.map((call, index) => {
@@ -351,8 +351,8 @@ function ToolList({ tools }: { tools: TraceTool[] }) {
           {tools.length} tools · {tokens(Math.round(JSON.stringify(tools).length / 4))} tokens
         </span>
         <SearchField
-          aria-label="Filter tools"
-          placeholder="Filter tools"
+          aria-label="篩選工具"
+          placeholder="篩選工具"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onClear={() => setQuery('')}
@@ -484,12 +484,12 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
     shown?.turn.startedAt &&
     (shown.turn.finishedAt ? time(shown.turn.finishedAt) : Date.now()) - time(shown.turn.startedAt);
   let body: ReactNode = null;
-  if (!current) body = <p className="trace-empty">No turns in this chat yet.</p>;
+  if (!current) body = <p className="trace-empty">此聊天尚無回合。</p>;
   else if (!shown)
     body = error ? (
       <p role="alert">{error}</p>
     ) : loading ? (
-      <Loading label="Loading trace…" />
+      <Loading label="追蹤紀錄載入中…" />
     ) : null;
   else if (view === 'timeline')
     body = (
@@ -524,16 +524,16 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
       </>
     );
   else if (!selected)
-    body = <p className="trace-empty">No model calls recorded for this turn yet.</p>;
+    body = <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
   else if (view === 'prompt')
     body = (
       <>
         <div className="trace-toolbar">
           <span>
-            Call {shown.calls.indexOf(selected) + 1} · {callLabel(selected)} ·{' '}
+            呼叫 {shown.calls.indexOf(selected) + 1} · {callLabel(selected)} ·{' '}
             {selected.systemPrompt.length.toLocaleString()} characters
           </span>
-          <Copyable text={selected.systemPrompt} label="Copy system prompt" />
+          <Copyable text={selected.systemPrompt} label="複製系統提示" />
         </div>
         <pre>{selected.systemPrompt}</pre>
       </>
@@ -544,11 +544,11 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
       <>
         <div className="trace-toolbar">
           <span>
-            Call {shown.calls.indexOf(selected) + 1} · {callLabel(selected)} · {selected.provider} ·{' '}
+            呼叫 {shown.calls.indexOf(selected) + 1} · {callLabel(selected)} · {selected.provider} ·{' '}
             {selected.model} · {selected.messages.length} messages sent
           </span>
           <Button variant="ghost" size="sm" onClick={() => setMessagesOpen(!messagesOpen)}>
-            {messagesOpen ? 'Collapse all' : 'Expand all'}
+            {messagesOpen ? '全部收合' : '全部展開'}
           </Button>
         </div>
         {selected.messages.map((message, index) => (
@@ -575,8 +575,8 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
     body = (
       <>
         <div className="trace-toolbar">
-          <span>Everything stored for this turn</span>
-          <Copyable text={json(shown)} label="Copy raw trace" />
+          <span>本回合儲存的所有內容</span>
+          <Copyable text={json(shown)} label="複製原始追蹤紀錄" />
         </div>
         <pre>{json(shown)}</pre>
       </>
@@ -586,13 +586,13 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
       ref={root}
       className={`artifact-drawer trace-drawer${expanded ? ' is-expanded' : ''}`}
       style={expanded ? undefined : { width, ['--artifact-width' as string]: `${width}px` }}
-      aria-label="Turn trace"
+      aria-label="回合追蹤紀錄"
     >
       <div
         className="artifact-drawer-resize"
         role="separator"
         aria-orientation="vertical"
-        aria-label="Resize trace"
+        aria-label="調整追蹤紀錄大小"
         aria-valuemin={minimumWidth}
         aria-valuemax={widest(pageWidth)}
         aria-valuenow={width}
@@ -639,17 +639,17 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
       <div className="artifact-drawer-panel">
         <header className="artifact-drawer-header">
           <div className="artifact-drawer-title">
-            <h2>Trace</h2>
+            <h2>追蹤紀錄</h2>
             <select
               className="trace-turn-picker"
-              aria-label="Turn"
+              aria-label="回合"
               value={follow ? '' : current}
               onChange={(event) => {
                 setFollow(event.target.value === '');
                 setTurnId(event.target.value || recent[0]?.id);
               }}
             >
-              <option value="">Latest turn{recent[0] ? ` · ${recent[0].status}` : ''}</option>
+              <option value="">最新回合{recent[0] ? ` · ${recent[0].status}` : ''}</option>
               {recent.map((turn) => (
                 <option key={turn.id} value={turn.id}>
                   {new Date(turn.startedAt).toLocaleTimeString()} · {turn.source} · {turn.status} ·{' '}
@@ -662,8 +662,8 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
             <Button
               variant="ghost"
               size="icon"
-              aria-label={expanded ? 'Exit full screen' : 'Full screen'}
-              title={expanded ? 'Exit full screen' : 'Full screen'}
+              aria-label={expanded ? '離開全螢幕' : '全螢幕'}
+              title={expanded ? '離開全螢幕' : '全螢幕'}
               aria-pressed={expanded}
               onClick={() => setExpanded(!expanded)}
             >
@@ -672,8 +672,8 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Reload trace"
-              title="Reload"
+              aria-label="重新載入追蹤紀錄"
+              title="重新載入"
               disabled={!current || loading}
               onClick={() => current && void load(current)}
             >
@@ -682,8 +682,8 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Close trace"
-              title="Close"
+              aria-label="關閉追蹤紀錄"
+              title="關閉"
               onClick={onClose}
             >
               <X size={16} />
@@ -724,7 +724,7 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
         <Tabs
           id={id}
           panelId={`${id}-panel`}
-          label="Trace view"
+          label="追蹤紀錄檢視"
           items={views}
           value={view}
           onValueChange={setView}

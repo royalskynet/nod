@@ -98,7 +98,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
           srcDoc={document}
           sandbox="allow-scripts"
           referrerPolicy="no-referrer"
-          title="Animated sticker"
+          title="動態貼圖"
           tabIndex={-1}
           aria-hidden="true"
           onLoad={() => {
@@ -112,7 +112,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
       )}
       {!ready && (
         <span className="sticker-player-status">
-          {failed ? 'Sticker preview unavailable' : 'Sticker'}
+          {failed ? '無法顯示貼圖預覽' : '貼圖'}
         </span>
       )}
     </span>

@@ -360,7 +360,7 @@ function FormattingMenu({
       {panel === 'styles' && (
         <div
           role="menu"
-          aria-label="Text style"
+          aria-label="文字樣式"
           className="editor-style-menu"
           data-keyboard-focus={keyboardFocus}
           onPointerMove={() => setKeyboardFocus(false)}
@@ -389,8 +389,8 @@ function FormattingMenu({
           <input
             ref={urlInput}
             type="text"
-            aria-label="Link URL"
-            placeholder="Type or paste a link"
+            aria-label="連結網址"
+            placeholder="輸入或貼上連結"
             value={url}
             onChange={(event) => {
               setUrl(event.target.value);
@@ -403,7 +403,7 @@ function FormattingMenu({
             <button
               type="button"
               className="editor-format-tool"
-              aria-label="Remove link"
+              aria-label="移除連結"
               onClick={() => {
                 editor.chain().focus().extendMarkRange('link').unsetLink().run();
                 closePanel();
@@ -415,7 +415,7 @@ function FormattingMenu({
           <button
             type="button"
             className="editor-apply-link"
-            aria-label="Apply link"
+            aria-label="套用連結"
             disabled={!url.trim()}
             onClick={applyLink}
           >
@@ -424,24 +424,24 @@ function FormattingMenu({
           <button
             type="button"
             className="editor-format-tool"
-            aria-label="Cancel link"
+            aria-label="取消連結"
             onClick={closePanel}
           >
             <X size={15} />
           </button>
           {linkError && (
             <div id={`${id}-link-error`} className="editor-link-error" role="alert">
-              Enter a valid website link.
+              請輸入有效的網站連結。
             </div>
           )}
         </div>
       ) : (
-        <div className="editor-format-bar" role="toolbar" aria-label="Text formatting">
+        <div className="editor-format-bar" role="toolbar" aria-label="文字格式">
           <Tooltip content="Link" shortcut={shortcutLabel('k', mac)}>
             <button
               type="button"
               className="editor-format-tool"
-              aria-label="Link"
+              aria-label="連結"
               aria-pressed={state.link}
               onMouseDown={(event) => event.preventDefault()}
               onClick={openLink}
@@ -479,7 +479,7 @@ function FormattingMenu({
           <button
             type="button"
             className="editor-style-trigger"
-            aria-label="Text style"
+            aria-label="文字樣式"
             aria-haspopup="menu"
             aria-expanded={panel === 'styles'}
             onMouseDown={(event) => event.preventDefault()}

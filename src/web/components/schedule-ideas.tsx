@@ -7,22 +7,22 @@ import { ServiceLogo } from './service-logo';
 type Idea = { title: string; when: string; app?: string };
 
 const ideas: Idea[] = [
-  { title: 'Remind me to plan my week', when: 'Fridays' },
-  { title: 'Recap what we worked on this week', when: 'Fridays' },
-  { title: 'Send me a short news brief on my industry', when: 'Weekdays' },
-  { title: 'Watch a product’s price and tell me when it drops', when: 'Every day' },
-  { title: 'Remind me to send my invoices', when: 'Every month' },
-  { title: 'Check my competitors’ websites for news', when: 'Every week' },
-  { title: 'Brief me on my day', when: 'Weekday mornings', app: 'googlecalendar' },
-  { title: 'Brief me on tomorrow’s meetings', when: 'Every evening', app: 'googlecalendar' },
-  { title: 'Show me my week and my free time', when: 'Mondays', app: 'googlecalendar' },
-  { title: 'Prepare me for my next meeting', when: 'Every hour', app: 'googlecalendar' },
-  { title: 'List the emails that need my reply', when: 'Weekdays', app: 'gmail' },
-  { title: 'Summarize today’s important email', when: 'Every evening', app: 'gmail' },
-  { title: 'Summarize the Slack threads that mention me', when: 'Every evening', app: 'slack' },
-  { title: 'Remind me what’s still open in Notion', when: 'Fridays', app: 'notion' },
-  { title: 'Sum up what moved in my Linear issues', when: 'Weekdays', app: 'linear' },
-  { title: 'List the Outlook emails that need my reply', when: 'Weekdays', app: 'outlook' },
+  { title: '提醒我規劃本週', when: 'Fridays' },
+  { title: '回顧我們本週做過的事', when: 'Fridays' },
+  { title: '傳送一份我所在產業的簡短新聞摘要給我', when: 'Weekdays' },
+  { title: '追蹤商品價格，降價時告訴我', when: 'Every day' },
+  { title: '提醒我寄出請款單', when: 'Every month' },
+  { title: '檢查競爭對手的網站有什麼新消息', when: 'Every week' },
+  { title: '幫我整理今天的行程', when: 'Weekday mornings', app: 'googlecalendar' },
+  { title: '幫我整理明天的會議', when: 'Every evening', app: 'googlecalendar' },
+  { title: '顯示我這週的行程和空閒時間', when: 'Mondays', app: 'googlecalendar' },
+  { title: '幫我準備下一場會議', when: 'Every hour', app: 'googlecalendar' },
+  { title: '列出需要我回覆的電子郵件', when: 'Weekdays', app: 'gmail' },
+  { title: '摘要今天的重要電子郵件', when: 'Every evening', app: 'gmail' },
+  { title: '摘要提及我的 Slack 討論串', when: 'Every evening', app: 'slack' },
+  { title: '提醒我 Notion 中仍未完成的事項', when: 'Fridays', app: 'notion' },
+  { title: '總結我的 Linear 議題有哪些異動', when: 'Weekdays', app: 'linear' },
+  { title: '列出需要我回覆的 Outlook 電子郵件', when: 'Weekdays', app: 'outlook' },
 ];
 const invitations = ['googlecalendar', 'gmail', 'slack', 'notion', 'linear'];
 
@@ -65,7 +65,7 @@ export function ScheduleIdeas({ first, onAsk }: { first: boolean; onAsk(text: st
   return (
     <section className="schedule-ideas" aria-labelledby="schedule-ideas-title">
       <h2 id="schedule-ideas-title">
-        {first ? 'Or start from an idea' : 'Ideas for another schedule'}
+        {first ? '或從想法開始' : '其他排程的想法'}
       </h2>
       <div className="task-cards">
         {shown.map((idea) => {
@@ -78,7 +78,7 @@ export function ScheduleIdeas({ first, onAsk }: { first: boolean; onAsk(text: st
               className="task-card"
               onClick={() =>
                 onAsk(
-                  `${app ? `Help me connect ${name} and schedule this` : 'Help me schedule this'}: ${idea.title}, ${idea.when.toLowerCase()}. Ask me one question at a time for anything you need.`,
+                  `${app ? `幫我連線 ${name} and schedule this` : '幫我建立這個排程'}: ${idea.title}, ${idea.when.toLowerCase()}. Ask me one question at a time for anything you need.`,
                 )
               }
             >

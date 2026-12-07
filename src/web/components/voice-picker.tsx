@@ -56,8 +56,8 @@ export function VoiceSample({
   onPlay(): void;
 }) {
   const label = voice
-    ? `${loading || playing ? 'Stop' : 'Play'} ${voice.name} sample, ${voice.description}`
-    : 'Preview voice';
+    ? `${loading || playing ? '停止' : '播放'} ${voice.name} sample, ${voice.description}`
+    : '預覽語音';
   return (
     <Button
       type="button"
@@ -150,8 +150,8 @@ export function VoicePicker({
   );
   const groups = [...new Set(matches.map(voiceProvider))];
   const showAutomatic =
-    voices.length > 0 && matchesText('Automatic matches the conversation language');
-  const showLocal = local?.state !== 'ready' && matchesText('Free voices on this device local');
+    voices.length > 0 && matchesText('自動會配合對話語言');
+  const showLocal = local?.state !== 'ready' && matchesText('此裝置上的本機免費語音');
   const more = providers.filter((provider) => matchesText(voiceProviderNames[provider.id]));
   const downloading = preparing || local?.state === 'downloading';
   const progress = Math.max(0, Math.min(100, local?.progress ?? 0));
@@ -201,8 +201,8 @@ export function VoicePicker({
           <span id={`${id}-value`}>
             {value === null
               ? voices.length
-                ? 'Automatic'
-                : 'Choose voice'
+                ? '自動'
+                : '選擇語音'
               : (selected?.name ?? 'Unavailable voice')}
           </span>
           <ChevronDown size={12} />
@@ -234,7 +234,7 @@ export function VoicePicker({
           <ActionMenuSurface
             ref={menu}
             className="voice-choice-menu"
-            aria-label="Choose voice"
+            aria-label="選擇語音"
             onKeyDownCapture={(event) => {
               if (event.altKey || event.ctrlKey || event.metaKey || event.nativeEvent.isComposing)
                 return;
@@ -258,8 +258,8 @@ export function VoicePicker({
           >
             <SearchField
               inputRef={search}
-              aria-label="Search voices"
-              placeholder="Search voices or languages"
+              aria-label="搜尋語音"
+              placeholder="搜尋語音或語言"
               value={query}
               autoComplete="off"
               spellCheck={false}
@@ -282,8 +282,8 @@ export function VoicePicker({
                 onClick={() => onChange(null)}
               >
                 <span className="voice-picker-label">
-                  <span>Automatic</span>
-                  <small>Matches the conversation language</small>
+                  <span>自動</span>
+                  <small>配合對話語言</small>
                 </span>
                 {value === null && <Check size={16} />}
               </ActionMenuItem>
@@ -310,7 +310,7 @@ export function VoicePicker({
                       <ActionMenuItem
                         className="voice-choice"
                         textValue={voice.name}
-                        aria-label={`Choose ${voice.name}, ${voice.description}, ${sourceLabel(voice)}`}
+                        aria-label={`選擇 ${voice.name}, ${voice.description}, ${sourceLabel(voice)}`}
                         checked={voice.id === value}
                         aria-disabled={disabled || undefined}
                         onClick={() => onChange(voice.id)}
@@ -340,16 +340,16 @@ export function VoicePicker({
               >
                 <div className="voice-download-row">
                   <span className="voice-picker-label">
-                    <span>Free voices</span>
+                    <span>免費語音</span>
                     <small>
                       {!local
-                        ? 'Unavailable on this server'
+                        ? '無法在此伺服器使用'
                         : initializing
-                          ? 'Preparing voices…'
+                          ? '正在準備語音…'
                           : downloading
                             ? `Downloading · ${Math.round(progress)}%`
                             : local.state === 'failed' || preparationError
-                              ? 'Download interrupted'
+                              ? '下載中斷'
                               : '180 MB download'}
                     </small>
                   </span>
@@ -359,19 +359,19 @@ export function VoicePicker({
                       disabled={disabled}
                       aria-label={
                         downloading
-                          ? 'Cancel voice download'
+                          ? '取消語音下載'
                           : local.state === 'failed' || preparationError
-                            ? 'Retry voice download'
-                            : 'Download free voices'
+                            ? '重新下載語音'
+                            : '下載免費語音'
                       }
                       onClick={downloading ? onCancelPreparation : onPrepare}
                     >
                       {!downloading && <Download size={14} />}
                       {downloading
-                        ? 'Cancel'
+                        ? '取消'
                         : local.state === 'failed' || preparationError
-                          ? 'Retry'
-                          : 'Download'}
+                          ? '再試一次'
+                          : '下載'}
                     </ActionMenuItem>
                   )}
                 </div>
@@ -379,11 +379,11 @@ export function VoicePicker({
                   className="voice-download-progress"
                   data-active={downloading}
                   role={downloading ? 'progressbar' : undefined}
-                  aria-label={downloading ? 'Voice download' : undefined}
+                  aria-label={downloading ? '語音下載' : undefined}
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={downloading ? progress : undefined}
-                  aria-valuetext={initializing ? 'Downloaded. Preparing voices.' : undefined}
+                  aria-valuetext={initializing ? '已下載。正在準備語音。' : undefined}
                 >
                   <span style={{ width: `${progress}%` }} />
                 </div>
@@ -395,9 +395,9 @@ export function VoicePicker({
               </div>
             )}
             {more.length > 0 && (
-              <div className="voice-choice-group" role="group" aria-label="Voice connections">
+              <div className="voice-choice-group" role="group" aria-label="語音連線">
                 <div className="voice-choice-heading">
-                  {groups.some((group) => group !== 'local') ? 'Connections' : 'More voices'}
+                  {groups.some((group) => group !== 'local') ? '連線' : '更多語音'}
                 </div>
                 {more.map((provider) => (
                   <ActionMenuItem
@@ -419,7 +419,7 @@ export function VoicePicker({
             )}
             {!matches.length && !showAutomatic && !showLocal && !more.length && (
               <p className="voice-picker-empty" role="status">
-                No voices found. Try another name or language.
+                找不到語音。請嘗試其他名稱或語言。
               </p>
             )}
             <ActionMenuItem
@@ -428,7 +428,7 @@ export function VoicePicker({
               onClick={onRefresh}
             >
               <RefreshCw size={14} className={refreshing ? 'voice-preview-loading' : undefined} />
-              {refreshing ? 'Refreshing voices…' : 'Refresh voices'}
+              {refreshing ? '正在重新整理語音…' : '重新整理語音'}
             </ActionMenuItem>
             {error && (
               <p className="voice-picker-error" role="alert">

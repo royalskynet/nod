@@ -7,10 +7,10 @@ import { Button, Checkbox, Notice } from './ui';
 
 export type WhatsAppSetupStep = 'start' | 'link' | 'linked' | 'hello' | 'done' | 'reconnect';
 
-const linking = { title: 'Connect WhatsApp', description: 'Step 1 of 2 · Link your WhatsApp' };
+const linking = { title: '連結 WhatsApp', description: 'Step 1 of 2 · Link your WhatsApp' };
 const linked = {
   title: 'WhatsApp is linked',
-  description: 'Keep Nod running to receive messages.',
+  description: '保持 Nod 執行以接收訊息。',
 };
 export const whatsappSetupHeading: Record<
   WhatsAppSetupStep,
@@ -21,7 +21,7 @@ export const whatsappSetupHeading: Record<
   linked: linking,
   hello: { title: 'WhatsApp is linked', description: 'Step 2 of 2 · Say hi to Nod' },
   done: linked,
-  reconnect: { title: 'WhatsApp', description: 'Keep Nod running to receive messages.' },
+  reconnect: { title: 'WhatsApp', description: '保持 Nod 執行以接收訊息。' },
 };
 
 function Viewfinder({ done, children }: { done: boolean; children: ReactNode }) {
@@ -247,7 +247,7 @@ export function WhatsAppSetup({
   const problem = canRestart
     ? (link?.error ??
       (state === 'expired'
-        ? 'The QR setup expired. Start again to get a new code.'
+        ? 'QR Code 設定已過期。重新開始以取得新代碼。'
         : state === 'logged_out'
           ? 'WhatsApp signed out this device. Link the account again.'
           : 'WhatsApp could not connect. Check your connection, then try again.'))
@@ -258,7 +258,7 @@ export function WhatsAppSetup({
       onClick={() => void restart()}
       disabled={busy || restarting || !link?.pairingId}
     >
-      {restarting ? 'Preparing connection…' : 'Start again'}
+      {restarting ? '正在準備連線…' : '重新開始'}
     </Button>
   );
   const footer = (
@@ -266,7 +266,7 @@ export function WhatsAppSetup({
       <span>
         {step === 'done' && (
           <>
-            Nod’s number
+            Nod 的號碼
             <br />
             <strong>{accountHandle}</strong> · {accountName}
           </>
@@ -274,11 +274,11 @@ export function WhatsAppSetup({
       </span>
       {onDisconnect && (
         <Button type="button" variant="ghost" disabled={busy || restarting} onClick={onDisconnect}>
-          Disconnect
+          中斷連線
         </Button>
       )}
       <Button type="button" onClick={onDone}>
-        Done
+        完成
       </Button>
     </div>
   );
@@ -294,12 +294,10 @@ export function WhatsAppSetup({
           }}
         >
           <p>
-            <strong>How it works.</strong> Nod links to your WhatsApp the way WhatsApp Web does. You
-            then chat with Nod in <strong>Message yourself</strong>, the chat with your own number.
+            <strong>運作方式。</strong> Nod 會以 WhatsApp Web 的方式連結你的 WhatsApp。接著你可以在 <strong>傳訊息給自己</strong>, the chat with your own number.
           </p>
           <p>
-            <strong>Good to know.</strong> Your phone won’t notify you when Nod replies there. If
-            you want notifications, link a second number instead.
+            <strong>知道了。</strong> Nod 在那裡回覆時，你的手機不會通知你。如果想收到通知，請改為連結第二個號碼。
           </p>
           <label className="channel-policy whatsapp-consent">
             <Checkbox
@@ -323,12 +321,12 @@ export function WhatsAppSetup({
           </label>
           <div className="channel-wizard-actions">
             <Button type="submit" disabled={busy || !ready || !policy}>
-              {busy ? 'Preparing connection…' : 'Show QR code'}
+              {busy ? '正在準備連線…' : '顯示 QR Code'}
             </Button>
           </div>
           {onCloud && (
             <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onCloud}>
-              Use Meta Cloud API instead
+              改用 Meta Cloud API
             </Button>
           )}
         </form>
@@ -339,14 +337,14 @@ export function WhatsAppSetup({
               <span className="whatsapp-step-marker">
                 {step === 'linked' ? <Check size={14} aria-hidden="true" /> : 1}
               </span>
-              <span>Open WhatsApp on your phone.</span>
+              <span>在手機上開啟 WhatsApp。</span>
             </li>
             <li>
               <span className="whatsapp-step-marker">
                 {step === 'linked' ? <Check size={14} aria-hidden="true" /> : 2}
               </span>
               <div>
-                Go to <strong>Linked devices</strong>.
+                前往 <strong>已連結的裝置</strong>.
                 <dl className="whatsapp-paths">
                   <dt>iPhone</dt>
                   <dd>Settings → Linked Devices</dd>
@@ -360,7 +358,7 @@ export function WhatsAppSetup({
                 {step === 'linked' ? <Check size={14} aria-hidden="true" /> : 3}
               </span>
               <span>
-                Tap <strong>Link a device</strong> and scan this code.
+                點按 <strong>連結裝置</strong> and scan this code.
               </span>
             </li>
           </ol>
@@ -377,7 +375,7 @@ export function WhatsAppSetup({
                   size={128}
                   marginSize={0}
                   level="M"
-                  title="Link WhatsApp to Nod"
+                  title="將 WhatsApp 連結到 Nod"
                 />
               ) : (
                 <LoaderCircle className="whatsapp-spinner" size={28} aria-hidden="true" />
@@ -385,7 +383,7 @@ export function WhatsAppSetup({
             </Viewfinder>
             {step === 'linked' ? (
               <p className="whatsapp-pill" role="status">
-                Linked as {accountName}
+                連結為 {accountName}
               </p>
             ) : problem ? (
               <p className="whatsapp-pill" role="status">
@@ -398,20 +396,20 @@ export function WhatsAppSetup({
             ) : (
               <Waiting>
                 {qr && state === 'awaiting_scan'
-                  ? 'Waiting for you to scan…'
+                  ? '正在等待你掃描…'
                   : sawCode.current
-                    ? 'Linking your WhatsApp…'
-                    : 'Connecting to WhatsApp…'}
+                    ? '正在連結你的 WhatsApp…'
+                    : '正在連線到 WhatsApp…'}
               </Waiting>
             )}
           </section>
           {step === 'linked' ? (
-            <p className="whatsapp-setup-hint">Moving on to step 2…</p>
+            <p className="whatsapp-setup-hint">前往第 2 步…</p>
           ) : startAgain ? (
             <div className="channel-wizard-actions">{startAgain}</div>
           ) : (
             link?.pairingId && (
-              <p className="whatsapp-setup-hint">Closing this window cancels setup.</p>
+              <p className="whatsapp-setup-hint">關閉此視窗會取消設定。</p>
             )
           )}
         </>
@@ -420,13 +418,13 @@ export function WhatsAppSetup({
           {step === 'hello' && (
             <div className="whatsapp-number">
               <span>
-                <strong>Nod’s number:</strong> {accountHandle} · {accountName}
+                <strong>Nod 的號碼：</strong> {accountHandle} · {accountName}
               </span>
               {onPhone && !pairing && (
                 <span>
-                  Not your own number?{' '}
+                  不是你自己的號碼嗎？{' '}
                   <button type="button" disabled={busy} onClick={() => void pairPhone()}>
-                    Pair your phone
+                    配對你的手機
                   </button>
                 </span>
               )}
@@ -436,11 +434,11 @@ export function WhatsAppSetup({
             <h3>
               {step === 'hello'
                 ? pairing
-                  ? 'Pair your phone'
-                  : 'Now say hi to Nod'
+                  ? '配對你的手機'
+                  : '現在向 Nod 打招呼'
                 : paired
-                  ? 'Your phone is paired'
-                  : 'Nod got your message'}
+                  ? '你的手機已配對'
+                  : 'Nod 已收到你的訊息'}
             </h3>
             <Viewfinder done={step === 'done'}>
               {(pairing ? phoneUrl : chatUrl) ? (
@@ -450,7 +448,7 @@ export function WhatsAppSetup({
                   size={128}
                   marginSize={0}
                   level="H"
-                  title={pairing ? 'Pair your phone with Nod' : 'Open your Nod chat in WhatsApp'}
+                  title={pairing ? '將手機與 Nod 配對' : '在 WhatsApp 開啟你與 Nod 的聊天'}
                   imageSettings={{ src: '/favicon.svg', height: 32, width: 32, excavate: true }}
                 />
               ) : (
@@ -460,36 +458,36 @@ export function WhatsAppSetup({
             {step === 'done' ? (
               paired ? (
                 <p>
-                  Nod replies from <strong>{accountHandle}</strong>, so you get notifications like
+                  Nod 的回覆來源 <strong>{accountHandle}</strong>, so you get notifications like
                   any other chat.
                 </p>
               ) : (
                 <p>
-                  You’re all set. Keep chatting with Nod in <strong>Message yourself</strong>.
+                  你都設定好了。繼續在 <strong>傳訊息給自己</strong>.
                 </p>
               )
             ) : (
               <>
                 <ol className="whatsapp-hello-steps">
                   <li>
-                    <span>1</span>Scan with camera
+                    <span>1</span>使用相機掃描
                   </li>
                   <li>
                     <span>2</span>
-                    {pairing ? 'Send the code' : 'Open WhatsApp'}
+                    {pairing ? '傳送代碼' : '開啟 WhatsApp'}
                   </li>
                   <li>
                     <span>3</span>
-                    {pairing ? 'Chat with Nod' : 'Send “hi”'}
+                    {pairing ? '與 Nod 聊天' : 'Send “hi”'}
                   </li>
                 </ol>
                 {pairingExpired ? (
                   <p className="whatsapp-pill" role="status">
-                    The code expired
+                    代碼已過期
                   </p>
                 ) : (
                   <Waiting>
-                    {pairing ? 'Waiting for your phone…' : 'Waiting for your message…'}
+                    {pairing ? '正在等待你的手機…' : '正在等待你的訊息…'}
                   </Waiting>
                 )}
               </>
@@ -497,29 +495,29 @@ export function WhatsAppSetup({
           </section>
           {step === 'hello' && pairing ? (
             <p className="whatsapp-setup-hint">
-              Scan with the phone you’ll chat from. The code works for 15 minutes.
+              用你要用來聊天的手機掃描。這組代碼在 15 分鐘內有效。
               <br />
               {pairingExpired && (
                 <>
                   <button type="button" disabled={busy} onClick={() => void pairPhone()}>
-                    Get a new code
+                    取得新代碼
                   </button>
                   {' · '}
                 </>
               )}
               <button type="button" onClick={() => setPairing(false)}>
-                Using your own number? Go back
+                要使用自己的號碼嗎？返回
               </button>
             </p>
           ) : (
             chatUrl &&
             (step === 'done' ? (
               <a className="whatsapp-setup-link" href={chatUrl} target="_blank" rel="noreferrer">
-                Open WhatsApp on your computer
+                在電腦上開啟 WhatsApp
               </a>
             ) : (
               <p className="whatsapp-setup-hint">
-                You can also say hi in <strong>Message yourself</strong>
+                你也可以在 <strong>傳訊息給自己</strong>
                 <br />
                 on your phone or{' '}
                 <a href={chatUrl} target="_blank" rel="noreferrer">
@@ -539,17 +537,16 @@ export function WhatsAppSetup({
                     size={152}
                     marginSize={4}
                     level="M"
-                    title="Open WhatsApp on your other phone"
+                    title="在另一支手機上開啟 WhatsApp"
                   />
                 </div>
                 <p>
-                  Scan with your other phone and send the message that opens. The code works for 15
-                  minutes.
+                  用你的另一支手機掃描，並傳送隨之開啟的訊息。這組代碼在 15 分鐘內有效。
                 </p>
               </div>
             ) : (
               <>
-                {setup?.pairedUser && <p>Also from {setup.pairedUser}.</p>}
+                {setup?.pairedUser && <p>也來自 {setup.pairedUser}.</p>}
                 {onPhone && (
                   <Button
                     type="button"
@@ -558,7 +555,7 @@ export function WhatsAppSetup({
                     disabled={busy}
                     onClick={async () => setPhoneUrl(await onPhone())}
                   >
-                    Write from another phone
+                    用另一支手機發訊
                   </Button>
                 )}
               </>
@@ -577,7 +574,7 @@ export function WhatsAppSetup({
             <Waiting>
               {state === 'disconnected'
                 ? (link?.error ?? 'WhatsApp is disconnected. Nod is trying to connect again.')
-                : 'Connecting to WhatsApp…'}
+                : '正在連線到 WhatsApp…'}
             </Waiting>
           )}
           <div className="channel-wizard-actions">
@@ -588,7 +585,7 @@ export function WhatsAppSetup({
                 disabled={busy || restarting}
                 onClick={onDisconnect}
               >
-                Disconnect
+                中斷連線
               </Button>
             )}
             {startAgain}

@@ -32,27 +32,26 @@ export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
     <Dialog open={open} onOpenChange={(value) => !busy && setOpen(value)}>
       <Tooltip content="Reset chat">
         <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Reset chat" onClick={() => setError('')}>
+          <Button variant="ghost" size="icon" aria-label="重設聊天" onClick={() => setError('')}>
             <RotateCcw size={16} />
           </Button>
         </DialogTrigger>
       </Tooltip>
       <DialogContent className="delete-plan-dialog">
-        <DialogTitle>Reset chat?</DialogTitle>
+        <DialogTitle>要重設聊天嗎？</DialogTitle>
         <DialogDescription>
-          Starts an empty chat and forgets every memory note and learned skill.
+          開始一個空白聊天，並忘記每則記憶筆記和已學會的技能。
           <span>
-            Running work stops. Past tasks, files, connected accounts, schedules and settings stay.
-            Dev mode only.
+            正在執行的工作會停止。過去的任務、檔案、已連線帳號、排程和設定會保留。僅限開發模式。
           </span>
         </DialogDescription>
         {error && <Notice kind="error">{error}</Notice>}
         <div className="delete-plan-actions">
           <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
-            Cancel
+            取消
           </Button>
           <Button variant="destructive" disabled={busy} onClick={() => void reset()}>
-            {busy ? 'Resetting…' : 'Reset chat'}
+            {busy ? '正在重設…' : '重設聊天'}
           </Button>
         </div>
       </DialogContent>

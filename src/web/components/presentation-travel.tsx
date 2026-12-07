@@ -21,7 +21,7 @@ function FlightAirport({
       <strong>{point.time}</strong>
       <span className="flight-airport-code">{point.airport}</span>
       {showDate && point.date && <span className="flight-airport-date">{point.date}</span>}
-      {!compact && point.terminal && <span>Terminal {point.terminal}</span>}
+      {!compact && point.terminal && <span>航廈 {point.terminal}</span>}
       {!compact && point.timeZone && <small>{point.timeZone}</small>}
     </div>
   );
@@ -42,7 +42,7 @@ function JourneyStops({ journey }: { journey: Journey }) {
                 ? segment.arrival.airport
                 : `${segment.arrival.airport} → ${journey.segments[index + 1]!.departure.airport}`,
             duration: segment.connectionAfter.duration,
-            type: segment.connectionAfter.airportChange === 'yes' ? 'Airport change' : 'Connection',
+            type: segment.connectionAfter.airportChange === 'yes' ? '變更機場' : '轉乘',
           },
         ]
       : []),
@@ -82,9 +82,9 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                 return connection
                   ? [
                       connection.airportChange === 'yes'
-                        ? `Airport change: ${segment.arrival.airport} → ${journey.segments[index + 1]!.departure.airport}`
+                        ? `變更機場： ${segment.arrival.airport} → ${journey.segments[index + 1]!.departure.airport}`
                         : undefined,
-                      connection.selfTransfer === 'yes' ? 'Self-transfer' : undefined,
+                      connection.selfTransfer === 'yes' ? '自行轉機' : undefined,
                     ].filter((value): value is string => Boolean(value))
                   : [];
               }),
@@ -132,10 +132,10 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                   {booked || bookingUnknown ? (
                     <span className="flight-status">
                       {booked && <Check size={12} aria-hidden="true" />}
-                      {booked ? 'Booked' : 'Booking status unknown'}
+                      {booked ? '已預訂' : '預訂狀態不明'}
                     </span>
                   ) : (
-                    flight.recommended && <span className="presentation-tag">Recommended</span>
+                    flight.recommended && <span className="presentation-tag">建議</span>
                   )}
                   {flight.price && <span className="flight-price">{flight.price}</span>}
                 </div>
@@ -171,7 +171,7 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                           <i />
                         </span>
                         {duration && <span>{duration}</span>}
-                        {nonstop && <span>Nonstop</span>}
+                        {nonstop && <span>直飛</span>}
                       </div>
                       <FlightAirport
                         point={arrival}
@@ -194,8 +194,8 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
               <div className="flight-actions">
                 <details className="flight-disclosure">
                   <summary className="flight-details-toggle">
-                    <span className="flight-toggle-closed">Details</span>
-                    <span className="flight-toggle-open">Hide details</span>
+                    <span className="flight-toggle-closed">細節</span>
+                    <span className="flight-toggle-open">隱藏詳細資料</span>
                     <ChevronDown size={16} aria-hidden="true" />
                   </summary>
                   <div className="flight-details">
@@ -204,13 +204,13 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                       <dl className="flight-facts">
                         {flight.bookingReference && (
                           <div>
-                            <dt>Booking reference</dt>
+                            <dt>預訂編號</dt>
                             <dd>{flight.bookingReference}</dd>
                           </div>
                         )}
                         {flight.baggage && (
                           <div>
-                            <dt>Baggage</dt>
+                            <dt>行李</dt>
                             <dd>{flight.baggage}</dd>
                           </div>
                         )}
@@ -254,7 +254,7 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                                 )}
                                 {segment.operatedBy && (
                                   <p className="flight-segment-meta">
-                                    Operated by {segment.operatedBy}
+                                    營運業者 {segment.operatedBy}
                                   </p>
                                 )}
                                 {journey.segments.length > 1 ? (
@@ -270,10 +270,10 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                                       if (!point.terminal && !point.timeZone) return null;
                                       return (
                                         <div key={end}>
-                                          <dt>{end === 'departure' ? 'Departure' : 'Arrival'}</dt>
+                                          <dt>{end === 'departure' ? '出發' : '抵達'}</dt>
                                           <dd>
                                             {point.terminal && (
-                                              <span>Terminal {point.terminal}</span>
+                                              <span>航廈 {point.terminal}</span>
                                             )}
                                             {point.timeZone && <span>{point.timeZone}</span>}
                                           </dd>
@@ -308,14 +308,14 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                                       <span>{segment.connectionAfter.duration}</span>
                                     )}
                                     {segment.connectionAfter.airportChange === 'yes' && (
-                                      <p>Airport change</p>
+                                      <p>變更機場</p>
                                     )}
                                     {segment.connectionAfter.selfTransfer === 'yes' && (
-                                      <p>Self-transfer</p>
+                                      <p>自行轉機</p>
                                     )}
                                     {(segment.connectionAfter.airportChange === 'unknown' ||
                                       segment.connectionAfter.selfTransfer === 'unknown') && (
-                                      <p>Transfer arrangements unconfirmed.</p>
+                                      <p>轉機安排未確認。</p>
                                     )}
                                     {segment.connectionAfter.details && (
                                       <p>{segment.connectionAfter.details}</p>
@@ -335,15 +335,15 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                         rel="noopener noreferrer"
                         referrerPolicy="no-referrer"
                       >
-                        {booked ? 'View booking' : 'View flight'}{' '}
+                        {booked ? '查看預訂' : '查看航班'}{' '}
                         <ExternalLink size={14} aria-hidden="true" />
                       </a>
                     )}
                     {(visual.asOf || visual.sources.length > 0) && (
                       <div className="flight-evidence">
-                        {visual.asOf && <span>As of {visual.asOf}</span>}
+                        {visual.asOf && <span>截至 {visual.asOf}</span>}
                         {visual.sources.length > 0 && (
-                          <div className="flight-sources" aria-label="Sources">
+                          <div className="flight-sources" aria-label="來源">
                             {visual.sources.map((source, index) => (
                               <a
                                 key={index}
@@ -443,13 +443,13 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
       <p className="seat-coverage">
         {visual.coverage
           ? `${{ 'full-aircraft': 'Full aircraft', cabin: 'One cabin', selection: 'Selected rows' }[visual.coverage.scope]} · ${visual.coverage.description}`
-          : 'Only the supplied rows are shown. Other rows or cabins may not be included.'}
+          : '只顯示提供的資料列。其他資料列或艙等可能不包含在內。'}
       </p>
       {visual.sections.length > 1 && (
         <div
           className="seat-section-controls"
           role="group"
-          aria-label="Cabin and deck"
+          aria-label="艙房與甲板"
           aria-controls={planId}
         >
           <button
@@ -458,7 +458,7 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
             aria-controls={planId}
             onClick={() => showSection(null)}
           >
-            All sections
+            所有區段
           </button>
           {visual.sections.map((section) => (
             <button
@@ -481,16 +481,16 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
             <span key={status}>
               <i className={`is-${status}`} />
               {status === 'available'
-                ? 'Available'
+                ? '可用'
                 : status === 'unavailable'
-                  ? 'Unavailable'
-                  : 'Unknown'}
+                  ? '無法使用'
+                  : '未知'}
             </span>
           ))}
         {noted.length > 0 && (
           <span>
             <i className="has-note" />
-            {sharedNote && sharedNote.length <= 60 ? sharedNote : 'Has a note'}
+            {sharedNote && sharedNote.length <= 60 ? sharedNote : '有附註'}
           </span>
         )}
       </div>
@@ -501,7 +501,7 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
           ref={planRef}
           tabIndex={0}
           role="region"
-          aria-label="Seat plan"
+          aria-label="座位圖"
         >
           <div className="seat-plan">
             {shown.map((section, index) => (
@@ -531,7 +531,7 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
                             className="seat-group"
                             key={groupIndex}
                             role="group"
-                            aria-label={`Seat group ${groupIndex + 1} of ${row.groups.length}`}
+                            aria-label={`座位群組 ${groupIndex + 1} of ${row.groups.length}`}
                           >
                             {group.map((item, index) => {
                               if (!item)
@@ -549,7 +549,7 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
                                   <button
                                     type="button"
                                     className={`seat is-${item.status}${suggested ? ' is-recommended' : ''}${item.note ? ' has-note' : ''}`}
-                                    aria-label={`Seat ${item.label}, ${item.status}, ${section.name}${section.deck ? `, ${section.deck}` : ''}${suggested ? ', recommended' : ''}${item.note ? `, ${item.note}` : ''}`}
+                                    aria-label={`座位 ${item.label}, ${item.status}, ${section.name}${section.deck ? `, ${section.deck}` : ''}${suggested ? ', recommended' : ''}${item.note ? `, ${item.note}` : ''}`}
                                     aria-pressed={active}
                                     aria-describedby={active ? detailId : undefined}
                                     onClick={() =>
@@ -582,20 +582,20 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
           <strong className="seat-number">{current.seat.label}</strong>
           <div className="seat-inspector-facts">
             <span className="seat-location">
-              {recommended ? 'Recommended' : 'Selected'} · {current.section.name}
+              {recommended ? '建議' : '已選取'} · {current.section.name}
               {current.section.deck ? ` · ${current.section.deck}` : ''}
             </span>
             <span className={`seat-status is-${current.seat.status}`}>
               {current.seat.status === 'unknown'
-                ? 'Availability unknown'
+                ? '可用狀態不明'
                 : current.seat.status === 'available'
-                  ? 'Available in source'
-                  : 'Unavailable in source'}
+                  ? '來源中可用'
+                  : '來源未提供'}
             </span>
             {current.seat.price && <strong className="seat-price">{current.seat.price}</strong>}
             {current.seat.note && <p>{current.seat.note}</p>}
           </div>
-          <p className="presentation-footnote">Nothing is reserved.</p>
+          <p className="presentation-footnote">尚未預訂任何項目。</p>
         </div>
       </div>
     </>

@@ -97,9 +97,9 @@ export function LiveLine({
     item?.doing === 'tool'
       ? item.tool
       : item?.doing === 'model' && minutes && item.model
-        ? `Waiting for ${item.model}`
+        ? `正在等待 ${item.model}`
         : undefined;
-  const described = step || (site && `Using ${site}`) || work;
+  const described = step || (site && `正在使用 ${site}`) || work;
   const queued = item?.doing === 'queued';
   const word = useIdleWord(!described && !queued);
   const meta = [step ? site || work : null, minutes ? `${minutes} min` : null]
@@ -118,7 +118,7 @@ export function LiveLine({
         'Working…'
       ) : (
         <>
-          <span className="sr-only">Working…</span>
+          <span className="sr-only">處理中…</span>
           <span aria-hidden="true">{word}</span>
         </>
       )}
@@ -134,7 +134,7 @@ export function LiveLine({
         <ChevronDown size={14} aria-hidden="true" />
       </summary>
       {recent.length > 0 && (
-        <ol aria-label="Recent completed activity">
+        <ol aria-label="近期完成的活動">
           {recent.map((entry) => (
             <li key={entry.id}>
               <Check size={12} aria-hidden="true" />

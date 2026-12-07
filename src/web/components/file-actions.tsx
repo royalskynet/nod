@@ -129,7 +129,7 @@ export function FileActions({
       if (action === 'copy') {
         await copyImage(artifact.url);
         capture('artifact_action', { kind, location, action: 'copy' });
-        if (activeId.current === id) setNotice('Image copied');
+        if (activeId.current === id) setNotice('圖片已複製');
       } else {
         await desktopFileAction(artifact.id, action as 'save' | 'open' | 'show' | 'prepare');
         if (action === 'save') capture('artifact_action', { kind, location, action: 'download' });
@@ -139,7 +139,7 @@ export function FileActions({
             location,
             action: action === 'open' ? 'open' : 'reveal',
           });
-        if (activeId.current === id) setNotice(action === 'save' ? 'Saved to Downloads' : '');
+        if (activeId.current === id) setNotice(action === 'save' ? '已儲存到下載項目' : '');
       }
     } catch (cause) {
       if (activeId.current === id) setNotice(errorMessage(cause));
@@ -169,7 +169,7 @@ export function FileActions({
             variant="ghost"
             size="icon"
             aria-label={`Use ${item.name} in message`}
-            title="Add to message"
+            title="加入訊息"
             onClick={() => reuseFile(item, location)}
           >
             <Plus size={15} />
@@ -179,8 +179,8 @@ export function FileActions({
               variant="ghost"
               size="icon"
               disabled={busy}
-              aria-label={`Copy image ${item.name}`}
-              title="Copy image"
+              aria-label={`複製圖片 ${item.name}`}
+              title="複製圖片"
               onClick={() => void run('copy')}
             >
               <Copy size={15} />
@@ -192,8 +192,8 @@ export function FileActions({
                 variant="ghost"
                 size="icon"
                 disabled={busy}
-                aria-label={`Save ${item.name}`}
-                title="Save to Downloads"
+                aria-label={`儲存 ${item.name}`}
+                title="儲存到下載項目"
                 onClick={(event) =>
                   void run('save', event.detail === 0 ? event.currentTarget : undefined)
                 }
@@ -204,16 +204,16 @@ export function FileActions({
                 variant="ghost"
                 size="icon"
                 disabled={busy}
-                aria-label={`File actions for ${item.name}`}
-                title="More file actions"
+                aria-label={`檔案操作： ${item.name}`}
+                title="更多檔案操作"
                 onClick={() => void menu()}
               >
                 <List size={15} />
               </Button>
             </>
           ) : (
-            <Button variant="ghost" size="icon" title="Download file" asChild>
-              <a href={artifact.url} download={item.name} aria-label={`Download ${item.name}`}>
+            <Button variant="ghost" size="icon" title="下載檔案" asChild>
+              <a href={artifact.url} download={item.name} aria-label={`下載 ${item.name}`}>
                 <Download size={15} />
               </a>
             </Button>
@@ -291,10 +291,10 @@ export function FileActions({
           {notice === 'Saved to Downloads' && (
             <>
               <Button type="button" variant="ghost" size="sm" onClick={() => void run('open')}>
-                Open
+                開啟
               </Button>
               <Button type="button" variant="ghost" size="sm" onClick={() => void run('show')}>
-                Show in folder
+                在資料夾中顯示
               </Button>
             </>
           )}

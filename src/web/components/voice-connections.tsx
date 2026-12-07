@@ -122,7 +122,7 @@ export function VoiceConnections({
     <div className="voice-connections">
       {!models.data && models.loading && !available ? (
         <p className="field-hint" role="status">
-          Loading connection…
+          連線載入中…
         </p>
       ) : (
         (models.data || available) && (
@@ -130,10 +130,10 @@ export function VoiceConnections({
             {!connected && (
               <p className="field-hint">
                 {provider === 'elevenlabs'
-                  ? 'Connect your ElevenLabs account to use its voices.'
+                  ? '連結你的 ElevenLabs 帳號即可使用其語音。'
                   : provider === 'openrouter'
                     ? 'ElevenLabs and more, using your OpenRouter credits.'
-                    : 'Connect with an OpenAI API key. Separate from a ChatGPT plan.'}
+                    : '使用 OpenAI API 金鑰連線。與 ChatGPT 方案分開。'}
               </p>
             )}
             {connected && keyProvider !== provider && (
@@ -141,8 +141,8 @@ export function VoiceConnections({
                 <p className="voice-connection-status">
                   {available && <Check size={14} aria-hidden="true" />}
                   {available
-                    ? `Uses your ${modelProviderNames[provider]} connection`
-                    : `No voices are available from your ${modelProviderNames[provider]} connection.`}
+                    ? `使用你的 ${modelProviderNames[provider]} connection`
+                    : `你的…目前沒有可用的語音 ${modelProviderNames[provider]} connection.`}
                 </p>
                 {provider === 'elevenlabs' && (
                   <div className="voice-connect-actions">
@@ -152,7 +152,7 @@ export function VoiceConnections({
                       target="_blank"
                       rel="noreferrer"
                     >
-                      Browse voices <ExternalLink size={13} />
+                      瀏覽語音 <ExternalLink size={13} />
                     </a>
                     <Button
                       type="button"
@@ -170,7 +170,7 @@ export function VoiceConnections({
                         size={14}
                         className={refreshing ? 'voice-preview-loading' : undefined}
                       />
-                      Refresh voices
+                      重新整理語音
                     </Button>
                   </div>
                 )}
@@ -193,7 +193,7 @@ export function VoiceConnections({
                     {flow.pending && !flow.signIn ? (
                       <>
                         <LoaderCircle size={14} className="voice-preview-loading" />
-                        Opening sign-in…
+                        正在開啟登入…
                       </>
                     ) : connected ? (
                       'Connect another account'
@@ -210,10 +210,10 @@ export function VoiceConnections({
                   onClick={() => addKey(provider)}
                 >
                   {provider === 'openrouter'
-                    ? 'Use API key'
+                    ? '使用 API 金鑰'
                     : connected
-                      ? 'Add API key'
-                      : 'Connect'}
+                      ? '新增 API 金鑰'
+                      : '連線'}
                 </Button>
               </div>
             )}
@@ -224,21 +224,21 @@ export function VoiceConnections({
                     <span className="voice-connection-identity" data-analytics-private>
                       <span>
                         {connection.managed
-                          ? 'Set up on this device'
+                          ? '在此裝置上設定'
                           : connection.method === 'oauth'
                             ? connection.label
                             : connection.keyEnding
-                              ? `Key …${connection.keyEnding}`
-                              : 'Saved key'}
+                              ? `金鑰 …${connection.keyEnding}`
+                              : '已儲存的金鑰'}
                       </span>
                       <small>
                         {connection.status === 'reconnect'
-                          ? 'Reconnect to continue'
+                          ? '重新連線以繼續'
                           : connection.status === 'loading'
-                            ? 'Loading connection…'
+                            ? '連線載入中…'
                             : connection.id === selectedConnection?.id
-                              ? 'Selected model connection'
-                              : 'Connected'}
+                              ? '已選取的模型連線'
+                              : '已連線'}
                       </small>
                     </span>
                     {!connection.managed && (
@@ -253,7 +253,7 @@ export function VoiceConnections({
                               disabled={disabled || busy || Boolean(key.trim())}
                               onClick={() => void flow.connect('openrouter', connection.id)}
                             >
-                              Reconnect
+                              重新連線
                             </Button>
                           )}
                         <Button
@@ -263,7 +263,7 @@ export function VoiceConnections({
                           disabled={disabled || busy || Boolean(key.trim())}
                           onClick={() => setDisconnecting(connection)}
                         >
-                          Disconnect
+                          中斷連線
                         </Button>
                       </div>
                     )}
@@ -275,7 +275,7 @@ export function VoiceConnections({
                       'Keep one ElevenLabs connection to use its voices.'
                     ) : (
                       <>
-                        Choose a {modelProviderNames[provider]} model connection in{' '}
+                        選擇 {modelProviderNames[provider]} model connection in{' '}
                         <a
                           href="/settings/models"
                           onClick={(event) => {
@@ -291,7 +291,7 @@ export function VoiceConnections({
                             navigate('/settings/models');
                           }}
                         >
-                          Models
+                          模型
                         </a>
                         , or disconnect extra accounts.
                       </>
@@ -326,13 +326,12 @@ export function VoiceConnections({
                 <ModelKeyHelp provider={provider} />
                 {provider === 'elevenlabs' && (
                   <p className="field-hint">
-                    Allow Text to Speech, Speech to Text and Voices read. You can set a credit
-                    limit.
+                    允許文字轉語音、語音轉文字及讀取語音。你可以設定額度上限。
                   </p>
                 )}
                 <div className="voice-connect-actions">
                   <Button type="submit" size="sm" disabled={disabled || busy || !key.trim()}>
-                    {models.busy ? 'Connecting…' : 'Connect'}
+                    {models.busy ? '連線中…' : '連線'}
                   </Button>
                   <Button
                     type="button"
@@ -345,14 +344,14 @@ export function VoiceConnections({
                       models.setError('');
                     }}
                   >
-                    Cancel
+                    取消
                   </Button>
                 </div>
               </form>
             )}
             {flow.signIn?.provider === provider && (
               <div className="voice-connect-form">
-                <p role="status">Finish signing in with OpenRouter, then return here.</p>
+                <p role="status">請完成 OpenRouter 登入，然後回到這裡。</p>
                 <div className="voice-connect-actions">
                   <Button
                     type="button"
@@ -361,7 +360,7 @@ export function VoiceConnections({
                     disabled={disabled || flow.pending || models.busy}
                     onClick={flow.reopen}
                   >
-                    Open sign-in <ExternalLink size={14} />
+                    開啟登入 <ExternalLink size={14} />
                   </Button>
                   <Button
                     type="button"
@@ -373,13 +372,13 @@ export function VoiceConnections({
                       void flow.cancel();
                     }}
                   >
-                    Cancel sign-in
+                    取消登入
                   </Button>
                 </div>
                 <details>
-                  <summary>Having trouble?</summary>
+                  <summary>遇到問題了嗎？</summary>
                   <p className="field-hint">
-                    If the browser finishes on a page that won’t load, paste its full address.
+                    如果瀏覽器最後停在無法載入的頁面，請貼上完整網址。
                   </p>
                   <form
                     onSubmit={(event) => {
@@ -387,7 +386,7 @@ export function VoiceConnections({
                       void completeCallback();
                     }}
                   >
-                    <Field label="Callback URL">
+                    <Field label="回呼 URL">
                       <Input
                         type="url"
                         data-analytics-private
@@ -404,7 +403,7 @@ export function VoiceConnections({
                       size="sm"
                       disabled={disabled || flow.pending || models.busy || !callback.trim()}
                     >
-                      {models.busy ? 'Connecting…' : 'Complete sign-in'}
+                      {models.busy ? '連線中…' : '完成登入'}
                     </Button>
                   </form>
                 </details>
@@ -427,7 +426,7 @@ export function VoiceConnections({
                 void models.refresh();
               }}
             >
-              Try again
+              再試一次
             </Button>
           )}
         </Notice>
@@ -439,9 +438,9 @@ export function VoiceConnections({
         }}
       >
         <DialogContent aria-describedby={undefined}>
-          <DialogTitle>Disconnect {modelProviderNames[provider]}?</DialogTitle>
+          <DialogTitle>中斷連線 {modelProviderNames[provider]}?</DialogTitle>
           <p className="field-hint">
-            Voices and models using this connection will need another account.
+            使用這個連線的語音和模型將需要另一個帳號。
           </p>
           {models.error && <Notice>{models.error}</Notice>}
           <div className="dialog-actions">
@@ -451,7 +450,7 @@ export function VoiceConnections({
               disabled={models.busy}
               onClick={() => setDisconnecting(null)}
             >
-              Cancel
+              取消
             </Button>
             <Button
               type="button"
@@ -469,7 +468,7 @@ export function VoiceConnections({
                   });
               }}
             >
-              Disconnect
+              中斷連線
             </Button>
           </div>
         </DialogContent>

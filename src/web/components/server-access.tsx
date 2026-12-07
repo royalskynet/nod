@@ -23,15 +23,15 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
         const { message } = await responseError(response);
         setError(
           response.status === 401
-            ? 'Check your token and try again.'
-            : `Could not connect (HTTP ${response.status}): ${shorten(message, 200)}`,
+            ? '請檢查權杖並再試一次。'
+            : `無法連線（HTTP ${response.status}): ${shorten(message, 200)}`,
         );
         return;
       }
       if (!(await onConnected())) throw new Error('The server session could not be opened.');
       setKey('');
     } catch {
-      setError('Could not connect. Try again.');
+      setError('無法連線。請再試一次。');
     } finally {
       setBusy(false);
     }
@@ -45,14 +45,13 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
       >
         <header className="server-access-header">
           <NodGlyph size={72} mode="still" />
-          <h1 id="server-access-title">Connect to Nod</h1>
+          <h1 id="server-access-title">連線到 Nod</h1>
           <p>
-            This server runs your assistant. Every browser and app you connect to it shares the same
-            chats, files and connected apps.
+            你的助理在這台伺服器上執行。你連線到它的每個瀏覽器和應用程式，都會共享相同的聊天、檔案和已連線應用程式。
           </p>
         </header>
         <Field
-          label="Authentication token"
+          label="驗證權杖"
           hint="On a self-hosted server, find NOD_AUTH_TOKEN in its .env file. For a local source install, use the access link printed when Nod starts."
         >
           <Input
@@ -67,17 +66,17 @@ export function ServerAccess({ onConnected }: { onConnected(): Promise<boolean> 
         </Field>
         {error && <Notice>{error}</Notice>}
         <Button type="submit" disabled={busy || !key.trim()}>
-          {busy ? 'Connecting…' : 'Connect'}
+          {busy ? '連線中…' : '連線'}
         </Button>
         <p className="server-access-note">
-          Keep this token private. It gives full access to your assistant.{' '}
+          請保密此權杖。它可完整存取你的助理。{' '}
           <a
             className="ob-link"
             href="https://nod.n8n.io/docs/deploy/self-host/"
             target="_blank"
             rel="noreferrer"
           >
-            Read the self-host guide
+            閱讀自行架設指南
           </a>
         </p>
       </form>

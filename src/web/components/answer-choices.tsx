@@ -125,7 +125,7 @@ export function AnswerChoices({
           );
         return;
       }
-      if (mounted.current) setError('Your answer could not be sent. Try again.');
+      if (mounted.current) setError('你的答案無法傳送。再試一次。');
     } catch (cause) {
       if (mounted.current) setError(errorMessage(cause));
     }
@@ -164,7 +164,7 @@ export function AnswerChoices({
         if (mounted.current) setSubmitted('unavailable');
         return;
       }
-      if (mounted.current) setError('Could not dismiss this prompt. Try again.');
+      if (mounted.current) setError('無法略過此提示。請再試一次。');
     } catch (cause) {
       if (mounted.current) setError(errorMessage(cause));
     }
@@ -190,7 +190,7 @@ export function AnswerChoices({
         </div>
         {multiple && (
           <p className="choice-card-count" aria-live="polite">
-            {count ? `${count} selected` : 'Pick one or more'}
+            {count ? `${count} selected` : '選取一個或多個'}
           </p>
         )}
       </div>
@@ -236,8 +236,8 @@ export function AnswerChoices({
             className="answer-choices-write"
             value={text}
             maxLength={4000}
-            placeholder="Type your own answer"
-            aria-label="Type your own answer"
+            placeholder="輸入你自己的答案"
+            aria-label="輸入你自己的答案"
             readOnly={locked}
             onChange={(event) => {
               setText(event.target.value);
@@ -263,7 +263,7 @@ export function AnswerChoices({
           aria-disabled={locked || undefined}
           onClick={() => void dismiss()}
         >
-          Dismiss
+          略過
         </button>
         <button
           type="button"
@@ -271,7 +271,7 @@ export function AnswerChoices({
           aria-disabled={locked || !count}
           onClick={finish}
         >
-          Send
+          傳送
         </button>
       </div>
     </section>
@@ -292,7 +292,7 @@ export function ChoiceAnswer({
       <div className="choice-card-heading">
         <div className="choice-card-title">{title}</div>
       </div>
-      <div className="choice-card-list" role="group" aria-label="Your answer">
+      <div className="choice-card-list" role="group" aria-label="你的答案">
         {choices.options.map(
           (option, index) =>
             answer.choiceIds.includes(option.id) && (

@@ -42,18 +42,19 @@ import { captureAnalytics, type AnalyticsProperties } from '../lib/analytics';
 import { errorMessage } from '../lib/api';
 
 export const settingsSections = [
-  { id: 'general', label: 'General', path: '/settings', icon: Settings },
-  { id: 'notifications', label: 'Notifications', path: '/settings/notifications', icon: Bell },
-  { id: 'models', label: 'Models', path: '/settings/models', icon: KeyRound },
-  { id: 'voice', label: 'Voice & audio', path: '/settings/voice', icon: Mic },
-  { id: 'memory', label: 'Memory', path: '/settings/memory', icon: Brain },
+  { id: 'general', label: 'General', display: '一般', path: '/settings', icon: Settings },
+  { id: 'notifications', label: 'Notifications', display: '通知', path: '/settings/notifications', icon: Bell },
+  { id: 'models', label: 'Models', display: '模型', path: '/settings/models', icon: KeyRound },
+  { id: 'voice', label: 'Voice & audio', display: '語音與音訊', path: '/settings/voice', icon: Mic },
+  { id: 'memory', label: 'Memory', display: '記憶', path: '/settings/memory', icon: Brain },
   {
     id: 'computer',
     label: 'Computer use',
+    display: '電腦操作',
     path: '/settings/computer-use',
     icon: Monitor,
   },
-  { id: 'privacy', label: 'Privacy & data', path: '/settings/privacy', icon: ShieldCheck },
+  { id: 'privacy', label: 'Privacy & data', display: '隱私權與資料', path: '/settings/privacy', icon: ShieldCheck },
 ] as const;
 
 export function isSettingsPage(path: string) {
@@ -122,7 +123,7 @@ export function AccountSettings({
   const requestExit = useCallback(
     (action: () => void) => {
       if (current.current.busy) {
-        setError('Wait for the current change to finish.');
+        setError('等待目前變更完成。');
         return false;
       }
       if (current.current.drafts.some((draft) => draft.changes.length)) {
@@ -298,7 +299,7 @@ export function AccountSettings({
     if (!active.current) return;
     setSaving(false);
     if (!success || current.current.drafts.some((draft) => draft.changes.length)) {
-      setError('Some changes still need attention. Your edits are kept.');
+      setError('部分變更仍需處理。你的編輯會保留。');
       return;
     }
     setReview(false);
@@ -337,13 +338,13 @@ export function AccountSettings({
             <aside className="settings-sidebar">
               <header>
                 <h1 id={`${id}-heading`} ref={title} tabIndex={-1}>
-                  Settings
+                  設定
                 </h1>
                 {onReplayOnboarding && (
                   <ActionMenu
-                    label="Settings options"
+                    label="設定選項"
                     trigger={
-                      <Button variant="ghost" size="icon" title="Settings options">
+                      <Button variant="ghost" size="icon" title="設定選項">
                         <Ellipsis size={18} />
                       </Button>
                     }
@@ -356,14 +357,14 @@ export function AccountSettings({
                           requestExit(onReplayOnboarding);
                         }}
                       >
-                        Replay onboarding
+                        重新播放新手導覽
                       </ActionMenuItem>
                     )}
                   </ActionMenu>
                 )}
               </header>
-              <nav aria-label="Settings categories">
-                {settingsSections.map(({ id: key, label, icon: Icon }) => (
+              <nav aria-label="設定類別">
+                {settingsSections.map(({ id: key, label, display, icon: Icon }) => (
                   <button
                     key={key}
                     type="button"
@@ -375,9 +376,9 @@ export function AccountSettings({
                     }}
                   >
                     <Icon size={20} aria-hidden="true" />
-                    <span>{label}</span>
+                    <span>{display}</span>
                     {changed.some((draft) => draft.id.toLowerCase().startsWith(key)) && (
-                      <span className="settings-dirty-dot" aria-label="Unsaved changes" />
+                      <span className="settings-dirty-dot" aria-label="未儲存的變更" />
                     )}
                   </button>
                 ))}
@@ -386,11 +387,11 @@ export function AccountSettings({
                 className="settings-back"
                 variant="ghost"
                 onClick={() => requestExit(() => onOpenChange(false))}
-                title="Back"
+                title="返回"
                 shortcut="Esc"
               >
                 <ArrowLeft size={18} aria-hidden="true" />
-                Back
+                返回
               </Button>
             </aside>
             <div className="settings-main">
@@ -401,50 +402,49 @@ export function AccountSettings({
                       {native.error}
                       {!native.settings && (
                         <Button variant="ghost" size="sm" onClick={() => void native.refresh()}>
-                          Try again
+                          再試一次
                         </Button>
                       )}
                     </Notice>
                   )}
                   <section className="settings-category" aria-labelledby={`${id}-general`}>
                     <h2 id={`${id}-general`} tabIndex={-1}>
-                      General
+                      一般
                     </h2>
                     <GeneralPreferences account={account} native={native} desktop={desktop} />
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-notifications`}>
                     <h2 id={`${id}-notifications`} tabIndex={-1}>
-                      Notifications
+                      通知
                     </h2>
                     {desktop ? (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Notifications</span>
+                          <span>通知</span>
                           <Switch
                             checked={native.settings?.notifications ?? false}
                             disabled={native.busy || !native.settings}
-                            aria-label="Notifications"
+                            aria-label="通知"
                             onCheckedChange={(notifications) =>
                               void native.save({ notifications }).catch(() => {})
                             }
                           />
                         </div>
                         <div className="account-preference-row">
-                          <span>Play a sound</span>
+                          <span>播放音效</span>
                           <Switch
                             checked={native.settings?.notificationSound ?? false}
                             disabled={
                               native.busy || !native.settings || !native.settings.notifications
                             }
-                            aria-label="Play a sound"
+                            aria-label="播放音效"
                             onCheckedChange={(notificationSound) =>
                               void native.save({ notificationSound }).catch(() => {})
                             }
                           />
                         </div>
                         <p className="field-hint">
-                          If they don’t appear, check your computer’s notification and Focus
-                          settings.
+                          如果沒有出現，請檢查電腦的通知與專注模式設定。
                         </p>
                       </section>
                     ) : (
@@ -454,13 +454,13 @@ export function AccountSettings({
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-models`}>
                     <h2 id={`${id}-models`} tabIndex={-1}>
-                      Models
+                      模型
                     </h2>
                     <ModelSettings />
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-voice`}>
                     <h2 id={`${id}-voice`} tabIndex={-1}>
-                      Voice & audio
+                      語音與音訊
                     </h2>
                     <VoiceSettings onBusyChange={setVoiceBusy} />
                   </section>
@@ -469,7 +469,7 @@ export function AccountSettings({
                     aria-labelledby={`${id}-memory`}
                   >
                     <h2 id={`${id}-memory`} tabIndex={-1}>
-                      Memory
+                      記憶
                     </h2>
                     <Memory
                       onDone={() => requestExit(() => onOpenChange(false))}
@@ -483,7 +483,7 @@ export function AccountSettings({
                   </section>
                   <section className="settings-category" aria-labelledby={`${id}-computer`}>
                     <h2 id={`${id}-computer`} tabIndex={-1}>
-                      Computer use
+                      電腦操作
                     </h2>
                     <ComputerUseSettings />
                   </section>
@@ -492,7 +492,7 @@ export function AccountSettings({
                     aria-labelledby={`${id}-privacy`}
                   >
                     <h2 id={`${id}-privacy`} tabIndex={-1}>
-                      Privacy & data
+                      隱私權與資料
                     </h2>
                     <DataSharing
                       className="settings-data-sharing"
@@ -501,11 +501,11 @@ export function AccountSettings({
                     />
                     <section className="account-region">
                       <div className="account-preference-row">
-                        <span>Share usage data</span>
+                        <span>分享用量資料</span>
                         <Switch
                           checked={account.usageData}
                           disabled={account.saving}
-                          aria-label="Share usage data"
+                          aria-label="分享用量資料"
                           onCheckedChange={(usageData) => {
                             setPrivacyError('');
                             void account.onUsageData(usageData).catch((cause) => {
@@ -522,11 +522,11 @@ export function AccountSettings({
                     {account.traces !== undefined && (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Share conversation traces</span>
+                          <span>分享對話追蹤紀錄</span>
                           <Switch
                             checked={account.traces}
                             disabled={account.saving}
-                            aria-label="Share conversation traces"
+                            aria-label="分享對話追蹤紀錄"
                             onCheckedChange={(traces) => {
                               setPrivacyError('');
                               void account.onTraces(traces).catch((cause) => {
@@ -535,9 +535,9 @@ export function AccountSettings({
                             }}
                           />
                         </div>
-                        <p className="field-hint">Help improve replies.</p>
+                        <p className="field-hint">協助改進回覆。</p>
                         <p className="field-hint">
-                          Kept for 14 days. Never used to train AI models.
+                          保留 14 天。絕不用於訓練 AI 模型。
                         </p>
                       </section>
                     )}
@@ -545,7 +545,7 @@ export function AccountSettings({
                     {desktopRuntimeAvailable() && (
                       <section className="account-region">
                         <div className="account-preference-row">
-                          <span>Remove all data</span>
+                          <span>移除所有資料</span>
                           <Button
                             variant="destructive"
                             disabled={busy}
@@ -563,11 +563,11 @@ export function AccountSettings({
                               })
                             }
                           >
-                            Remove all data
+                            移除所有資料
                           </Button>
                         </div>
                         <p className="field-hint">
-                          Erase the data on this computer and start setup again.
+                          清除這台電腦上的資料並重新開始設定。
                         </p>
                       </section>
                     )}
@@ -598,10 +598,10 @@ export function AccountSettings({
                   {changes.length > 0 && (
                     <div className="settings-save-actions">
                       <Button variant="ghost" disabled={busy} onClick={() => discardAll(false)}>
-                        Discard
+                        捨棄
                       </Button>
                       <Button disabled={busy} onClick={() => void saveAll(false)}>
-                        {saving ? 'Saving…' : 'Save changes'}
+                        {saving ? '儲存中…' : '儲存變更'}
                       </Button>
                     </div>
                   )}
@@ -628,12 +628,12 @@ export function AccountSettings({
           }}
         >
           <DialogTitle ref={reviewTitle} tabIndex={-1}>
-            {exitAction.current ? 'Save your changes?' : 'Unsaved changes'}
+            {exitAction.current ? '要儲存你的變更嗎？' : '未儲存的變更'}
           </DialogTitle>
           <DialogDescription>
             {exitAction.current
-              ? 'Review your edits before leaving Settings.'
-              : 'These changes haven’t been saved.'}
+              ? '離開設定前，先檢閱你的編輯。'
+              : '這些變更尚未儲存。'}
           </DialogDescription>
           <dl className="settings-change-list">
             {changes.map((change, index) => (
@@ -657,17 +657,17 @@ export function AccountSettings({
                 exitAction.current = null;
               }}
             >
-              Keep editing
+              繼續編輯
             </Button>
             <Button
               variant="secondary"
               disabled={busy}
               onClick={() => discardAll(Boolean(exitAction.current))}
             >
-              Discard
+              捨棄
             </Button>
             <Button disabled={busy} onClick={() => void saveAll(Boolean(exitAction.current))}>
-              {saving ? 'Saving…' : exitAction.current ? 'Save and continue' : 'Save changes'}
+              {saving ? '儲存中…' : exitAction.current ? '儲存並繼續' : '儲存變更'}
             </Button>
           </div>
         </DialogContent>

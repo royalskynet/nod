@@ -21,7 +21,7 @@ export function BrowserScreen({
   const [screen, setScreen] = useState('');
   const [screenThread, setScreenThread] = useState<string>();
   const currentScreen = screenThread === browserId ? screen : '';
-  const [screenState, setScreenState] = useState('Waiting for a browser session.');
+  const [screenState, setScreenState] = useState('正在等待瀏覽器工作階段。');
   const [updated, setUpdated] = useState<Date | null>(null);
   const [enlarged, setEnlarged] = useState(false);
   const [captureAttempt, setCaptureAttempt] = useState(0);
@@ -41,7 +41,7 @@ export function BrowserScreen({
     if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
     imageUrl.current = '';
     setScreenState(
-      browserId ? 'Opening the browser view…' : 'The browser appears when Nod uses it.',
+      browserId ? '正在開啟瀏覽器畫面…' : 'Nod 使用瀏覽器時，瀏覽器會出現。',
     );
     async function frame() {
       if (
@@ -80,8 +80,8 @@ export function BrowserScreen({
               : response.status === 423
                 ? ''
                 : response.status === 404
-                  ? 'No browser view is available yet.'
-                  : 'The browser view is temporarily unavailable.',
+                  ? '尚無可用的瀏覽器畫面。'
+                  : '瀏覽器畫面暫時無法使用。',
           );
         } else {
           const bytes = await response.blob();
@@ -101,7 +101,7 @@ export function BrowserScreen({
           setUpdated(null);
           if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
           imageUrl.current = '';
-          setScreenState('Reconnecting to the browser…');
+          setScreenState('正在重新連線到瀏覽器…');
         }
       } finally {
         if (!stopped) timer = setTimeout(() => void frame(), 1000);
@@ -121,13 +121,13 @@ export function BrowserScreen({
       {error && <Notice>{error}</Notice>}
       <section className="live-screen">
         <div className="browser-control">
-          <div className="browser-control-heading" role="group" aria-label="Browser view">
+          <div className="browser-control-heading" role="group" aria-label="瀏覽器檢視">
             {screen && (
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label="Enlarge browser screen"
-                title="Enlarge browser screen"
+                aria-label="放大瀏覽器畫面"
+                title="放大瀏覽器畫面"
                 onClick={() => setEnlarged(true)}
               >
                 <Maximize2 size={16} />
@@ -139,7 +139,7 @@ export function BrowserScreen({
                 size="sm"
                 onClick={() => setCaptureAttempt((value) => value + 1)}
               >
-                Retry view
+                重新載入畫面
               </Button>
             )}
             {browserId &&
@@ -149,7 +149,7 @@ export function BrowserScreen({
                   variant="ghost"
                   size="sm"
                   disabled={stoppingBrowser === browserId}
-                  aria-label="Stop Nod"
+                  aria-label="停止 Nod"
                   onClick={() => {
                     const id = browserId;
                     setStoppingBrowser(id);
@@ -162,17 +162,17 @@ export function BrowserScreen({
                       .finally(() => setStoppingBrowser(undefined));
                   }}
                 >
-                  Stop
+                  停止
                 </Button>
               )}
           </div>
           {currentScreen ? (
             <button
               className="screen-preview"
-              aria-label="Enlarge browser screen"
+              aria-label="放大瀏覽器畫面"
               onClick={() => setEnlarged(true)}
             >
-              <img src={currentScreen} alt="Browser screen" draggable={false} />
+              <img src={currentScreen} alt="瀏覽器畫面" draggable={false} />
             </button>
           ) : (
             <div className="screen-empty">
@@ -183,17 +183,17 @@ export function BrowserScreen({
         </div>
         {updated && (
           <div className="screen-caption">
-            Updated {formatTime(updated, undefined, { seconds: true })}
+            已更新 {formatTime(updated, undefined, { seconds: true })}
           </div>
         )}
       </section>
 
       <Dialog open={enlarged && Boolean(currentScreen)} onOpenChange={setEnlarged}>
         <DialogContent className="screen-dialog">
-          <DialogTitle>Browser screen</DialogTitle>
-          <img src={currentScreen} alt="Enlarged browser screen" />
+          <DialogTitle>瀏覽器畫面</DialogTitle>
+          <img src={currentScreen} alt="已放大的瀏覽器畫面" />
           <p className="field-hint">
-            {updated && `Captured ${formatTime(updated, undefined, { seconds: true })}`}
+            {updated && `已擷取 ${formatTime(updated, undefined, { seconds: true })}`}
           </p>
         </DialogContent>
       </Dialog>

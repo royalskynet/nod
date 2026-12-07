@@ -44,7 +44,7 @@ export function DesktopUpdateToast() {
     : `Nod ${version} is ready`;
 
   return (
-    <aside className="desktop-update-toast" role="status" aria-label="Nod update">
+    <aside className="desktop-update-toast" role="status" aria-label="Nod 更新">
       <span className="desktop-update-toast-icon" aria-hidden="true">
         <ArrowUp size={14} />
       </span>
@@ -53,17 +53,17 @@ export function DesktopUpdateToast() {
         {failure ? (
           <>
             <p role="alert">{failure.message}</p>
-            <p>You can keep using Nod.</p>
+            <p>你可以繼續使用 Nod。</p>
           </>
         ) : (
           <p>
-            Nod will update when you quit. You can also restart now.{' '}
+            Nod 會在你結束時更新。你也可以立即重新啟動。{' '}
             <a
               href={`https://github.com/n8n-io/nod/releases/tag/nod-v${encodeURIComponent(version)}`}
               target="_blank"
               rel="noreferrer"
             >
-              Release notes
+              版本說明
             </a>
           </p>
         )}
@@ -82,12 +82,12 @@ export function DesktopUpdateToast() {
             }}
           >
             {restarting
-              ? 'Please wait…'
+              ? '請稍候…'
               : failure
                 ? failure.phase === 'restart'
-                  ? 'Retry restart'
-                  : 'Try again'
-                : 'Restart to update'}
+                  ? '再次重新啟動'
+                  : '再試一次'
+                : '重新啟動以更新'}
           </Button>
           {failure && (
             <Button asChild variant="outline" size="sm">
@@ -102,7 +102,7 @@ export function DesktopUpdateToast() {
                   );
                 }}
               >
-                Download Nod
+                下載 Nod
               </a>
             </Button>
           )}
@@ -118,7 +118,7 @@ export function DesktopUpdateToast() {
               );
             }}
           >
-            {failure ? 'Dismiss' : 'Later'}
+            {failure ? '略過' : '稍後'}
           </Button>
         </div>
       </div>

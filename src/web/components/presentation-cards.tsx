@@ -56,7 +56,7 @@ export function CardPickSend({
         rel="noopener noreferrer"
         referrerPolicy="no-referrer"
       >
-        Open on {hostLabel(link)}
+        開啟於 {hostLabel(link)}
         <ExternalLink size={14} aria-hidden="true" />
       </a>
     ));
@@ -75,7 +75,7 @@ export function CardPickSend({
     <div className="card-band card-pick-send">
       {open && pick.multiple && (
         <p className="card-pick-hint" aria-live="polite">
-          {selectedCount ? `${selectedCount} selected` : 'Pick one or more'}
+          {selectedCount ? `${selectedCount} selected` : '選取一個或多個'}
         </p>
       )}
       <div className="card-pick-bar">
@@ -101,7 +101,7 @@ export function CardPickSend({
               aria-disabled={pick.disabled || undefined}
               onClick={skip}
             >
-              Dismiss
+              略過
             </button>
             <button
               type="button"
@@ -115,7 +115,7 @@ export function CardPickSend({
                   {action.label}
                 </>
               ) : pick.multiple && selectedCount > 0 ? (
-                `Send (${selectedCount})`
+                `傳送（${selectedCount})`
               ) : (
                 'Send'
               )}
@@ -460,7 +460,7 @@ function List({ visual }: { visual: Visual<'items'> }) {
               type="button"
               className="card-toggle"
               aria-expanded={open === index}
-              aria-label={open === index ? 'Hide details' : 'Show details'}
+              aria-label={open === index ? '隱藏詳細資料' : '顯示詳細資訊'}
               onClick={() => setOpen(open === index ? null : index)}
             >
               <ChevronDown size={14} aria-hidden="true" />
@@ -524,7 +524,7 @@ function List({ visual }: { visual: Visual<'items'> }) {
                       rel="noopener noreferrer"
                       referrerPolicy="no-referrer"
                     >
-                      Open on {hostLabel(link)}
+                      開啟於 {hostLabel(link)}
                       <ExternalLink size={13} aria-hidden="true" />
                     </a>
                   )}
@@ -622,7 +622,7 @@ function Pins({
               key={index}
               type="button"
               className="card-map-pin"
-              aria-label={`Show ${item.title}`}
+              aria-label={`顯示 ${item.title}`}
               aria-pressed={selected === index}
               style={{
                 left: `${((point.x - map.x * mapTileSize) / width) * 100}%`,
@@ -671,7 +671,7 @@ function Pins({
             <button
               type="button"
               className="place-pin"
-              aria-label={`Show ${item.title}`}
+              aria-label={`顯示 ${item.title}`}
               aria-pressed={selected === index}
               onClick={() => onSelect(index)}
             >
@@ -680,7 +680,7 @@ function Pins({
           </div>
         ))}
       </div>
-      <span className="places-map-label">Relative locations</span>
+      <span className="places-map-label">相對位置</span>
     </div>
   );
 }
@@ -784,10 +784,10 @@ function CopyValueButton({ value, label }: { value: string; label: string }) {
   const { state, copy } = useCopyState();
   const statusText =
     state === 'copied'
-      ? `Copied ${label}`
+      ? `已複製 ${label}`
       : state === 'failed'
-        ? `Could not copy ${label}`
-        : `Copy ${label}`;
+        ? `無法複製 ${label}`
+        : `複製 ${label}`;
   return (
     <button
       type="button"
@@ -795,7 +795,7 @@ function CopyValueButton({ value, label }: { value: string; label: string }) {
       data-copy-state={state === 'idle' ? undefined : state}
       aria-label={statusText}
       title={
-        state === 'copied' ? 'Copied' : state === 'failed' ? 'Could not copy' : `Copy ${label}`
+        state === 'copied' ? '已複製' : state === 'failed' ? '無法複製' : `複製 ${label}`
       }
       onClick={() => copy(value)}
     >
@@ -846,10 +846,10 @@ function FactReference({ reference }: { reference: NonNullable<Visual<'facts'>['
   const { state, copy } = useCopyState();
   const ariaLabel =
     state === 'copied'
-      ? `Copied ${reference.label}`
+      ? `已複製 ${reference.label}`
       : state === 'failed'
-        ? `Could not copy ${reference.label}`
-        : `Copy ${reference.label}`;
+        ? `無法複製 ${reference.label}`
+        : `複製 ${reference.label}`;
   return (
     <div className="card-band card-reference">
       <div className="card-reference-meta">
@@ -866,17 +866,17 @@ function FactReference({ reference }: { reference: NonNullable<Visual<'facts'>['
         {state === 'copied' ? (
           <>
             <Check size={13} aria-hidden="true" />
-            Copied
+            已複製
           </>
         ) : state === 'failed' ? (
           <>
             <Copy size={13} aria-hidden="true" />
-            Could not copy
+            無法複製
           </>
         ) : (
           <>
             <Copy size={13} aria-hidden="true" />
-            Copy
+            複製
           </>
         )}
       </button>
@@ -894,7 +894,7 @@ export function FactAction({ action }: { action?: Visual<'facts'>['action'] }) {
     return (
       <div className="card-band card-action-bar">
         <a className="button button-outline button-sm card-action-link" href={appPath}>
-          <span className="card-action-label">{action.label ?? `Open ${pageName}`}</span>
+          <span className="card-action-label">{action.label ?? `開啟 ${pageName}`}</span>
         </a>
         <span className="card-action-host">{pageName}</span>
       </div>
@@ -910,7 +910,7 @@ export function FactAction({ action }: { action?: Visual<'facts'>['action'] }) {
         rel="noopener noreferrer"
         referrerPolicy="no-referrer"
       >
-        <span className="card-action-label">{action.label ?? `Open on ${host}`}</span>
+        <span className="card-action-label">{action.label ?? `開啟於 ${host}`}</span>
         <ExternalLink size={13} aria-hidden="true" />
       </a>
       <span className="card-action-host">{host}</span>
@@ -980,7 +980,7 @@ export function Compare({ visual }: { visual: Visual<'compare'> }) {
                         </span>
                         {column.sub && <span className="card-sub">{column.sub}</span>}
                       </span>
-                      {winner === index && <span className="card-pick">Pick</span>}
+                      {winner === index && <span className="card-pick">選取</span>}
                       {pick && (
                         <span
                           className="card-radio"
@@ -1025,7 +1025,7 @@ export function Compare({ visual }: { visual: Visual<'compare'> }) {
                       >
                         <span className="card-cell">
                           {row.best === index && (
-                            <Check size={12} className="card-best" aria-label="Better" />
+                            <Check size={12} className="card-best" aria-label="更好" />
                           )}
                           {value}
                         </span>
@@ -1078,7 +1078,7 @@ export function Draft({ visual }: { visual: Visual<'draft'> }) {
         </div>
       )}
       <CardPickSend
-        placeholder="Ask for a change"
+        placeholder="要求變更"
         action={{ label: draftSendLabel, icon: <Send size={14} aria-hidden="true" /> }}
       >
         {visual.open && (
@@ -1089,7 +1089,7 @@ export function Draft({ visual }: { visual: Visual<'draft'> }) {
             rel="noopener noreferrer"
             referrerPolicy="no-referrer"
           >
-            Open{visual.via ? ` in ${visual.via}` : ''}
+            開啟{visual.via ? ` in ${visual.via}` : ''}
             <ExternalLink size={14} aria-hidden="true" />
           </a>
         )}

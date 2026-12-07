@@ -10,7 +10,6 @@
   --muse-text: #ffffff;
   --muse-text-muted: #98a2b3;
   --muse-accent: #8ab4ff;
-  --muse-tabbar-h: 64px;
 }
 
 .muse-shell {
@@ -131,19 +130,11 @@
   flex: 1;
 }
 
-.muse-tabbar {
-  display: none;
-}
-
 .muse-empty-state {
   display: grid;
   min-height: 100%;
   place-items: center;
   padding: 32px;
-}
-
-[data-testid='muse-topbar-menu'] {
-  display: none !important;
 }
 
 .muse-empty-state h1 {
@@ -199,22 +190,5 @@
 
   .muse-mobile-actions:empty {
     display: none;
-  }
-
-  .muse-tabbar {
-    flex: none;
-    z-index: 30;
-    display: grid;
-    height: calc(var(--muse-tabbar-h) + env(safe-area-inset-bottom));
-    grid-template-columns: repeat(6, 1fr);
-    padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--muse-border);
-    background: var(--muse-surface);
-  }
-
-  .muse-tabbar .muse-nav-button {
-    justify-content: center;
-    padding: 4px 0;
-    font-size: 9px;
   }
 }

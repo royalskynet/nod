@@ -147,7 +147,7 @@ export function BugReportCard({
           <div className="action-card-note" role="status">
             <p className="action-card-note-title">
               <AlertCircle size={16} aria-hidden="true" />
-              Delivery not confirmed yet
+              尚未確認送達
             </p>
             {sent.message && <p>{sent.message}</p>}
             <button
@@ -165,14 +165,14 @@ export function BugReportCard({
                 }
               }}
             >
-              Check again
+              再檢查一次
             </button>
           </div>
         ) : sent?.status === 'partial' ? (
           <div className="action-card-note" role="status">
             <p className="action-card-note-title">
               <AlertCircle size={16} aria-hidden="true" />
-              Sent without the diagnostic report
+              已傳送，未附診斷報告
             </p>
             {sent.message && <p>{sent.message}</p>}
             {error && (
@@ -187,7 +187,7 @@ export function BugReportCard({
                 target="_blank"
                 rel="noreferrer"
               >
-                View report
+                查看報告
               </a>
             )}
             {sent.canRetryAttachments && (
@@ -212,7 +212,7 @@ export function BugReportCard({
                   }
                 }}
               >
-                Send the report again
+                再次傳送報告
               </button>
             )}
           </div>
@@ -220,7 +220,7 @@ export function BugReportCard({
           <div className="action-card-footer">
             <span className="action-card-status" data-state="done" role="status">
               <Check size={16} aria-hidden="true" />
-              Sent to the Nod team
+              已傳送給 Nod 團隊
             </span>
             {sent.issueUrl && (
               <a
@@ -229,7 +229,7 @@ export function BugReportCard({
                 target="_blank"
                 rel="noreferrer"
               >
-                View report
+                查看報告
               </a>
             )}
           </div>
@@ -241,11 +241,11 @@ export function BugReportCard({
               </p>
             )}
             {draft && !draft.enabled && (
-              <p className="bug-report-card-note">Sending isn’t enabled in this build.</p>
+              <p className="bug-report-card-note">此版本未啟用傳送功能。</p>
             )}
             <Button type="button" disabled={busy || !draft?.enabled} onClick={() => void send()}>
               <Send size={16} aria-hidden="true" />
-              {busy ? 'Sending…' : 'Send report'}
+              {busy ? '傳送中…' : '傳送報告'}
             </Button>
           </div>
         )

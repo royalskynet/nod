@@ -73,7 +73,7 @@ function RunNow({ run, onStarted }: { run: ScheduleRunPresentation; onStarted: (
       if (!uncertain) pending.current = null;
       setError(
         uncertain
-          ? `Could not confirm that the run started. ${errorMessage(cause)} Select Run now again to check or start the same run.`
+          ? `無法確認執行已開始。 ${errorMessage(cause)} Select Run now again to check or start the same run.`
           : errorMessage(cause),
       );
       setState('idle');
@@ -89,7 +89,7 @@ function RunNow({ run, onStarted }: { run: ScheduleRunPresentation; onStarted: (
         onClick={() => void start()}
       >
         <Play size={14} aria-hidden="true" />
-        {state === 'busy' ? 'Starting…' : 'Run now'}
+        {state === 'busy' ? '啟動中…' : '立即執行'}
       </Button>
       {error && (
         <p className="schedule-run-error" role="alert">
@@ -122,7 +122,7 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
       : formatDateTime(value, format, { timeZone: run.timeZone, weekday: true });
   const skipped = skippedText(run);
   const settled = !failed || restarted;
-  const attempt = `Due ${time(run.dueAt)}. ${late ? `Tried at ${time(run.startedAt)}, when Nod was running again. ` : ''}`;
+  const attempt = `Due ${time(run.dueAt)}. ${late ? `嘗試時間 ${time(run.startedAt)}, when Nod was running again. ` : ''}`;
   const modelFailure = failed && run.reason ? describeModelFailure(run.reason) : undefined;
   const headline = failed
     ? `${run.title} didn't run`
@@ -160,14 +160,14 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
       ) : (
         late && (
           <p className="schedule-run-sentence">
-            Due {time(run.dueAt)}, started {time(run.startedAt)}, {lateness(run)} late.
+            到期 {time(run.dueAt)}, started {time(run.startedAt)}, {lateness(run)} late.
           </p>
         )
       )}
       {skipped && <p className="schedule-run-sentence schedule-run-sentence-quiet">{skipped}</p>}
       {settled ? (
         <p className="schedule-run-sentence schedule-run-sentence-quiet" role="status">
-          {restarted ? 'It’s running now. ' : ''}You don’t need to do anything.
+          {restarted ? '目前正在執行。 ' : ''}你不需要做任何事。
         </p>
       ) : (
         <div className="schedule-run-track-actions">
@@ -181,17 +181,17 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
               onClick={followed('server')}
             >
               <Server size={14} aria-hidden="true" />
-              Keep schedules running while this computer sleeps
+              讓排程在這台電腦睡眠時繼續執行
             </a>
           )}
           {run.link === 'models' && (
             <a className="schedule-run-hint" href="/settings/models" onClick={followed('models')}>
-              Check the model in {appPages['/settings/models']}
+              檢查模型，位置： {appPages['/settings/models']}
             </a>
           )}
           {run.link === 'usage' && (
             <a className="schedule-run-hint" href="/usage" onClick={followed('usage')}>
-              Raise or remove the limit in {appPages['/usage']}
+              在以下位置提高或移除上限 {appPages['/usage']}
             </a>
           )}
         </div>

@@ -46,7 +46,7 @@ export function ConnectRow({
 }
 
 export function signInIssue(signIn: SignIn) {
-  return signIn.pending && signIn.pollFailing ? 'Can’t check sign-in right now.' : '';
+  return signIn.pending && signIn.pollFailing ? '目前無法檢查登入狀態。' : '';
 }
 
 export function SignInActions({ signIn, onRestart }: { signIn: SignIn; onRestart(): void }) {
@@ -54,14 +54,14 @@ export function SignInActions({ signIn, onRestart }: { signIn: SignIn; onRestart
   return (
     <div className="connect-row-actions" data-recovery={recovery ? true : undefined}>
       <span className="sr-only" role="status">
-        {signIn.pending === 'opening' ? 'Opening sign-in…' : 'Waiting for sign-in…'}
+        {signIn.pending === 'opening' ? '正在開啟登入…' : '正在等待登入…'}
       </span>
       <Button variant="ghost" size="sm" onClick={signIn.cancel}>
-        Cancel
+        取消
       </Button>
       {recovery ? (
         <Button variant="secondary" size="sm" onClick={onRestart}>
-          Start again
+          重新開始
         </Button>
       ) : signIn.pending === 'waiting' &&
         signIn.signInUrl &&
@@ -90,12 +90,12 @@ export function SignInActions({ signIn, onRestart }: { signIn: SignIn; onRestart
               signIn.openSignIn();
             }}
           >
-            Open sign-in
+            開啟登入
           </a>
         </Button>
       ) : (
         <Button variant="secondary" size="sm" disabled>
-          Connecting…
+          連線中…
         </Button>
       )}
     </div>

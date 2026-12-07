@@ -16,7 +16,6 @@ export function MuseTopBar({
   menuOpen,
   onMenu,
   onAction,
-  onIdentity,
 }: {
   path: string;
   name: string;
@@ -24,7 +23,6 @@ export function MuseTopBar({
   menuOpen: boolean;
   onMenu: () => void;
   onAction?: (kind: MuseTopAction) => void;
-  onIdentity?: () => void;
 }) {
   const kind = museTopAction(path);
   const ActionIcon = kind === 'filter' ? Filter : Ellipsis;
@@ -41,14 +39,7 @@ export function MuseTopBar({
       >
         <List size={20} />
       </button>
-      <div
-        data-testid="muse-topbar-identity"
-        className="muse-topbar-identity"
-        role="button"
-        tabIndex={0}
-        onClick={onIdentity}
-        style={{ cursor: onIdentity ? 'pointer' : undefined }}
-      >
+      <div data-testid="muse-topbar-identity" className="muse-topbar-identity">
         {avatar ? (
           <img
             data-testid="muse-topbar-avatar"

@@ -46,31 +46,31 @@ export function AppConnectionDialog({
   }, [connected, onClose]);
   const heading =
     outcome === 'unavailable'
-      ? 'Use a new sign-in link'
+      ? '使用新的登入連結'
       : outcome === 'cancelled'
-        ? 'Sign-in cancelled'
+        ? '登入已取消'
         : outcome === 'failed'
-          ? 'Sign-in didn’t finish'
-          : `Connect ${signIn?.name}`;
+          ? '登入未完成'
+          : `連線 ${signIn?.name}`;
   const description =
     error ||
     (outcome === 'unavailable'
       ? onRetry
-        ? 'This sign-in is no longer active. Try again to open a new window.'
-        : 'This link is no longer available. Ask Nod for a new sign-in link.'
+        ? '這個登入工作階段已失效。再試一次以開啟新視窗。'
+        : '這個連結已無法使用。請向 Nod 索取新的登入連結。'
       : outcome === 'cancelled'
-        ? 'You can try again when you’re ready to connect this account.'
+        ? '準備好連線這個帳號時，你可以再試一次。'
         : outcome === 'failed'
           ? onRetry
-            ? 'Sign-in couldn’t be confirmed. Try again with a new window.'
-            : 'Ask Nod for a new sign-in link to try again.'
+            ? '無法確認登入。請用新視窗再試一次。'
+            : '向 Nod 索取新的登入連結再試一次。'
           : signIn?.reopened && !onRetry
-            ? 'Sign-in is already open in your browser. If you closed it, ask Nod for a new sign-in link.'
+            ? '瀏覽器中已開啟登入頁面。如果你已關閉，請向 Nod 索取新的登入連結。'
             : signIn?.broker
-              ? 'Finish connecting in the sign-in window.'
+              ? '請在登入視窗中完成連線。'
               : opening || !signIn?.url
-                ? 'Your browser will open when sign-in is ready.'
-                : 'Review what Nod can access in your browser.');
+                ? '登入準備就緒時，你的瀏覽器會開啟。'
+                : '檢閱 Nod 可在你的瀏覽器存取的內容。');
   return (
     <Dialog
       open={Boolean(
@@ -117,27 +117,27 @@ export function AppConnectionDialog({
             {!outcome && (
               <p className="app-connect-waiting" role="status">
                 {opening || !signIn.url
-                  ? 'Preparing sign-in…'
+                  ? '正在準備登入…'
                   : signIn.opened || signIn.pairingConfirmed
-                    ? 'Waiting for sign-in'
-                    : 'Ready to open sign-in'}
+                    ? '正在等待登入'
+                    : '準備開啟登入'}
               </p>
             )}
             <div className="app-connect-actions">
               <Button variant="ghost" onClick={onClose}>
-                {recovery ? 'Not now' : 'Close'}
+                {recovery ? '現在不要' : '關閉'}
               </Button>
               {recovery && onRetry ? (
-                <Button onClick={onRetry}>Try again</Button>
+                <Button onClick={onRetry}>再試一次</Button>
               ) : canOpen ? (
                 <Button asChild>
                   <a href={signIn.url} target="_blank" rel="noreferrer" onClick={onOpened}>
-                    Open sign-in window <ExternalLink size={16} aria-hidden="true" />
+                    開啟登入視窗 <ExternalLink size={16} aria-hidden="true" />
                   </a>
                 </Button>
               ) : !outcome && onRetry && !opening ? (
                 <Button variant="outline" onClick={onRetry}>
-                  Start again
+                  重新開始
                 </Button>
               ) : null}
             </div>

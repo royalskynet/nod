@@ -276,7 +276,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
       player.onended = stop;
       player.onerror = () => {
         stop();
-        setError('The voice preview could not play. Try again.');
+        setError('語音預覽無法播放。再試一次。');
       };
       document.querySelectorAll('audio').forEach((element) => element.pause());
       await player.play();
@@ -298,24 +298,24 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
     return {
       id: provider,
       action: voices.some((voice) => voiceProvider(voice) === provider)
-        ? 'Manage'
+        ? '管理'
         : connections.some((item) => item.status === 'reconnect')
-          ? 'Reconnect'
+          ? '重新連線'
           : connections.length
-            ? 'Review'
-            : 'Connect',
+            ? '檢閱'
+            : '連線',
     };
   });
   const access = recorder.microphoneAccess && permission !== 'denied';
   const microphoneHelp = !recorder.supported
-    ? 'Microphone recording is unavailable in this browser.'
+    ? '此瀏覽器無法使用麥克風錄音。'
     : permission === 'denied'
-      ? 'Allow access in your browser or device settings.'
+      ? '在瀏覽器或裝置設定中允許存取。'
       : recorder.microphoneFailure;
   return (
     <section className="account-region voice-settings">
       <div className="account-preference-row">
-        <span id={`${id}-microphone`}>Microphone</span>
+        <span id={`${id}-microphone`}>麥克風</span>
         <div className="voice-microphone-control">
           {access ? (
             <SearchPicker
@@ -324,16 +324,16 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
               value={recorder.microphoneId}
               onChange={recorder.selectMicrophone}
               options={[
-                { value: '', label: 'System default' },
+                { value: '', label: '系統預設' },
                 ...recorder.microphones.map((device, index) => ({
                   value: device.deviceId,
-                  label: device.label || `Microphone ${index + 1}`,
+                  label: device.label || `麥克風 ${index + 1}`,
                 })),
               ]}
               labels={{
                 choose: 'Choose microphone',
                 search: 'Search microphones',
-                placeholder: 'Search microphones',
+                placeholder: '搜尋麥克風',
                 clear: 'Clear microphone search',
                 list: 'Microphones',
                 empty: 'No microphones found.',
@@ -345,7 +345,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
               variant="outline"
               size="sm"
               className="voice-access-button"
-              aria-label="Allow microphone access"
+              aria-label="允許麥克風存取"
               disabled={!recorder.supported || recorder.discovering}
               onClick={() =>
                 permission === 'denied'
@@ -353,7 +353,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                   : void recorder.discoverMicrophones()
               }
             >
-              {recorder.discovering ? 'Waiting for permission…' : 'Allow access'}
+              {recorder.discovering ? '正在等待權限…' : '允許存取'}
             </Button>
           )}
         </div>
@@ -366,7 +366,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
       {data ? (
         <>
           <div ref={voiceRow} className="account-preference-row">
-            <span id={`${id}-voice`}>Voice</span>
+            <span id={`${id}-voice`}>語音</span>
             <div className="voice-settings-choice">
               <VoicePicker
                 voices={voices}
@@ -416,13 +416,13 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
           </div>
           {data.speechVoice && !selectedVoice && (
             <p className="field-hint" role="status">
-              Your saved voice is unavailable. Check its connection or choose another voice.
+              你儲存的語音無法使用。請檢查其連線，或選擇另一個語音。
             </p>
           )}
           {!pickerOpen && (preparing || data.local?.state === 'downloading') && (
             <p className="field-hint" role="status">
               {(data.local?.progress ?? 0) >= 100
-                ? 'Preparing free voices…'
+                ? '正在準備免費語音…'
                 : `Downloading free voices · ${Math.round(data.local?.progress ?? 0)}%`}
               {preparing && (
                 <Button
@@ -431,13 +431,13 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                   size="sm"
                   onClick={() => prepareRequest.current?.abort()}
                 >
-                  Cancel
+                  取消
                 </Button>
               )}
             </p>
           )}
           <div className="account-preference-row voice-spoken-row">
-            <span id={`${id}-replies`}>Spoken replies</span>
+            <span id={`${id}-replies`}>語音回覆</span>
             <div className="voice-reply-options" role="group" aria-labelledby={`${id}-replies`}>
               {(
                 [
@@ -463,7 +463,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
           </div>
         </>
       ) : (
-        !loadError && <p className="field-hint">Loading voices…</p>
+        !loadError && <p className="field-hint">語音載入中…</p>
       )}
       {!pickerOpen &&
         (loadError || error || catalogError || data?.voicesError || preparationError) && (
@@ -477,7 +477,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                 disabled={refreshing || catalogRefreshing}
                 onClick={() => void (loadError ? refresh() : refreshVoices())}
               >
-                Try again
+                再試一次
               </Button>
             )}
           </Notice>
@@ -505,7 +505,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
           }}
         >
           <DialogTitle>
-            {connection ? voiceProviderNames[connection] : 'Voice connection'}
+            {connection ? voiceProviderNames[connection] : '語音連線'}
           </DialogTitle>
           {connection && (
             <VoiceConnections
@@ -532,11 +532,11 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
       </Dialog>
       <Dialog open={discardConnection} onOpenChange={setDiscardConnection}>
         <DialogContent aria-describedby={undefined}>
-          <DialogTitle>Discard connection details?</DialogTitle>
-          <p className="field-hint">These details haven’t been saved.</p>
+          <DialogTitle>捨棄連線細節？</DialogTitle>
+          <p className="field-hint">這些詳細資訊尚未儲存。</p>
           <div className="dialog-actions">
             <Button type="button" variant="secondary" onClick={() => setDiscardConnection(false)}>
-              Keep editing
+              繼續編輯
             </Button>
             <Button
               type="button"
@@ -545,23 +545,23 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
                 setConnection(null);
               }}
             >
-              Discard
+              捨棄
             </Button>
           </div>
         </DialogContent>
       </Dialog>
       <Dialog open={permissionHelp} onOpenChange={setPermissionHelp}>
         <DialogContent aria-describedby={`${id}-permission-help`}>
-          <DialogTitle>Microphone access</DialogTitle>
+          <DialogTitle>麥克風存取</DialogTitle>
           <p id={`${id}-permission-help`} className="field-hint">
             {desktopSettingsAvailable()
               ? /Mac/.test(navigator.platform)
                 ? 'Allow Nod in System Settings → Privacy & Security → Microphone.'
-                : 'Allow microphone access for Nod in your device’s privacy settings.'
-              : 'Allow Microphone in this site’s browser permissions, then return here.'}
+                : '在裝置的隱私權設定中允許 Nod 存取麥克風。'
+              : '在此網站的瀏覽器權限中允許麥克風，然後回到這裡。'}
           </p>
           <div className="dialog-actions">
-            <Button onClick={() => setPermissionHelp(false)}>Done</Button>
+            <Button onClick={() => setPermissionHelp(false)}>完成</Button>
           </div>
         </DialogContent>
       </Dialog>

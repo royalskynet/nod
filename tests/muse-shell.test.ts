@@ -3,7 +3,7 @@ import test, { type TestContext } from 'node:test';
 import { act, createElement, type ReactNode } from 'react';
 import { MuseShell } from '../src/web/muse/shell.tsx';
 import { museEnabled } from '../src/web/muse/enabled.ts';
-import { musePrimaryNavItems, museSecondaryNavItems, museTabItems } from '../src/web/muse/nav.ts';
+import { musePrimaryNavItems, museSecondaryNavItems } from '../src/web/muse/nav.ts';
 import { museExistingRoutes, museRoutes, museView } from '../src/web/muse/routes.ts';
 import { MuseDesktopToolbar } from '../src/web/muse/toolbar.tsx';
 
@@ -56,7 +56,7 @@ test('MuseShell renders slots and navigation in testid order', async (t) => {
     }),
   );
 
-  for (const id of ['muse-shell', 'muse-nav', 'muse-tabbar', 'muse-center'])
+  for (const id of ['muse-shell', 'muse-nav', 'muse-center'])
     assert.ok(document.querySelector(`[data-testid="${id}"]`), id);
   assert.equal(document.querySelector('[data-testid="muse-panel"]'), null);
   assert.equal(document.querySelector('[data-testid="muse-drawer"]'), null);
@@ -76,38 +76,29 @@ test('MuseShell renders slots and navigation in testid order', async (t) => {
     'muse-nav-item-install-app',
     'muse-nav-item-settings',
   ]);
-  const tabOrder = [
-    ...document.querySelectorAll('[data-testid="muse-tabbar"] [data-testid^="muse-nav-item-"]'),
-  ].map((node) => node.getAttribute('data-testid'));
-  assert.deepEqual(tabOrder, [
-    'muse-nav-item-chat',
-    'muse-nav-item-feed',
-    'muse-nav-item-ideas',
-    'muse-nav-item-goals',
-    'muse-nav-item-library',
-  ]);
+  assert.equal(document.querySelector('[data-testid="muse-tabbar"]'), null);
+  assert.equal(document.querySelector('[data-testid="muse-more-sheet"]'), null);
 });
 
-test('MuseShell web variant keeps the menu tab', async (t) => {
-  const { document } = await renderDom(
+test('MuseShell app variant opens the navigation drawer from the top bar', async (t) => {
+  const { document, window } = await renderDom(
     t,
     createElement(MuseShell, {
       path: '/',
       center: createElement('div', null, 'Synthetic center'),
     }),
-    'https://nod.example.test/?variant=web',
+    'https://nod.example.test/?variant=app',
   );
-  const tabOrder = [
-    ...document.querySelectorAll('[data-testid="muse-tabbar"] [data-testid^="muse-nav-item-"]'),
-  ].map((node) => node.getAttribute('data-testid'));
-  assert.deepEqual(tabOrder, [
-    'muse-nav-item-chat',
-    'muse-nav-item-feed',
-    'muse-nav-item-ideas',
-    'muse-nav-item-goals',
-    'muse-nav-item-library',
-    'muse-nav-item-menu',
-  ]);
+  const menu = document.querySelector<HTMLButtonElement>('[data-testid="muse-topbar-menu"]');
+  assert.ok(menu);
+  assert.equal(
+    document.querySelector('[data-testid="muse-topbar-identity"]')?.getAttribute('role'),
+    null,
+  );
+  await act(async () => {
+    menu.dispatchEvent(new window.MouseEvent('click', { bubbles: true }));
+  });
+  assert.ok(document.querySelector('[data-testid="muse-navdrawer"]'));
 });
 
 test('MuseShell renders optional panel and drawer only when supplied', async (t) => {
@@ -129,7 +120,7 @@ test('museView routes navigation destinations without taking over existing pages
   assert.equal(museView('/ideas'), 'ideas');
   assert.equal(museView('/apps'), null);
   assert.equal(museView('/settings'), null);
-  const items = [...musePrimaryNavItems, ...museSecondaryNavItems, ...museTabItems];
+  const items = [...musePrimaryNavItems, ...museSecondaryNavItems];
   for (const item of items) {
     if (item.path !== '/') assert.ok(museRoutes[item.path], item.path);
     assert.ok(museView(item.path) !== null || museExistingRoutes.includes(item.path), item.path);

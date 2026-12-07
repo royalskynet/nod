@@ -820,7 +820,7 @@ export function SlidesView({
           <div
             className="slide-canvas"
             role="img"
-            aria-label={`Slide ${index + 1}`}
+            aria-label={`投影片 ${index + 1}`}
             style={{
               aspectRatio: `${deck.width} / ${deck.height}`,
               background: slide.image

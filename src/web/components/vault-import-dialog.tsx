@@ -80,12 +80,12 @@ export function VaultImportDialog({
   return (
     <Dialog open={open} onOpenChange={close}>
       <DialogContent className="vault-dialog">
-        <DialogTitle>Import passwords</DialogTitle>
+        <DialogTitle>匯入密碼</DialogTitle>
         {result ? (
           <>
             <DialogDescription>
               {[
-                `Imported ${logins(result.imported)}`,
+                `已匯入 ${logins(result.imported)}`,
                 result.existing ? `${formatNumber(result.existing)} already saved` : '',
                 result.skipped + unreadable
                   ? `${formatNumber(result.skipped + unreadable)} skipped`
@@ -105,14 +105,14 @@ export function VaultImportDialog({
               }}
             >
               <Button type="submit" autoFocus>
-                Done
+                完成
               </Button>
             </form>
           </>
         ) : (
           <>
             <DialogDescription>
-              Export a CSV from Chrome, 1Password or another password manager and choose it here.
+              從 Chrome、1Password 或其他密碼管理工具匯出 CSV，並在這裡選擇該檔案。
             </DialogDescription>
             <form
               onSubmit={(event) => {
@@ -122,7 +122,7 @@ export function VaultImportDialog({
             >
               <Button asChild variant="outline">
                 <label className="vault-import-file">
-                  {file ? file.name : 'Choose file'}
+                  {file ? file.name : '選擇檔案'}
                   <input
                     type="file"
                     accept=".csv,text/csv"
@@ -133,7 +133,7 @@ export function VaultImportDialog({
               {file && (
                 <p>
                   {[
-                    file.logins.length ? logins(file.logins.length) : 'No logins in this file',
+                    file.logins.length ? logins(file.logins.length) : '此檔案沒有登入資料',
                     file.unreadable ? `${formatNumber(file.unreadable)} can’t be read` : '',
                     file.unusableKeys
                       ? `${formatNumber(file.unusableKeys)} authenticator ${file.unusableKeys === 1 ? 'key' : 'keys'} Nod can’t use`
@@ -145,7 +145,7 @@ export function VaultImportDialog({
               )}
               {error && <Notice>{error}</Notice>}
               <Button type="submit" disabled={!file?.logins.length || busy}>
-                Import
+                匯入
               </Button>
             </form>
           </>

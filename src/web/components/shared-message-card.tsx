@@ -65,7 +65,7 @@ export function SharedMessageCard({
         <>
           {map ? (
             <iframe
-              title="Shared location map"
+              title="已分享位置的地圖"
               src={`https://www.openstreetmap.org/export/embed.html?${query}`}
               sandbox="allow-scripts allow-same-origin"
               referrerPolicy="no-referrer"
@@ -74,8 +74,8 @@ export function SharedMessageCard({
           ) : (
             <button type="button" className="shared-location-preview" onClick={() => setMap(true)}>
               <MapPin size={32} aria-hidden="true" />
-              <span>View map</span>
-              <small>Load from OpenStreetMap</small>
+              <span>查看地圖</span>
+              <small>從 OpenStreetMap 載入</small>
             </button>
           )}
           <div className="shared-location-details">
@@ -85,7 +85,7 @@ export function SharedMessageCard({
               {lat.toFixed(5)}, {lon.toFixed(5)}
             </span>
             <a href={mapUrl} target="_blank" rel="noopener noreferrer">
-              Open in OpenStreetMap <ExternalLink size={12} aria-hidden="true" />
+              在 OpenStreetMap 中開啟 <ExternalLink size={12} aria-hidden="true" />
             </a>
           </div>
         </>
@@ -115,7 +115,7 @@ export function SharedMessageCard({
           </div>
         ))
       ) : (
-        <p role="status">{failed ? 'Preview unavailable' : 'Loading…'}</p>
+        <p role="status">{failed ? '無法預覽' : '載入中…'}</p>
       )}
       {content && 'contacts' in content && content.contacts.length > 3 && (
         <p>{content.contacts.length - 3} more contacts in the file</p>
@@ -123,7 +123,7 @@ export function SharedMessageCard({
       <Button variant="ghost" size="sm" className="shared-message-download" asChild>
         <a href={item.url} download={item.name}>
           <Download size={14} aria-hidden="true" />
-          {locationFile ? 'Location file' : 'Save contact'}
+          {locationFile ? '位置檔案' : '儲存聯絡人'}
         </a>
       </Button>
     </div>

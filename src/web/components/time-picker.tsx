@@ -159,9 +159,9 @@ export function TimePicker({
     setAnnouncement(
       fullTime
         ? twelveHour
-          ? 'Enter a valid 12-hour time, such as 9:30 AM.'
-          : 'Enter a valid 24-hour time, such as 09:30.'
-        : `${segment === 'hours' ? (twelveHour ? 'Hours must be from 1 to 12' : 'Hours must be from 00 to 23') : 'Minutes must be from 00 to 59'}. Your time is unchanged.`,
+          ? '請輸入有效的 12 小時制時間，例如上午 9:30。'
+          : '請輸入有效的 24 小時制時間，例如 09:30。'
+        : `${segment === 'hours' ? (twelveHour ? '小時必須介於 1 到 12' : '小時必須介於 00 到 23') : '分鐘必須介於 00 到 59'}. Your time is unchanged.`,
     );
     selectAfterRender(segment);
   }
@@ -306,7 +306,7 @@ export function TimePicker({
           {label}
         </label>
         <span className="settings-time-edited" id={editedId}>
-          {changed ? (saved ? `Was ${formatClockTime(saved, format)}` : 'Edited') : ''}
+          {changed ? (saved ? `Was ${formatClockTime(saved, format)}` : '已編輯') : ''}
         </span>
       </div>
       <div
@@ -329,14 +329,14 @@ export function TimePicker({
             className="settings-time-period"
             disabled={disabled}
             aria-label={`${label} period: ${shownPeriod}. Switch to ${shownNextPeriod}`}
-            title={`Switch to ${shownNextPeriod}`}
+            title={`切換到 ${shownNextPeriod}`}
             onClick={() => accept(nextPeriodTime)}
           >
             {shownPeriod}
           </Button>
         )}
         <ActionMenu
-          label={`Choose ${label.toLowerCase()} time`}
+          label={`選擇 ${label.toLowerCase()} time`}
           contentClassName="settings-time-menu"
           open={open}
           onOpenChange={setOpen}
@@ -346,7 +346,7 @@ export function TimePicker({
               variant="ghost"
               size="icon"
               className="settings-time-toggle"
-              title={disabled ? undefined : `Choose ${label.toLowerCase()} time`}
+              title={disabled ? undefined : `選擇 ${label.toLowerCase()} time`}
               disabled={disabled}
             >
               <ChevronDown size={14} aria-hidden="true" />
@@ -375,7 +375,7 @@ export function TimePicker({
         {twelveHour
           ? '12-hour time. Type hours and minutes, then choose AM or PM. '
           : '24-hour time. Type hours and minutes. '}
-        Up and down change the value; left and right move between hours and minutes.
+        上下方向鍵變更數值；左右方向鍵在小時和分鐘之間移動。
       </span>
       <span className="sr-only" role="status" aria-live="polite">
         {announcement}

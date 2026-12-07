@@ -20,12 +20,12 @@ type Status = {
 const path = '/api/computer-use';
 const permissionText = {
   accessibility: {
-    label: 'Accessibility',
-    hint: 'Lets Nod read app windows and press their controls.',
+    label: '無障礙功能',
+    hint: '允許 Nod 讀取應用程式視窗並按下控制項。',
   },
   screen: {
-    label: 'Screen Recording',
-    hint: 'Lets Nod take a picture of one app window when its controls aren’t enough.',
+    label: '螢幕錄製',
+    hint: '當控制項不敷使用時，允許 Nod 擷取一個應用程式視窗的畫面。',
   },
 } as const;
 
@@ -38,14 +38,14 @@ export function ComputerUseSettings() {
       <section className="account-region">
         <Notice>{loadError}</Notice>
         <Button variant="secondary" size="sm" onClick={() => void refresh()}>
-          Try again
+          再試一次
         </Button>
       </section>
     ) : null;
   if (!data.available)
     return (
       <section className="account-region">
-        <p className="field-hint">Computer use works in the Nod desktop app.</p>
+        <p className="field-hint">電腦操作可在 Nod 桌面版應用程式中使用。</p>
       </section>
     );
 
@@ -63,11 +63,11 @@ export function ComputerUseSettings() {
   }
 
   const mac = data.platform === 'darwin';
-  const label = mac ? 'Let Nod use apps on this Mac' : 'Let Nod use apps on this computer';
+  const label = mac ? '允許 Nod 使用這台 Mac 上的應用程式' : '允許 Nod 使用這台電腦上的應用程式';
   const fileManager = mac
     ? 'Finder'
     : data.platform === 'win32'
-      ? 'File Explorer'
+      ? '檔案總管'
       : 'file managers';
   const permissions = (['accessibility', 'screen'] as const).filter(
     (which) => data.permissions[which] !== 'not_required' && (mac || which === 'accessibility'),
@@ -100,7 +100,7 @@ export function ComputerUseSettings() {
         <section className="account-region">
           <p className="field-hint">
             {data.permissions.sandboxed
-              ? 'Computer use doesn’t work in the Flatpak app yet: its sandbox can’t reach other apps.'
+              ? '電腦操作尚無法在 Flatpak 應用程式中使用：其沙箱無法連到其他應用程式。'
               : 'Nod can’t reach the accessibility service on this computer. On Linux, install at-spi2-core, turn on assistive technologies in your desktop’s accessibility settings, then sign out and back in.'}
           </p>
         </section>
@@ -111,9 +111,9 @@ export function ComputerUseSettings() {
             <div className="account-preference-row">
               <span>{permissionText[which].label}</span>
               {data.permissions[which] === 'granted' ? (
-                <span className="field-hint">Allowed</span>
+                <span className="field-hint">已允許</span>
               ) : !mac ? (
-                <span className="field-hint">Not available</span>
+                <span className="field-hint">無法使用</span>
               ) : (
                 <Button
                   variant="secondary"
@@ -121,7 +121,7 @@ export function ComputerUseSettings() {
                   disabled={busy}
                   onClick={() => void save(() => post<Status>(`${path}/permission`, { which }))}
                 >
-                  Allow
+                  允許
                 </Button>
               )}
             </div>
@@ -142,10 +142,10 @@ export function ComputerUseSettings() {
       {data.keptOut.length > 0 && (
         <section className="account-region">
           <KeepOutList
-            title="Kept out of computer use"
+            title="已排除在電腦操作之外"
             hint="Nod never uses these apps. Tell Nod to add one; only you can remove it here."
             items={data.keptOut}
-            removeLabel={(bundle) => `Let Nod use ${bundle} again`}
+            removeLabel={(bundle) => `允許 Nod 使用 ${bundle} again`}
             disabled={busy}
             onRemove={(bundle) =>
               void save(() =>

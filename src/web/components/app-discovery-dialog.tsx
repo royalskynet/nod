@@ -467,14 +467,14 @@ export function AppDiscoveryDialog({
           </span>
           <div>
             <DialogTitle ref={title} tabIndex={-1}>
-              Connect {discovery?.name ?? 'app'}
+              連線 {discovery?.name ?? 'app'}
             </DialogTitle>
             <DialogDescription>
               {oauth
-                ? 'Sign in to connect your account.'
+                ? '登入以連接你的帳號。'
                 : paths.some((path) => path.kind === 'cli' && !path.testArgv)
-                  ? 'Save credentials. The command is not checked during setup.'
-                  : 'Nod will check access before connecting.'}
+                  ? '儲存登入憑證。設定期間不會檢查指令。'
+                  : 'Nod 會在連線前檢查存取權。'}
             </DialogDescription>
           </div>
         </div>
@@ -485,7 +485,7 @@ export function AppDiscoveryDialog({
         )}
         {discovery && (discovery.setupText || discovery.setupUrl || paths.length > 0) && (
           <details className="app-discovery-methods app-discovery-details">
-            <summary>Connection details</summary>
+            <summary>連線細節</summary>
             {discovery.setupText && <p>{discovery.setupText}</p>}
             {paths.map((path) => (
               <div
@@ -494,10 +494,10 @@ export function AppDiscoveryDialog({
               >
                 <span>
                   {path.kind === 'mcp'
-                    ? 'MCP server'
+                    ? 'MCP 伺服器'
                     : path.kind === 'http'
                       ? 'HTTP API'
-                      : 'Command-line tool'}
+                      : '命令列工具'}
                 </span>
                 <strong>{path.endpoint ?? path.command}</strong>
                 {path.source && (
@@ -509,24 +509,24 @@ export function AppDiscoveryDialog({
                         : path.source.url}
                   </span>
                 )}
-                {path.scope && <span>Requested access: {path.scope}</span>}
+                {path.scope && <span>要求的存取權： {path.scope}</span>}
                 {path.kind === 'http' && path.testPath && (
                   <p>
-                    Read check: {path.testMethod ?? 'GET'} {readCheckUrl(path) ?? 'unavailable'}
+                    讀取檢查： {path.testMethod ?? 'GET'} {readCheckUrl(path) ?? 'unavailable'}
                   </p>
                 )}
                 {path.testArgv && (
                   <p>
-                    Read check: {path.command} {path.testArgv.join(' ')}
+                    讀取檢查： {path.command} {path.testArgv.join(' ')}
                   </p>
                 )}
-                {path.source?.sha256 && <p>SHA-256: {path.source.sha256}</p>}
+                {path.source?.sha256 && <p>SHA-256： {path.source.sha256}</p>}
               </div>
             ))}
             {discovery.setupUrl && (
               <Button asChild variant="ghost" size="sm" className="app-discovery-setup">
                 <a href={discovery.setupUrl} target="_blank" rel="noopener noreferrer">
-                  Open setup guide <ExternalLink size={16} aria-hidden="true" />
+                  開啟設定指南 <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </Button>
             )}
@@ -537,7 +537,7 @@ export function AppDiscoveryDialog({
             {error || loadError}
             {loadError && (
               <Button variant="ghost" onClick={() => setVersion((value) => value + 1)}>
-                Try again
+                再試一次
               </Button>
             )}
           </Notice>
@@ -547,12 +547,12 @@ export function AppDiscoveryDialog({
           (discovery.needsAddress && discovery.oauthStatus !== 'pending' ? (
             <form onSubmit={(event) => void connect(event)} autoComplete="off">
               <Field
-                label={`Your ${discovery.name} address`}
+                label={`你的 ${discovery.name} address`}
                 hint={
                   discovery.localAddress
                     ? desktopRuntimeAvailable()
-                      ? 'Found on this computer.'
-                      : 'Found on your server.'
+                      ? '在這台電腦上找到。'
+                      : '在你的伺服器上找到。'
                     : discovery.hints?.address
                 }
               >
@@ -573,8 +573,8 @@ export function AppDiscoveryDialog({
                 />
               </Field>
               <details className="app-discovery-methods">
-                <summary>Use an access token instead</summary>
-                <Field label="MCP access token" hint={discovery.hints?.token}>
+                <summary>改用存取權杖</summary>
+                <Field label="MCP 存取權杖" hint={discovery.hints?.token}>
                   <Input
                     name="token"
                     type="password"
@@ -587,13 +587,13 @@ export function AppDiscoveryDialog({
                 </Field>
               </details>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Connecting…' : `Connect ${discovery.name}`}
+                {saving ? '連線中…' : `連線 ${discovery.name}`}
               </Button>
             </form>
           ) : oauth ? (
             <form onSubmit={(event) => void authorize(event)} autoComplete="off">
               {paths[0]?.clientIdRequired && (
-                <Field label="Client ID" hint={discovery.hints?.clientId}>
+                <Field label="客戶端 ID" hint={discovery.hints?.clientId}>
                   <Input
                     name="clientId"
                     value={clientId}
@@ -605,20 +605,20 @@ export function AppDiscoveryDialog({
                   />
                 </Field>
               )}
-              {discovery.callbackUrl && <p>Set the app callback URL to {discovery.callbackUrl}.</p>}
+              {discovery.callbackUrl && <p>將應用程式回呼 URL 設為 {discovery.callbackUrl}.</p>}
               <Button type="submit" disabled={saving}>
-                {saving ? 'Opening sign-in…' : `Continue to ${discovery.name}`}
+                {saving ? '正在開啟登入…' : `繼續前往 ${discovery.name}`}
               </Button>
             </form>
           ) : (
             <form onSubmit={(event) => void save(event)} autoComplete="off">
-              <Field label="Account name">
+              <Field label="帳號名稱">
                 <Input
                   name="accountName"
                   required
                   maxLength={200}
                   autoComplete="off"
-                  placeholder="Work account"
+                  placeholder="工作帳號"
                   disabled={saving}
                 />
               </Field>
@@ -629,7 +629,7 @@ export function AppDiscoveryDialog({
                     key={name}
                     label={
                       discovery.credentialLabels?.[field] ??
-                      (name === 'token' ? 'API key or access token' : name)
+                      (name === 'token' ? 'API 金鑰或存取權杖' : name)
                     }
                     hint={discovery.hints?.[field]}
                   >
@@ -654,9 +654,9 @@ export function AppDiscoveryDialog({
               >
                 {saving
                   ? paths.length > 0 && paths.every((path) => path.kind === 'cli' && !path.testArgv)
-                    ? 'Saving…'
-                    : 'Checking…'
-                  : 'Connect account'}
+                    ? '儲存中…'
+                    : '檢查中…'
+                  : '連結帳號'}
               </Button>
             </form>
           ))}

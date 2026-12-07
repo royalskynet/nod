@@ -35,14 +35,14 @@ const EmojiCatalog = lazy(async () => {
           searchPlaceholder="Search emoji"
           previewConfig={{ showPreview: false }}
           categories={[
-            { category: Categories.SMILEYS_PEOPLE, name: 'Smileys and people' },
-            { category: Categories.ANIMALS_NATURE, name: 'Animals and nature' },
-            { category: Categories.FOOD_DRINK, name: 'Food and drink' },
-            { category: Categories.TRAVEL_PLACES, name: 'Travel and places' },
-            { category: Categories.ACTIVITIES, name: 'Activities' },
-            { category: Categories.OBJECTS, name: 'Objects' },
-            { category: Categories.SYMBOLS, name: 'Symbols' },
-            { category: Categories.FLAGS, name: 'Flags' },
+            { category: Categories.SMILEYS_PEOPLE, name: '笑臉與人物' },
+            { category: Categories.ANIMALS_NATURE, name: '動物與自然' },
+            { category: Categories.FOOD_DRINK, name: '食物與飲料' },
+            { category: Categories.TRAVEL_PLACES, name: '旅行和地點' },
+            { category: Categories.ACTIVITIES, name: '活動' },
+            { category: Categories.OBJECTS, name: '物品' },
+            { category: Categories.SYMBOLS, name: '符號' },
+            { category: Categories.FLAGS, name: '旗幟' },
           ]}
           onEmojiClick={(selection) => {
             if (!selection.isCustom)
@@ -76,7 +76,7 @@ export default function ReactionPicker({
   }, [expanded]);
   if (expanded)
     return (
-      <Suspense fallback={<Loading label="Loading emoji…" />}>
+      <Suspense fallback={<Loading label="表情符號載入中…" />}>
         <EmojiCatalog onSelect={onSelect} />
       </Suspense>
     );
@@ -84,7 +84,7 @@ export default function ReactionPicker({
     <div
       className="chat-reaction-strip"
       role="toolbar"
-      aria-label="Quick reactions"
+      aria-label="快速表情回應"
       ref={strip}
       onKeyDown={(event) => {
         if (
@@ -127,7 +127,7 @@ export default function ReactionPicker({
         <button
           type="button"
           className="chat-reaction-more"
-          aria-label="More emoji"
+          aria-label="更多表情符號"
           tabIndex={active === commonReactions.length ? 0 : -1}
           onFocus={() => setActive(commonReactions.length)}
           onClick={onExpand}

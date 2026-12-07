@@ -96,7 +96,7 @@ function Player({ item, selected = false, onDuration }: AudioPlayerProps) {
     setCurrent(element.currentTime);
   };
   const progress = duration ? Math.min(1, current / duration) : 0;
-  const playLabel = failed ? 'Retry audio' : playing ? 'Pause audio' : 'Play audio';
+  const playLabel = failed ? '重新載入音訊' : playing ? '暫停音訊' : '播放音訊';
   const bars = peaks ? (
     peaks.map((peak, index) => (
       <rect key={index} x={index * 5} y={24 - peak * 16} width="3" height={peak * 32} rx="1.5" />
@@ -197,7 +197,7 @@ function Player({ item, selected = false, onDuration }: AudioPlayerProps) {
           step="0.1"
           value={Math.min(current, duration)}
           disabled={!duration || failed}
-          aria-label="Seek audio"
+          aria-label="調整音訊播放位置"
           aria-valuetext={`${audioTime(current)} of ${audioTime(duration)}`}
           onChange={(event) => seek(Number(event.target.value))}
           onKeyDown={(event) => {
@@ -221,7 +221,7 @@ function Player({ item, selected = false, onDuration }: AudioPlayerProps) {
             type="button"
             className="audio-player-rate"
             disabled={failed}
-            aria-label={`Playback speed ${rate}×. Change speed`}
+            aria-label={`播放速度 ${rate}×. Change speed`}
             onClick={() => {
               const speeds = [1, 1.25, 1.5, 2, 0.75];
               if (audio.current)
@@ -235,17 +235,17 @@ function Player({ item, selected = false, onDuration }: AudioPlayerProps) {
           variant="ghost"
           size="icon"
           className="audio-player-download"
-          title="Download audio"
+          title="下載音訊"
           asChild
         >
-          <a href={item.url} download={item.name} aria-label={`Download ${item.name}`}>
+          <a href={item.url} download={item.name} aria-label={`下載 ${item.name}`}>
             <Download size={16} aria-hidden="true" />
           </a>
         </Button>
       </div>
       {failed && (
         <p className="audio-player-error" role="status">
-          Audio unavailable. Retry or download the file.
+          音訊無法使用。請再試一次或下載檔案。
         </p>
       )}
     </div>

@@ -73,21 +73,21 @@ export function ManualMcpDialog({
             <Link2 size={24} aria-hidden="true" />
           </span>
           <div>
-            <DialogTitle>Connect an MCP server</DialogTitle>
-            <DialogDescription>Add a server to use its tools in Nod.</DialogDescription>
+            <DialogTitle>連線到 MCP 伺服器</DialogTitle>
+            <DialogDescription>新增伺服器即可在 Nod 使用其工具。</DialogDescription>
           </div>
         </div>
         <form onSubmit={(event) => void submit(event)} autoComplete="off">
-          <Field label="Name">
+          <Field label="名稱">
             <Input
               name="name"
-              placeholder="My workspace"
+              placeholder="我的工作區"
               required
               maxLength={80}
               disabled={saving}
             />
           </Field>
-          <Field label="Server URL">
+          <Field label="伺服器 URL">
             <Input
               name="endpoint"
               placeholder="https://example.com/mcp"
@@ -97,7 +97,7 @@ export function ManualMcpDialog({
               disabled={saving}
             />
           </Field>
-          <Field label="Authentication">
+          <Field label="身分驗證">
             <select
               className="input"
               name="auth"
@@ -105,9 +105,9 @@ export function ManualMcpDialog({
               onChange={(event) => setAuth(event.target.value)}
               disabled={saving}
             >
-              <option value="oauth">Sign in through your browser</option>
-              <option value="bearer">Access token</option>
-              <option value="x-api-key">API key</option>
+              <option value="oauth">透過你的瀏覽器登入</option>
+              <option value="bearer">存取權杖</option>
+              <option value="x-api-key">API 金鑰</option>
             </select>
           </Field>
           {auth === 'oauth' && (
@@ -117,12 +117,12 @@ export function ManualMcpDialog({
                 onChange={(event) => setClientIdRequired(event.target.checked)}
                 disabled={saving}
               />
-              <span>This server requires a client ID</span>
+              <span>此伺服器需要客戶端 ID</span>
             </label>
           )}
           {error && <Notice>{error}</Notice>}
           <Button type="submit" disabled={saving}>
-            {saving ? 'Checking server…' : 'Continue'}
+            {saving ? '正在檢查伺服器…' : '繼續'}
           </Button>
         </form>
       </DialogContent>

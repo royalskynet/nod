@@ -145,7 +145,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
       ? [
           {
             id: 'reuse',
-            label: 'Use selected file in message',
+            label: '在訊息中使用所選檔案',
             action: (capture: ReturnType<typeof analyticsForCurrentSession>) =>
               reuseFile(selectedFile, 'commands', capture),
           },
@@ -153,19 +153,19 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
       : []),
     ...sidebarItems.map((item) => ({
       id: item.path,
-      label: `Open ${item.label}`,
+      label: `開啟 ${item.label}`,
       action: () => navigate(item.path),
     })),
     ...files.map((file) => ({
       id: file.id,
-      label: `Preview ${file.name}`,
+      label: `預覽 ${file.name}`,
       action: () => drawer.open(file.id),
     })),
     ...tasks
       .filter((task) => task.messageId)
       .map((task) => ({
         id: task.id,
-        label: `Go to ${task.title}`,
+        label: `前往 ${task.title}`,
         action: () =>
           window.dispatchEvent(
             new CustomEvent('nod:focus-message', { detail: { messageId: task.messageId } }),
@@ -220,8 +220,8 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
         <Button
           variant="ghost"
           size="icon"
-          aria-label="Search chat"
-          title="Search chat"
+          aria-label="搜尋聊天"
+          title="搜尋聊天"
           shortcut={desktop ? shortcutLabel('f', mac) : undefined}
           aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+F` : undefined}
           onClick={() => open('find')}
@@ -247,11 +247,11 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
               previousFocus.current.focus({ preventScroll: true });
           }}
         >
-          <DialogTitle>{mode === 'find' ? 'Search chat' : 'Commands'}</DialogTitle>
+          <DialogTitle>{mode === 'find' ? '搜尋聊天' : '指令'}</DialogTitle>
           <SearchField
             inputRef={input}
             role="combobox"
-            aria-label={mode === 'find' ? 'Search messages' : 'Search commands'}
+            aria-label={mode === 'find' ? '搜尋訊息' : '搜尋指令'}
             aria-autocomplete="list"
             aria-expanded={entries.length > 0}
             aria-controls={`${id}-results`}
@@ -259,7 +259,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
             aria-describedby={`${id}-keys`}
             autoComplete="off"
             spellCheck={false}
-            placeholder={mode === 'find' ? 'Search messages' : 'Go to a page, file, or task'}
+            placeholder={mode === 'find' ? '搜尋訊息' : '前往頁面、檔案或任務'}
             value={query}
             onClear={() => {
               changeQuery('');
@@ -297,7 +297,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
             <div
               id={`${id}-results`}
               role="listbox"
-              aria-label={mode === 'find' ? 'Search results' : 'Commands'}
+              aria-label={mode === 'find' ? '搜尋結果' : '指令'}
             >
               {entries.map((entry, index) => {
                 const message = 'message' in entry ? entry.message : undefined;
@@ -334,7 +334,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
                     {message ? (
                       <>
                         <span className="chat-search-meta">
-                          <strong>{message.role === 'user' ? 'You' : 'Nod'}</strong>
+                          <strong>{message.role === 'user' ? '你' : 'Nod'}</strong>
                           <time dateTime={message.createdAt}>
                             {formatDateTime(message.createdAt, dateFormat)}
                           </time>
@@ -352,7 +352,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
               })}
             </div>
             {loading ? (
-              <div className="chat-search-loading" role="status" aria-label="Searching messages">
+              <div className="chat-search-loading" role="status" aria-label="正在搜尋訊息">
                 {[0, 1, 2].map((item) => (
                   <div className="chat-search-skeleton" key={item} aria-hidden="true">
                     <Skeleton style={{ width: '28%' }} />
@@ -369,20 +369,20 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
                   size="sm"
                   onClick={() => setAttempt((value) => value + 1)}
                 >
-                  Try again
+                  再試一次
                 </Button>
               </div>
             ) : !entries.length ? (
               <div className="chat-search-state" role={trimmedQuery ? 'status' : undefined}>
                 {mode === 'commands' ? (
-                  <p>No commands found.</p>
+                  <p>找不到指令。</p>
                 ) : trimmedQuery ? (
                   <>
-                    <strong>No matching messages</strong>
-                    <p>Try another word or phrase.</p>
+                    <strong>沒有相符的訊息</strong>
+                    <p>試試另一個單字或片語。</p>
                   </>
                 ) : (
-                  <p>Search by word, name, or phrase.</p>
+                  <p>依單字、名稱或片語搜尋。</p>
                 )}
               </div>
             ) : null}
@@ -390,7 +390,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
           <footer className="chat-search-help">
             <span className="chat-search-count" role="status">
               {loading
-                ? 'Searching…'
+                ? '搜尋中…'
                 : error
                   ? ''
                   : entries.length
@@ -403,7 +403,7 @@ export function ChatTools({ files, tasks = [] }: { files: ImagePreview[]; tasks?
             </span>
           </footer>
           <span id={`${id}-keys`} className="sr-only">
-            Use up and down arrows to choose a result, Enter to open, and Escape to close.
+            使用上下方向鍵選擇結果，按 Enter 開啟，按 Escape 關閉。
           </span>
         </DialogContent>
       </Dialog>

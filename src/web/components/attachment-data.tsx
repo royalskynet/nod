@@ -76,7 +76,7 @@ export function PreviewUnavailable({
         <Button variant="outline" size="sm" asChild>
           <a href={item.downloadUrl} download={item.name}>
             <Download size={16} aria-hidden="true" />
-            Download
+            下載
           </a>
         </Button>
       )}
@@ -86,7 +86,7 @@ export function PreviewUnavailable({
 
 export function PreviewLoading() {
   return (
-    <div className="artifact-loading" role="status" aria-label="Loading preview">
+    <div className="artifact-loading" role="status" aria-label="正在載入預覽">
       {[72, 88, 64, 80, 46].map((width) => (
         <Skeleton key={width} style={{ width: `${width}%` }} />
       ))}
@@ -103,7 +103,7 @@ function SpreadsheetLink({ href }: { href: string }) {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`Open ${host}`}
+        aria-label={`開啟 ${host}`}
       >
         {host}
         <ExternalLink size={16} aria-hidden="true" />
@@ -229,7 +229,7 @@ function SheetView({ sheets, onDetail }: { sheets: Sheet[]; onDetail(detail: str
           <table>
             <thead>
               <tr>
-                <th aria-label="Row number" />
+                <th aria-label="列號" />
                 {headings.map((heading, index) => (
                   <th key={index} scope="col" className={numeric[index] ? 'is-number' : undefined}>
                     {heading}
@@ -260,7 +260,7 @@ function SheetView({ sheets, onDetail }: { sheets: Sheet[]; onDetail(detail: str
             </tbody>
           </table>
           {total > rows.length && (
-            <p className="artifact-sheet-limit">Showing the first {rows.length} rows.</p>
+            <p className="artifact-sheet-limit">顯示前 {rows.length} rows.</p>
           )}
         </div>
       ) : (
@@ -271,7 +271,7 @@ function SheetView({ sheets, onDetail }: { sheets: Sheet[]; onDetail(detail: str
           aria-labelledby={multiple ? `${tabsId}-${selected}` : undefined}
           tabIndex={multiple ? 0 : undefined}
         >
-          <span role="status">This sheet is empty.</span>
+          <span role="status">這個工作表是空的。</span>
         </div>
       )}
       {multiple && (
@@ -280,7 +280,7 @@ function SheetView({ sheets, onDetail }: { sheets: Sheet[]; onDetail(detail: str
           panelId={`${tabsId}-content`}
           className="artifact-sheet-tabs"
           size="compact"
-          label="Sheets"
+          label="工作表"
           value={String(selected)}
           items={sheets.map((item, index) => ({ value: String(index), label: item.name }))}
           onValueChange={(value) => setSelected(Number(value))}
@@ -617,9 +617,9 @@ export default function AttachmentData({
         item={item}
         message={
           left
-            ? 'This page tried to open a website'
+            ? '這個頁面嘗試開啟一個網站'
             : item.size > limits[kind]
-              ? 'This file is too large to preview'
+              ? '這個檔案太大，無法預覽'
               : undefined
         }
       />
@@ -649,7 +649,7 @@ export default function AttachmentData({
     return (
       <div className="artifact-empty" role="status">
         <FileText size={32} aria-hidden="true" />
-        This file is empty.
+        這個檔案是空的。
       </div>
     );
   if (kind === 'n8n-workflow' && mode === 'preview')

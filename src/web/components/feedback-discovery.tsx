@@ -86,7 +86,7 @@ export function FeedbackLauncher({
         onClick={onFeedback}
       >
         <Bug size={16} aria-hidden="true" />
-        Report bug
+        回報錯誤
       </Button>
       {onDismissDiscovery &&
         createPortal(
@@ -105,16 +105,15 @@ export function FeedbackLauncher({
           >
             <div className="feedback-discovery-heading">
               <BrandMark small />
-              <h2 id={title}>Help shape Nod</h2>
+              <h2 id={title}>協助塑造 Nod</h2>
             </div>
             <p id={description}>
-              Tell us what’s working, what went wrong, or what you’d like to see. We read every
-              message.
+              告訴我們哪些部分用起來順利、哪裡出錯，或你希望看到什麼。我們會讀每則訊息。
             </p>
             <button
               type="button"
               className="feedback-discovery-dismiss"
-              aria-label="Dismiss feedback hint"
+              aria-label="略過意見回饋提示"
               onClick={() => {
                 onDismissDiscovery();
                 launcher.current?.focus({ preventScroll: true });

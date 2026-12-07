@@ -119,12 +119,12 @@ function SurveyForm({ survey, onClose }: { survey: AnalyticsSurvey; onClose(): v
 
   return (
     <aside ref={card} className="survey-card" aria-labelledby={title} data-analytics-private>
-      <button type="button" className="survey-card-close" aria-label="Close" onClick={dismiss}>
+      <button type="button" className="survey-card-close" aria-label="關閉" onClick={dismiss}>
         <X size={14} aria-hidden="true" />
       </button>
       {sent ? (
         <p id={title} className="survey-card-thanks" role="status">
-          Thanks, that helps.
+          謝謝，這很有幫助。
         </p>
       ) : question.kind === 'rating' ? (
         <fieldset key={question.id} className="survey-question">
@@ -167,12 +167,12 @@ function SurveyForm({ survey, onClose }: { survey: AnalyticsSurvey; onClose(): v
               value={text}
               onChange={(event) => setText(event.target.value)}
             />
-            <small className="survey-card-hint">Please do not enter personal data.</small>
+            <small className="survey-card-hint">請勿輸入個人資料。</small>
           </label>
           <div className="survey-card-footer">
-            <span>Your answer goes to the Nod team.</span>
+            <span>你的答案會傳給 Nod 團隊。</span>
             <Button type="submit" size="sm" disabled={!question.optional && !text.trim()}>
-              {last ? 'Send' : 'Next'}
+              {last ? '傳送' : '下一步'}
             </Button>
           </div>
         </form>

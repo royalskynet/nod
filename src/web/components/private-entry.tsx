@@ -44,9 +44,9 @@ function NewPaymentCard({ onClose }: { onClose(): void }) {
           <div className="success-mark">
             <Check size={24} />
           </div>
-          <h2>Card saved</h2>
-          <p>Return to chat to continue. Each payment still needs your approval.</p>
-          <Button onClick={onClose}>Back to chat</Button>
+          <h2>卡片已儲存</h2>
+          <p>返回聊天繼續。每筆付款仍需你核准。</p>
+          <Button onClick={onClose}>返回聊天</Button>
         </div>
       ) : (
         <VaultItemForm
@@ -143,7 +143,7 @@ export function PrivateEntryWorkspace({
             className="private-entry-panel"
             role={narrow ? 'dialog' : undefined}
             aria-modal={narrow || undefined}
-            aria-label={entry.kind === 'card' ? 'New payment card' : 'Private payment'}
+            aria-label={entry.kind === 'card' ? '新增付款卡片' : '私人付款'}
             tabIndex={-1}
             data-analytics-private
             onKeyDown={(event) => {
@@ -175,7 +175,7 @@ export function PrivateEntryWorkspace({
             }}
           >
             <div className="private-entry-toolbar">
-              <Button variant="ghost" size="icon" aria-label="Close private entry" onClick={close}>
+              <Button variant="ghost" size="icon" aria-label="關閉私密輸入" onClick={close}>
                 <X size={18} aria-hidden="true" />
               </Button>
             </div>

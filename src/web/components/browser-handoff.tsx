@@ -144,7 +144,7 @@ export function BrowserHandoff({
             if (copiedText) {
               void deferred.writing.catch(() => {
                 if (!signal.aborted)
-                  setError('The selected text could not be copied to your clipboard.');
+                  setError('無法將所選文字複製到你的剪貼簿。');
               });
               deferred.resolve(new Blob([copiedText], { type: 'text/plain' }));
             } else deferred.reject(new Error('No selected text.'));
@@ -152,10 +152,10 @@ export function BrowserHandoff({
             try {
               void navigator.clipboard.writeText(copiedText).catch(() => {
                 if (!signal.aborted)
-                  setError('The selected text could not be copied to your clipboard.');
+                  setError('無法將所選文字複製到你的剪貼簿。');
               });
             } catch {
-              setError('The selected text could not be copied to your clipboard.');
+              setError('無法將所選文字複製到你的剪貼簿。');
             }
         } catch (reason) {
           if (signal.aborted) return;
@@ -508,16 +508,16 @@ export function BrowserHandoff({
       <div className="browser-handoff-feedback">
         <p role="status">
           {returned
-            ? 'Control returned to Nod. It will check the page and continue.'
-            : 'This browser handoff has ended. Continue in chat.'}
+            ? '控制權已交還 Nod。Nod 會檢查頁面並繼續。'
+            : '這次瀏覽器交接已結束。請在聊天中繼續。'}
         </p>
         {returned &&
           savable &&
           (saved ? (
-            <p role="status">Saved to Vault</p>
+            <p role="status">已儲存到 Vault</p>
           ) : (
             <Button variant="ghost" size="sm" disabled={saving} onClick={() => void saveLogin()}>
-              Save login to Vault
+              將登入資訊儲存到 Vault
             </Button>
           ))}
         {saveError && <p role="alert">{saveError}</p>}
@@ -525,22 +525,22 @@ export function BrowserHandoff({
     );
   const busy = returning || loading !== null;
   const status = returning
-    ? 'Returning control…'
+    ? '正在交還控制權…'
     : unavailable
-      ? 'Disconnected'
+      ? '已中斷連線'
       : live
-        ? 'You have control'
+        ? '由你控制'
         : failures
-          ? 'Reconnecting…'
-          : 'Opening browser…';
+          ? '正在重新連線…'
+          : '正在開啟瀏覽器…';
   const sizeToggle = (
     <Button
       variant="ghost"
       size="icon"
       onClick={() => void resize(!expanded)}
       disabled={busy}
-      aria-label={expanded ? 'Shrink browser' : 'Enlarge browser'}
-      title={expanded ? 'Shrink browser' : 'Enlarge browser'}
+      aria-label={expanded ? '縮小瀏覽器' : '放大瀏覽器'}
+      title={expanded ? '縮小瀏覽器' : '放大瀏覽器'}
     >
       {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
     </Button>
@@ -551,7 +551,7 @@ export function BrowserHandoff({
       className={`browser-handoff${expanded ? ' browser-handoff-expanded' : ''}`}
       role={expanded ? 'dialog' : undefined}
       aria-modal={expanded || undefined}
-      aria-label={expanded ? "Nod's browser" : undefined}
+      aria-label={expanded ? "Nod 的瀏覽器" : undefined}
       style={
         expanded && naturalSize.width
           ? { width: `min(${naturalSize.width + 2}px, calc(100vw - 48px))` }
@@ -562,7 +562,7 @@ export function BrowserHandoff({
         <BrandMark small />
         <span className="browser-handoff-title">
           {origin?.startsWith('https:') && <LockKeyhole size={14} aria-hidden="true" />}
-          <span>{origin ? new URL(origin).host : 'Browser'}</span>
+          <span>{origin ? new URL(origin).host : '瀏覽器'}</span>
         </span>
         <span className="browser-handoff-state" role="status" aria-live="polite">
           {status}
@@ -575,7 +575,7 @@ export function BrowserHandoff({
         tabIndex={0}
         role="application"
         aria-disabled={!live || busy}
-        aria-label="Nod's browser. Click and type to use it."
+        aria-label="Nod 的瀏覽器。按一下並輸入即可操作。"
         onKeyDown={key}
         onPaste={paste}
       >
@@ -583,7 +583,7 @@ export function BrowserHandoff({
           <img
             key={attempt}
             src={frame || undefined}
-            alt="Nod's browser"
+            alt="Nod 的瀏覽器"
             draggable={false}
             hidden={!shown}
             onLoad={(event) => {
@@ -610,9 +610,9 @@ export function BrowserHandoff({
         )}
         {unavailable ? (
           <div className="browser-handoff-recovery">
-            <strong>The browser view could not connect.</strong>
+            <strong>瀏覽器畫面無法連線。</strong>
             <p>
-              Your task is waiting. Try to reconnect the view. Your last input will not run again.
+              你的任務正在等待。請嘗試重新連線這個畫面。你最後一次的輸入不會再次執行。
             </p>
             <Button
               variant="outline"
@@ -623,11 +623,11 @@ export function BrowserHandoff({
                 setAttempt((value) => value + 1);
               }}
             >
-              Reconnect view
+              重新連線畫面
             </Button>
           </div>
         ) : !shown ? (
-          <Loading label="Opening Nod's browser…" />
+          <Loading label="正在開啟 Nod 的瀏覽器…" />
         ) : null}
       </div>
       {error && (
@@ -642,8 +642,8 @@ export function BrowserHandoff({
             size="icon"
             onClick={() => void navigate('back')}
             disabled={!live || busy}
-            aria-label="Back"
-            title="Back"
+            aria-label="返回"
+            title="返回"
           >
             <ArrowLeft size={16} />
           </Button>
@@ -652,24 +652,24 @@ export function BrowserHandoff({
             size="icon"
             onClick={() => void navigate('reload')}
             disabled={!live || busy}
-            aria-label={loading === 'reload' ? 'Reloading' : 'Reload'}
-            title="Reload"
+            aria-label={loading === 'reload' ? '正在重新載入' : '重新載入'}
+            title="重新載入"
           >
             <RotateCw size={16} className={loading ? 'spin' : undefined} />
           </Button>
         </div>
         <span>
           {paused
-            ? 'Reply in chat to continue this task.'
-            : 'Nod is paused while you use this page.'}
+            ? '在聊天中回覆以繼續此任務。'
+            : '你使用此頁面時，Nod 會暫停。'}
         </span>
         <div className="browser-handoff-actions">
           <Button
             onClick={() => void done()}
             disabled={busy || paused}
-            title={paused ? 'Paused at the spending limit.' : undefined}
+            title={paused ? '已因支出上限暫停。' : undefined}
           >
-            {returning ? 'Returning…' : 'Return to Nod'}
+            {returning ? '正在返回…' : '返回 Nod'}
           </Button>
         </div>
       </div>
@@ -679,7 +679,7 @@ export function BrowserHandoff({
   return (
     <>
       <div className="browser-handoff browser-handoff-placeholder">
-        <span>Nod's browser is open in a larger view.</span>
+        <span>Nod 的瀏覽器已在較大畫面中開啟。</span>
         {sizeToggle}
       </div>
       {createPortal(

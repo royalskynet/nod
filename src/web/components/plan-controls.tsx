@@ -108,7 +108,7 @@ export function PlanToast() {
                 value.undo!();
               }}
             >
-              Undo
+              復原
             </Button>
           )}
         </Notice>
@@ -152,7 +152,7 @@ export function useDirectChange(id: string) {
             undo: () =>
               void apply(
                 { ...undo, expectedRevision: saved.revision },
-                `Undid the change to ${saved.title}.`,
+                `已復原對…的變更 ${saved.title}.`,
               ),
           }
         : {}),
@@ -243,16 +243,16 @@ type ScheduleChange = ReturnType<typeof useDirectChange>;
 
 function pauseNote(pausing: boolean, title: string) {
   return pausing
-    ? `Paused ${title}. Nod will not run it until you resume it.`
-    : `Resumed ${title}.`;
+    ? `已暫停 ${title}. Nod will not run it until you resume it.`
+    : `已繼續 ${title}.`;
 }
 
 const frequencies = [
-  { value: 'daily', label: 'Every day' },
-  { value: 'weekdays', label: 'Weekdays' },
-  { value: 'weekends', label: 'Weekends' },
-  { value: 'weekly', label: 'Every week' },
-  { value: 'monthly', label: 'Every month' },
+  { value: 'daily', label: '每天' },
+  { value: 'weekdays', label: '平日' },
+  { value: 'weekends', label: '週末' },
+  { value: 'weekly', label: '每週' },
+  { value: 'monthly', label: '每月' },
 ];
 
 function SchedulePicker({
@@ -275,9 +275,9 @@ function SchedulePicker({
         {...props}
         labelledBy={id}
         labels={{
-          choose: `Choose ${label.toLowerCase()}`,
-          search: `Search ${label.toLowerCase()}`,
-          placeholder: 'Search options',
+          choose: `選擇 ${label.toLowerCase()}`,
+          search: `搜尋 ${label.toLowerCase()}`,
+          placeholder: '搜尋選項',
           clear: 'Clear search',
           list: label,
           empty: 'No options found.',
@@ -290,7 +290,7 @@ function SchedulePicker({
 export function PauseSwitch({ schedule, change }: { schedule: Schedule; change: ScheduleChange }) {
   return (
     <>
-      {change.busy && <LoaderCircle size={16} className="spin" aria-label="Saving" />}
+      {change.busy && <LoaderCircle size={16} className="spin" aria-label="儲存中" />}
       {change.uncertain && (
         <>
           <Button
@@ -299,7 +299,7 @@ export function PauseSwitch({ schedule, change }: { schedule: Schedule; change: 
             disabled={change.busy}
             onClick={() => void change.check()}
           >
-            Check status
+            檢查狀態
           </Button>
           {change.retryable && (
             <Button
@@ -308,7 +308,7 @@ export function PauseSwitch({ schedule, change }: { schedule: Schedule; change: 
               disabled={change.busy}
               onClick={() => void change.retry()}
             >
-              Try again
+              再試一次
             </Button>
           )}
         </>
@@ -350,10 +350,10 @@ export function ScheduleEditor({
           variant="outline"
           size="sm"
           disabled={change.busy}
-          aria-label={`Edit schedule ${schedule.title}`}
+          aria-label={`編輯排程 ${schedule.title}`}
         >
           <Pencil size={16} aria-hidden="true" />
-          Edit schedule
+          編輯排程
         </Button>
       </DialogTrigger>
       {editing && (
@@ -362,7 +362,7 @@ export function ScheduleEditor({
           aria-describedby={undefined}
           aria-busy={change.busy}
         >
-          <DialogTitle>Edit schedule</DialogTitle>
+          <DialogTitle>編輯排程</DialogTitle>
           <ScheduleEditorForm schedule={editing} change={change} onClose={() => setEditing(null)} />
         </DialogContent>
       )}
@@ -466,7 +466,7 @@ function ScheduleEditorForm({
   return (
     <form
       className="schedule-editor-form"
-      aria-label={`Edit ${schedule.title}`}
+      aria-label={`編輯 ${schedule.title}`}
       onSubmit={(event) => {
         event.preventDefault();
         if (!dirty || locked || !draft.title.trim() || !draft.prompt.trim()) return;
@@ -488,7 +488,7 @@ function ScheduleEditorForm({
           void change
             .apply(
               { ...body, expectedRevision: schedule.revision },
-              `Updated ${draft.title.trim()}.`,
+              `已更新 ${draft.title.trim()}.`,
               undo,
             )
             .then((error) => {
@@ -501,7 +501,7 @@ function ScheduleEditorForm({
       }}
     >
       <div className="schedule-editor-fields">
-        <Field label="Name">
+        <Field label="名稱">
           <Input
             value={draft.title}
             maxLength={160}
@@ -510,7 +510,7 @@ function ScheduleEditorForm({
             onChange={(event) => update({ title: event.target.value })}
           />
         </Field>
-        <Field label="What Nod should do">
+        <Field label="Nod 應該做什麼">
           <textarea
             className="input"
             rows={4}
@@ -520,7 +520,7 @@ function ScheduleEditorForm({
             onChange={(event) => update({ prompt: event.target.value })}
           />
         </Field>
-        <div className="schedule-editor-timing" role="group" aria-label="Timing">
+        <div className="schedule-editor-timing" role="group" aria-label="時間安排">
           <div
             className="schedule-timing-fields"
             data-columns={
@@ -533,7 +533,7 @@ function ScheduleEditorForm({
             }
           >
             {schedule.kind === 'once' ? (
-              <Field label="Date">
+              <Field label="日期">
                 <Input
                   type="date"
                   value={draft.date}
@@ -544,11 +544,11 @@ function ScheduleEditorForm({
               </Field>
             ) : (
               <SchedulePicker
-                label="Repeat"
+                label="重複"
                 value={draft.frequency}
                 options={
                   initial.frequency === 'custom'
-                    ? [...frequencies, { value: 'custom', label: 'Custom schedule' }]
+                    ? [...frequencies, { value: 'custom', label: '自訂排程' }]
                     : frequencies
                 }
                 disabled={locked}
@@ -562,7 +562,7 @@ function ScheduleEditorForm({
             )}
             {schedule.kind === 'recurring' && draft.frequency === 'weekly' && (
               <SchedulePicker
-                label="Day"
+                label="日"
                 value={draft.day}
                 options={[1, 2, 3, 4, 5, 6, 0].map((day) => ({
                   value: String(day),
@@ -574,7 +574,7 @@ function ScheduleEditorForm({
             )}
             {schedule.kind === 'recurring' && draft.frequency === 'monthly' && (
               <SchedulePicker
-                label="Day of month"
+                label="每月日期"
                 value={draft.day}
                 options={Array.from({ length: 31 }, (_, index) => ({
                   value: String(index + 1),
@@ -585,7 +585,7 @@ function ScheduleEditorForm({
               />
             )}
             {(schedule.kind === 'once' || draft.frequency !== 'custom') && (
-              <Field label="Time">
+              <Field label="時間">
                 <Input
                   type="time"
                   value={draft.time}
@@ -597,7 +597,7 @@ function ScheduleEditorForm({
             )}
             <div className="schedule-timing-field schedule-time-zone">
               <span className="field-label" id={timeZoneLabel}>
-                Time zone
+                時區
               </span>
               <TimeZonePicker
                 value={draft.timeZone}
@@ -610,14 +610,13 @@ function ScheduleEditorForm({
           </div>
           {schedule.kind === 'recurring' && draft.frequency === 'custom' && (
             <p className="field-hint">
-              Custom timing is kept as saved. Choose a repeat option to replace it, or ask Nod to
-              adjust it.
+              系統會保留已儲存的自訂時間。你可以選擇重複選項來取代，或請 Nod 調整。
             </p>
           )}
           {schedule.kind === 'recurring' &&
             draft.frequency === 'monthly' &&
             Number(draft.day) > 28 && (
-              <p className="field-hint">Months without this day are skipped.</p>
+              <p className="field-hint">沒有該日期的月份會略過。</p>
             )}
           <div
             className="schedule-editor-status"
@@ -627,7 +626,7 @@ function ScheduleEditorForm({
             {previewError ||
               (nextRun ? (
                 <>
-                  {schedule.enabled ? 'Next run:' : 'Next run if enabled:'}{' '}
+                  {schedule.enabled ? '下次執行時間：' : '若啟用，下次執行時間：'}{' '}
                   {formatDateTime(nextRun, dateFormat, { timeZone: draft.timeZone })} (
                   {draft.timeZone})
                 </>
@@ -655,7 +654,7 @@ function ScheduleEditorForm({
                     })
                   }
                 >
-                  Check status
+                  檢查狀態
                 </Button>
                 {change.retryable && (
                   <Button
@@ -670,7 +669,7 @@ function ScheduleEditorForm({
                       })
                     }
                   >
-                    Try again
+                    再試一次
                   </Button>
                 )}
               </>
@@ -680,13 +679,13 @@ function ScheduleEditorForm({
       </div>
       <div className="schedule-timing-actions">
         <Button type="button" variant="ghost" disabled={change.busy} onClick={onClose}>
-          Cancel
+          取消
         </Button>
         <Button
           type="submit"
           disabled={!dirty || locked || !draft.title.trim() || !draft.prompt.trim()}
         >
-          {change.busy ? 'Saving…' : 'Save changes'}
+          {change.busy ? '儲存中…' : '儲存變更'}
         </Button>
       </div>
     </form>
@@ -768,7 +767,7 @@ function TaskScheduleForm({
       pageDataCache.update<Schedule[]>('/api/schedules', (items) => [saved, ...(items ?? [])]);
       void pageDataCache.refresh('/api/schedules', true);
       if (mounted.current) {
-        showToast({ id: Date.now(), text: `Scheduled ${saved.title}.`, phoneOffer });
+        showToast({ id: Date.now(), text: `已排程 ${saved.title}.`, phoneOffer });
         onCreated();
       }
     } catch (cause) {
@@ -777,7 +776,7 @@ function TaskScheduleForm({
         setUncertain(unconfirmed);
         setError(
           unconfirmed
-            ? 'Could not confirm whether the schedule was saved. Check Scheduled before creating another schedule.'
+            ? '無法確認排程是否已儲存。建立另一個排程前，請先檢查「已排程」。'
             : errorMessage(cause),
         );
       }
@@ -789,7 +788,7 @@ function TaskScheduleForm({
   return (
     <form
       className="schedule-timing task-schedule-form"
-      aria-label="Schedule completed task"
+      aria-label="排程已完成的任務"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
@@ -797,8 +796,8 @@ function TaskScheduleForm({
     >
       {draft ? (
         <>
-          <p className="field-hint">Review the original requests and adapt them for future runs.</p>
-          <Field label="Name">
+          <p className="field-hint">檢閱原始要求，並為未來的執行調整這些要求。</p>
+          <Field label="名稱">
             <Input
               value={draft.title}
               disabled={busy}
@@ -806,7 +805,7 @@ function TaskScheduleForm({
               onChange={(event) => setDraft({ ...draft, title: event.target.value })}
             />
           </Field>
-          <Field label="Instructions for each run">
+          <Field label="每次執行的指示">
             <textarea
               className="input"
               rows={5}
@@ -818,21 +817,19 @@ function TaskScheduleForm({
           </Field>
           {draft.omittedSensitive && (
             <Notice kind="info">
-              Sign-in codes and messages containing sensitive details were left out. Review the
-              remaining instructions.
+              包含敏感細節的登入代碼和訊息已省略。請檢閱其餘指示。
             </Notice>
           )}
           {draft.hasAttachments && (
             <Notice kind="info">
-              Attachments from this task are not added to the schedule. Include the details each run
-              needs.
+              此任務的附件不會加入排程。請附上每次執行所需的細節。
             </Notice>
           )}
           <div className="schedule-timing-fields">
             <SchedulePicker
-              label="Repeat"
+              label="重複"
               value={frequency}
-              options={[{ value: '', label: 'Choose frequency' }, ...frequencies]}
+              options={[{ value: '', label: '選擇頻率' }, ...frequencies]}
               disabled={busy}
               onChange={(value) => {
                 setFrequency(value as ScheduleFrequency);
@@ -841,7 +838,7 @@ function TaskScheduleForm({
             />
             {(frequency === 'weekly' || frequency === 'monthly') && (
               <SchedulePicker
-                label={frequency === 'weekly' ? 'Day' : 'Day of month'}
+                label={frequency === 'weekly' ? '日' : '每月日期'}
                 value={day}
                 options={
                   frequency === 'weekly'
@@ -858,7 +855,7 @@ function TaskScheduleForm({
                 onChange={setDay}
               />
             )}
-            <Field label="Time">
+            <Field label="時間">
               <Input
                 type="time"
                 value={time}
@@ -869,7 +866,7 @@ function TaskScheduleForm({
             </Field>
             <div className="schedule-timing-field schedule-time-zone">
               <span className="field-label" id={zoneLabel}>
-                Time zone
+                時區
               </span>
               <TimeZonePicker
                 value={timeZone}
@@ -887,11 +884,11 @@ function TaskScheduleForm({
             </div>
           </div>
           {frequency === 'monthly' && Number(day) > 28 && (
-            <p className="field-hint">Months without this day are skipped.</p>
+            <p className="field-hint">沒有該日期的月份會略過。</p>
           )}
         </>
       ) : !error ? (
-        <p role="status">Loading task instructions…</p>
+        <p role="status">任務指示載入中…</p>
       ) : null}
       {error && (
         <Notice>
@@ -903,14 +900,14 @@ function TaskScheduleForm({
               size="sm"
               onClick={() => setAttempt((value) => value + 1)}
             >
-              Try again
+              再試一次
             </Button>
           )}
         </Notice>
       )}
       <div className="schedule-timing-actions">
         <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={onClose}>
-          Cancel
+          取消
         </Button>
         {uncertain && (
           <Button
@@ -923,12 +920,12 @@ function TaskScheduleForm({
               navigate('/tasks');
             }}
           >
-            View schedules
+            查看排程
           </Button>
         )}
         {draft && (
           <Button type="submit" size="sm" disabled={busy || !valid}>
-            {busy ? 'Creating…' : 'Create schedule'}
+            {busy ? '建立中…' : '建立排程'}
           </Button>
         )}
       </div>
@@ -951,7 +948,7 @@ export function ScheduleTask({ taskId, onCreated }: { taskId: string; onCreated?
   ) : (
     <div className="saved-plan-footer">
       <Button type="button" variant="outline" size="sm" onClick={() => setOpen(true)}>
-        Schedule task
+        排程任務
       </Button>
     </div>
   );
@@ -963,12 +960,12 @@ export function NewPlan({ onAsk }: { onAsk(text: string): void }) {
       size="sm"
       onClick={() =>
         onAsk(
-          'Help me create a schedule. Ask me one question at a time to work out what to do and when.',
+          '幫我建立排程。一次問我一個問題，一起決定要做什麼和什麼時候做。',
         )
       }
     >
       <Plus size={16} aria-hidden="true" />
-      New schedule
+      新增排程
     </Button>
   );
 }

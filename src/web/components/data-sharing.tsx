@@ -44,7 +44,7 @@ function Item({
   );
 }
 
-const state = (on: boolean) => (on ? 'On' : 'Off');
+const state = (on: boolean) => (on ? 'On' : '關閉');
 
 export function DataSharing({
   usage,
@@ -59,18 +59,17 @@ export function DataSharing({
     <Dialog>
       <DialogTrigger asChild>
         <button type="button" className={className}>
-          How Nod uses your data
+          Nod 如何使用你的資料
         </button>
       </DialogTrigger>
       <DialogContent className="data-sharing">
-        <DialogTitle>How Nod uses your data</DialogTitle>
+        <DialogTitle>Nod 如何使用你的資料</DialogTitle>
         <DialogDescription>
-          These switches control usage data and conversation traces. Connected services receive the
-          data they need to do your work.
+          這些開關控制用量資料和對話追蹤紀錄。已連線的服務會收到完成工作所需的資料。
         </DialogDescription>
         <ul>
           {usage !== undefined && (
-            <Item icon={ChartColumn} title="Usage data" state={state(usage)}>
+            <Item icon={ChartColumn} title="用量資料" state={state(usage)}>
               On by default for new owners. Your saved choice stays unchanged. Feature use, task
               types, failures, fixed About you choices and survey answers. Survey answers are sent
               as entered and may contain personal details. Chat messages and memory stay out. Usage
@@ -80,7 +79,7 @@ export function DataSharing({
             </Item>
           )}
           {traces !== undefined && (
-            <Item icon={MessageSquareText} title="Conversation traces" state={state(traces)}>
+            <Item icon={MessageSquareText} title="對話追蹤紀錄" state={state(traces)}>
               Off by default for new owners. With n8n&apos;s default trace service, the Nod team can
               review conversations and app results. A custom trace service sends them to its
               operator. Nod removes personal details it recognizes. Traces can still identify you.
@@ -91,12 +90,12 @@ export function DataSharing({
               models.
             </Item>
           )}
-          <Item icon={Globe2} title="Your models and connected apps">
+          <Item icon={Globe2} title="你的模型和已連線應用程式">
             Your model services receive your conversation and what Nod reads. By default, managed
             app calls pass through n8n&apos;s connection service and Composio, including email
             content.
           </Item>
-          <Item icon={LockKeyhole} title="Saved passwords and cards">
+          <Item icon={LockKeyhole} title="已儲存的密碼和卡片">
             Encrypted in Vault on your Nod computer or server. Nod fills secret values on websites
             for sign-ins and payments you allow. Tools that fill saved values do not return them to
             the model. Private content visible in screenshots can still reach your model services.
@@ -126,10 +125,10 @@ export function DataSharing({
         </p>
         <div className="data-sharing-actions">
           <a href={detailsUrl} target="_blank" rel="noreferrer">
-            Full details <ArrowUpRight size={14} aria-hidden="true" />
+            完整細節 <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           <DialogClose asChild>
-            <Button>Got it</Button>
+            <Button>知道了</Button>
           </DialogClose>
         </div>
       </DialogContent>

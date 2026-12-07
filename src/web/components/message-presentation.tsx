@@ -46,7 +46,7 @@ export function MessagePresentation({
   if (!parsed.success)
     return (
       <p className="presentation-unavailable" role="status">
-        This visual is unavailable. The answer is still available above.
+        這份視覺化內容無法使用。答案仍可在上方查看。
       </p>
     );
   const visual = parsed.data;
@@ -57,8 +57,8 @@ export function MessagePresentation({
         variant="ghost"
         size="icon"
         className="presentation-expand"
-        aria-label={`Open ${visual.title}`}
-        title="Open visual"
+        aria-label={`開啟 ${visual.title}`}
+        title="開啟視覺內容"
         onClick={(event) => {
           drawer.open(`presentation:${messageId}`, {
             element: event.currentTarget,
@@ -110,11 +110,11 @@ export function MessagePresentation({
       {visual.type !== 'flights' && (visual.asOf || visual.sources.length > 0) && (
         <details className="presentation-sources">
           <summary>
-            {visual.sources.length ? 'Sources' : 'Data details'}
+            {visual.sources.length ? '來源' : '資料細節'}
             <ChevronDown size={14} aria-hidden="true" />
           </summary>
           <div>
-            {visual.asOf && <p>As of {visual.asOf}</p>}
+            {visual.asOf && <p>截至 {visual.asOf}</p>}
             {visual.sources.length > 0 && (
               <ul>
                 {visual.sources.map((source, index) => (
@@ -146,13 +146,13 @@ function PresentedImage({ visual }: { visual: Visual<'image'> }) {
     <p className="presentation-empty">
       {visual.alt}
       <br />
-      The image could not be loaded.
+      圖片無法載入。
     </p>
   ) : (
     <button
       type="button"
       className="presentation-image-button"
-      aria-label={`Open image: ${visual.alt}`}
+      aria-label={`開啟圖片： ${visual.alt}`}
       onClick={(event) => {
         drawer.open(visual.artifactId, {
           element: event.currentTarget,
@@ -246,7 +246,7 @@ function Diagram({ visual }: { visual: Visual<'diagram'> }) {
   const connections = visual.edges.filter((edge) => edge.from === selected || edge.to === selected);
   return (
     <>
-      <div className="diagram-scroll" ref={viewport} role="group" aria-label="Diagram">
+      <div className="diagram-scroll" ref={viewport} role="group" aria-label="圖解">
         <div className="diagram-fit" style={{ width: width * scale, height: height * scale }}>
           <div className="diagram-canvas" style={{ width, height, transform: `scale(${scale})` }}>
             <svg width={width} height={height} aria-hidden="true">

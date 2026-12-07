@@ -447,7 +447,7 @@ function ArtifactDrawer({
       }
       setCopied(true);
     } catch (cause) {
-      setCopyError(`Could not copy. ${errorMessage(cause)} Select the text or download the file.`);
+      setCopyError(`無法複製。 ${errorMessage(cause)} Select the text or download the file.`);
     }
   }
   const meta = current.presentation
@@ -470,7 +470,7 @@ function ArtifactDrawer({
           className="artifact-drawer-resize"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize preview"
+          aria-label="調整預覽大小"
           aria-valuemin={minimumWidth}
           aria-valuemax={Math.max(minimumWidth, pageWidth - minimumChat)}
           aria-valuenow={docked}
@@ -494,7 +494,7 @@ function ArtifactDrawer({
       )}
       <div className="artifact-drawer-panel">
         <header className="artifact-drawer-header">
-          <Tooltip content={current.presentation ? undefined : `Drag ${current.name}`}>
+          <Tooltip content={current.presentation ? undefined : `拖曳 ${current.name}`}>
             <span
               className="artifact-drawer-glyph"
               draggable={!current.presentation}
@@ -512,7 +512,7 @@ function ArtifactDrawer({
                   <ChevronDown size={12} aria-hidden="true" />
                   <Tooltip content={current.name}>
                     <select
-                      aria-label="Choose a file"
+                      aria-label="選擇檔案"
                       value={current.id}
                       onChange={(event) => onSelect(event.target.value)}
                     >
@@ -534,13 +534,13 @@ function ArtifactDrawer({
           </div>
           <div className="artifact-drawer-actions">
             {modes && (
-              <div className="artifact-segmented" role="group" aria-label="View">
+              <div className="artifact-segmented" role="group" aria-label="檢視">
                 {(['preview', 'code'] as const).map((value) => (
-                  <Tooltip content={value === 'preview' ? 'Preview' : 'Code'} key={value}>
+                  <Tooltip content={value === 'preview' ? '預覽' : '程式碼'} key={value}>
                     <button
                       type="button"
                       aria-pressed={mode === value}
-                      aria-label={value === 'preview' ? 'Preview' : 'Code'}
+                      aria-label={value === 'preview' ? '預覽' : '程式碼'}
                       onClick={() => setMode(value)}
                     >
                       {value === 'preview' ? <Eye size={16} /> : <CodeXml size={16} />}
@@ -554,8 +554,8 @@ function ArtifactDrawer({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Previous file"
-                  title="Previous file"
+                  aria-label="上一個檔案"
+                  title="上一個檔案"
                   shortcut="←"
                   disabled={index <= 0}
                   onClick={() => move(index - 1)}
@@ -568,8 +568,8 @@ function ArtifactDrawer({
                 <Button
                   variant="ghost"
                   size="icon"
-                  aria-label="Next file"
-                  title="Next file"
+                  aria-label="下一個檔案"
+                  title="下一個檔案"
                   shortcut="→"
                   disabled={index >= items.length - 1}
                   onClick={() => move(index + 1)}
@@ -582,8 +582,8 @@ function ArtifactDrawer({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={copied ? 'Copied' : 'Copy contents'}
-                title={copied ? 'Copied' : 'Copy contents'}
+                aria-label={copied ? '已複製' : '複製內容'}
+                title={copied ? '已複製' : '複製內容'}
                 onClick={() => void copy()}
               >
                 {copied ? <Check size={16} /> : <Copy size={16} />}
@@ -594,9 +594,9 @@ function ArtifactDrawer({
               variant="ghost"
               size="icon"
               className="artifact-drawer-expand"
-              aria-label={expanded ? 'Show chat' : 'Full width'}
+              aria-label={expanded ? '顯示聊天' : '完整寬度'}
               aria-pressed={expanded}
-              title={expanded ? 'Show chat' : 'Full width'}
+              title={expanded ? '顯示聊天' : '完整寬度'}
               onClick={() => setExpanded((value) => !value)}
             >
               {expanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -604,8 +604,8 @@ function ArtifactDrawer({
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Close preview"
-              title="Close"
+              aria-label="關閉預覽"
+              title="關閉"
               shortcut="Esc"
               onClick={close}
             >

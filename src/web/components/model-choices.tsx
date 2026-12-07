@@ -61,12 +61,12 @@ function laneTarget(
 ): ModelTarget {
   const value = data.routes?.[lane] ?? null;
   return {
-    title: lane === 'schedule' ? 'Model for schedules' : 'Model for work Nod starts on its own',
+    title: lane === 'schedule' ? '排程使用的模型' : 'Nod 自行開始工作的模型',
     value: value === 'light' ? value : kept(data, value),
     defaults: [
-      { value: null, label: 'The same model', model: data.selection },
+      { value: null, label: '相同模型', model: data.selection },
       ...(data.light
-        ? [{ value: 'light' as const, label: 'The light model', model: data.light }]
+        ? [{ value: 'light' as const, label: '輕量模型', model: data.light }]
         : []),
     ],
     usage,
@@ -80,9 +80,9 @@ function laneTarget(
 function backupTarget(data: ModelsResponse, index: number): ModelTarget {
   const list = data.backups ?? [];
   return {
-    title: index < list.length ? `Backup model ${index + 1}` : 'Add a backup model',
+    title: index < list.length ? `備用模型 ${index + 1}` : '新增備用模型',
     value: list[index] ?? null,
-    defaults: index < list.length ? [{ value: null, label: 'No backup', model: null }] : [],
+    defaults: index < list.length ? [{ value: null, label: '沒有備用模型', model: null }] : [],
     save: (choice) => {
       const next = [...list];
       if (choice && choice !== 'light') next[index] = choice;
@@ -100,12 +100,12 @@ function scheduleTarget(
   usage: WorkUsage | undefined,
 ): ModelTarget {
   return {
-    title: `Model for ${schedule.title}`,
+    title: `模型用途： ${schedule.title}`,
     value: kept(data, schedule.model),
     defaults: [
       {
         value: null,
-        label: 'Same as schedules',
+        label: '與排程相同',
         model: routeModel(data, 'schedule')?.selection ?? null,
       },
     ],
@@ -129,12 +129,12 @@ function taskTarget(
   usage: WorkUsage | undefined,
 ): ModelTarget {
   return {
-    title: `Model for ${task.title}`,
+    title: `模型用途： ${task.title}`,
     value: kept(data, task.model),
     defaults: [
       {
         value: null,
-        label: task.scheduleModel ? 'Same as its schedule' : `Same as ${kindNames[task.work]}`,
+        label: task.scheduleModel ? '與其排程相同' : `如同 ${kindNames[task.work]}`,
         model: routeModel(data, task.work, { schedule: task.scheduleModel })?.selection ?? null,
       },
     ],
@@ -230,10 +230,10 @@ export function ModelSentences() {
       })),
     ]);
   return (
-    <section className="model-current-section" aria-label="Your models">
+    <section className="model-current-section" aria-label="你的模型">
       <div className="statement-summary model-sentences">
         <p>
-          When you talk to Nod, it uses{' '}
+          你與 Nod 交談時，Nod 會使用{' '}
           <ModelPicker
             appearance="statement"
             manageConnections={false}
@@ -244,7 +244,7 @@ export function ModelSentences() {
         </p>
         {chat && (
           <p>
-            If it’s busy or unavailable, Nod tries{' '}
+            如果忙碌或無法使用，Nod 會嘗試{' '}
             {backups.length
               ? backups.map((choice, index) => (
                   <Fragment key={index}>
@@ -266,8 +266,8 @@ export function ModelSentences() {
             .
           </p>
         )}
-        <p>Schedules use {lane('schedule')}.</p>
-        <p>Work Nod starts on its own uses {lane('background')}.</p>
+        <p>排程使用 {lane('schedule')}.</p>
+        <p>Nod 自行開始的工作會使用 {lane('background')}.</p>
         {ownSchedules.map((schedule) => (
           <p key={schedule.id}>
             {schedule.title} uses{' '}
@@ -299,22 +299,22 @@ export function ModelSentences() {
             appearance="statement"
             manageConnections={false}
             target={backupTarget(data, backups.length)}
-            label="Add a backup model"
+            label="新增備用模型"
           />
         </p>
       )}
       {chat?.audio && (
         <p className="model-sentences-note">
-          {chat.textModelName ? `Text support: ${chat.textModelName}` : 'Text model unavailable'}
+          {chat.textModelName ? `文字支援： ${chat.textModelName}` : '文字模型無法使用'}
         </p>
       )}
       {price && price.recorded > 0 && (
         <p className="model-sentences-note" role="status">
           {price.unpriced.length
-            ? `Work on ${price.unpriced.join(' and ')} has no price in Nod.`
+            ? `處理 ${price.unpriced.join(' and ')} has no price in Nod.`
             : Math.abs(price.projected - price.recorded) >= 0.01
-              ? `With these choices, the last 30 days would have cost about ${money(price.projected)} instead of ${money(price.recorded)}.`
-              : `Last 30 days: ${money(price.recorded)}.`}
+              ? `使用這些選項，過去 30 天的費用大約會是 ${money(price.projected)} instead of ${money(price.recorded)}.`
+              : `近 30 天： ${money(price.recorded)}.`}
         </p>
       )}
     </section>
@@ -340,14 +340,14 @@ export function WorkModel({ task }: { task: Task }) {
           : `same as ${kindNames[kind]}`;
   return (
     <div className="work-model">
-      <span className="work-model-label">Model</span>
+      <span className="work-model-label">模型</span>
       <span className="work-model-value">
         <strong>{chosen?.name ?? 'Model unavailable'}</strong> · {follows}
       </span>
       <ModelPicker
         manageConnections={false}
         target={taskTarget(data, { ...task, work: kind }, usage.data?.tasks[task.id])}
-        label="Change"
+        label="變更"
         appearance="quiet"
       />
     </div>
@@ -365,7 +365,7 @@ export function ScheduleCost({ schedule }: { schedule: Schedule }) {
   if (schedule.kind !== 'recurring' && recent <= 0) return null;
   return (
     <div className="work-model">
-      <span className="work-model-label">Expected cost</span>
+      <span className="work-model-label">預期費用</span>
       <span className="work-model-value">
         {schedule.monthlyUsd !== null ? (
           <>
@@ -375,7 +375,7 @@ export function ScheduleCost({ schedule }: { schedule: Schedule }) {
           </>
         ) : schedule.kind === 'recurring' ? (
           <>
-            <strong>No estimate yet</strong>
+            <strong>尚無估計值</strong>
             {recent > 0 && ` · ${money(recent)} in the last 30 days`}
           </>
         ) : (
@@ -399,7 +399,7 @@ export function ScheduleModel({ schedule }: { schedule: Schedule }) {
     <ModelPicker
       manageConnections={false}
       target={scheduleTarget(data, schedule, usage.data?.schedules[schedule.id])}
-      label={current && !modelOf(data, current.selection) ? 'Model unavailable' : undefined}
+      label={current && !modelOf(data, current.selection) ? '模型無法使用' : undefined}
     />
   );
 }

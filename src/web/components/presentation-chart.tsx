@@ -59,7 +59,7 @@ function Reading({
       aria-atomic="true"
     >
       <span className="chart-reading-label">{label}</span>
-      {visual.unit && <span className="chart-reading-unit">Values in {visual.unit}</span>}
+      {visual.unit && <span className="chart-reading-unit">數值單位為 {visual.unit}</span>}
       <dl>
         {series.map((item) => {
           const point = item.points.find((point) => point.label === label);
@@ -69,7 +69,7 @@ function Reading({
                 <i style={{ background: colours[visual.series.indexOf(item)] }} />
                 {item.label}
               </dt>
-              <dd>{point ? exact(point.value) : 'Not supplied'}</dd>
+              <dd>{point ? exact(point.value) : '未提供'}</dd>
             </div>
           );
         })}
@@ -133,7 +133,7 @@ function CartesianChart({ visual }: { visual: ChartVisual }) {
   return (
     <>
       <div className="chart-header">
-        <div className="chart-legend" aria-label="Chart series">
+        <div className="chart-legend" aria-label="圖表序列">
           {visual.series.map((series, index) =>
             visual.series.length > 1 ? (
               <button
@@ -420,7 +420,7 @@ function CartesianChart({ visual }: { visual: ChartVisual }) {
                 <th scope="row">{label}</th>
                 {visual.series.map((series) => {
                   const point = series.points.find((point) => point.label === label);
-                  return <td key={series.id}>{point ? exact(point.value) : 'Not supplied'}</td>;
+                  return <td key={series.id}>{point ? exact(point.value) : '未提供'}</td>;
                 })}
               </tr>
             ))}
@@ -511,7 +511,7 @@ function RadialChart({ visual }: { visual: ChartVisual }) {
             </div>
           )}
         </div>
-        <div className="chart-slices" aria-label="Chart categories">
+        <div className="chart-slices" aria-label="圖表類別">
           {points.map((point, index) => (
             <button
               type="button"

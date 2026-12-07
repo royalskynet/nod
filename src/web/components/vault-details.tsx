@@ -98,8 +98,8 @@ export function VaultDetails({
     details?.kind === 'login'
       ? (details.identifierLabel ?? 'Username or email')
       : isCard
-        ? 'Cardholder name'
-        : 'Username or email';
+        ? '持卡人姓名'
+        : '使用者名稱或電子郵件';
 
   function cancelAction() {
     actionGeneration.current += 1;
@@ -211,7 +211,7 @@ export function VaultDetails({
     const data = new FormData(event.currentTarget);
     const expiry = isCard ? parseCardExpiry(data.get('expiry')) : null;
     if (isCard && !expiry) {
-      setError('Enter an expiry date as MM / YYYY.');
+      setError('請以 MM / YYYY 格式輸入有效期限。');
       editForm.current?.querySelector<HTMLInputElement>('input[name="expiry"]')?.focus();
       return;
     }
@@ -280,7 +280,7 @@ export function VaultDetails({
       setFormRevision((value) => value + 1);
       setDirty(false);
       setEditing(false);
-      setNotice(isCard ? 'Card updated.' : 'Login updated.');
+      setNotice(isCard ? '卡片已更新。' : '登入資料已更新。');
       onSaved(updated.kind === 'card' ? updated : { ...updated, username });
     } catch (error) {
       if (current())
@@ -288,8 +288,8 @@ export function VaultDetails({
           error instanceof ApiError
             ? error.message
             : isCard
-              ? 'This card could not be updated. Try again.'
-              : 'This login could not be updated. Try again.',
+              ? '這張卡片無法更新。再試一次。'
+              : '這筆登入資訊無法更新。再試一次。',
         );
     } finally {
       body = '';
@@ -321,7 +321,7 @@ export function VaultDetails({
       setDetails(null);
       onDeleted(entry.id);
     } catch {
-      if (current()) setError(`This ${item} could not be deleted. Try again.`);
+      if (current()) setError(`此項 ${item} could not be deleted. Try again.`);
     } finally {
       if (current()) {
         saveRequest.current = null;
@@ -379,7 +379,7 @@ export function VaultDetails({
         setError(
           action === 'show'
             ? `The ${secretLabel} could not be shown. Try again.`
-            : 'Could not copy to the clipboard. Try again.',
+            : '無法複製到剪貼簿。請再試一次。',
         );
       }
     } finally {
@@ -410,7 +410,7 @@ export function VaultDetails({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`${value === undefined ? 'Show' : 'Hide'} ${label.toLowerCase()}`}
+            aria-label={`${value === undefined ? '顯示' : '隱藏'} ${label.toLowerCase()}`}
             aria-pressed={value !== undefined}
             disabled={saving || (value === undefined && busy !== null)}
             onClick={() =>
@@ -423,7 +423,7 @@ export function VaultDetails({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={`Copy ${label.toLowerCase()}`}
+            aria-label={`複製 ${label.toLowerCase()}`}
             disabled={saving || busy !== null}
             onClick={() => void performAction('copy', name)}
           >
@@ -451,7 +451,7 @@ export function VaultDetails({
   }
 
   function editableValue(field: string, value: React.ReactNode) {
-    const label = `Edit ${field === 'label' ? 'name' : field === 'username' ? identityName.toLowerCase() : field === 'authenticatorKey' ? 'authenticator key' : field}`;
+    const label = `編輯 ${field === 'label' ? 'name' : field === 'username' ? identityName.toLowerCase() : field === 'authenticatorKey' ? 'authenticator key' : field}`;
     return (
       <button
         type="button"
@@ -474,7 +474,7 @@ export function VaultDetails({
       type="button"
       variant="ghost"
       size="icon"
-      aria-label={`Copy ${label.toLowerCase()}`}
+      aria-label={`複製 ${label.toLowerCase()}`}
       disabled={saving || busy !== null}
       onClick={onClick}
     >
@@ -505,10 +505,10 @@ export function VaultDetails({
                 disabled={saving}
                 onClick={discardChanges}
               >
-                Cancel
+                取消
               </Button>
               <Button type="submit" size="sm" form={formId} disabled={saving || !dirty}>
-                {saving ? 'Saving…' : 'Save'}
+                {saving ? '儲存中…' : '儲存'}
               </Button>
             </>
           ) : (
@@ -520,7 +520,7 @@ export function VaultDetails({
               disabled={!details || saving}
               onClick={() => startEditing()}
             >
-              Edit
+              編輯
             </Button>
           )}
         </div>
@@ -545,17 +545,17 @@ export function VaultDetails({
           <div className="vault-inset-note">
             <Notice>
               {unreadable
-                ? 'The current Vault key can’t open this login. Restore the key or delete it.'
-                : `This ${item} could not be opened. Try again.`}
+                ? '目前的 Vault 金鑰無法開啟這筆登入資訊。請還原金鑰或刪除它。'
+                : `此項 ${item} could not be opened. Try again.`}
             </Notice>
             {!unreadable && (
               <Button variant="outline" onClick={() => void loadDetails()}>
-                Try again
+                再試一次
               </Button>
             )}
           </div>
         ) : (
-          <Loading label={`Opening ${item}…`} />
+          <Loading label={`正在開啟 ${item}…`} />
         )
       ) : editing ? (
         <form
@@ -582,11 +582,11 @@ export function VaultDetails({
           {details.kind === 'card' ? (
             <>
               {field(
-                'Card number',
-                secretControls('cardNumber', 'Card number', `•••• ${details.last4}`),
+                '卡號',
+                secretControls('cardNumber', '卡號', `•••• ${details.last4}`),
               )}
               {field(
-                'Expiry date',
+                '有效期限',
                 editableValue('expiry', formatCardExpiry(details.expiryMonth, details.expiryYear)),
               )}
             </>
@@ -595,7 +595,7 @@ export function VaultDetails({
               {field(
                 'Password',
                 details.hasPassword === false
-                  ? editableValue('password', <span className="vault-secret-empty">Not saved</span>)
+                  ? editableValue('password', <span className="vault-secret-empty">未儲存</span>)
                   : secretControls('password', 'Password', '••••••••'),
               )}
               {field(
@@ -605,7 +605,7 @@ export function VaultDetails({
                   details.hasAuthenticator ? (
                     'Saved'
                   ) : (
-                    <span className="vault-secret-empty">Not saved</span>
+                    <span className="vault-secret-empty">未儲存</span>
                   ),
                 ),
               )}
@@ -649,7 +649,7 @@ export function VaultDetails({
           }}
           onCloseAutoFocus={(event) => event.preventDefault()}
         >
-          <DialogTitle>Delete this {item}?</DialogTitle>
+          <DialogTitle>刪除這個 {item}?</DialogTitle>
           <DialogDescription>{removal}</DialogDescription>
           {error && <Notice>{error}</Notice>}
           <div ref={footer} className="vault-confirm-actions">
@@ -661,10 +661,10 @@ export function VaultDetails({
                 setDeleting(false);
               }}
             >
-              Cancel
+              取消
             </Button>
             <Button variant="destructive" disabled={saving} onClick={() => void remove()}>
-              {saving ? 'Deleting…' : `Delete ${item}`}
+              {saving ? '刪除中…' : `刪除 ${item}`}
             </Button>
           </div>
         </DialogContent>

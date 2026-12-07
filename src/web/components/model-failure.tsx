@@ -17,12 +17,12 @@ export function ModelFailureCard({ failure }: { failure: ModelFailureSummary }) 
       </header>
       <p className="model-failure-guidance">{failure.guidance}</p>
       <details className="model-failure-details" data-analytics-private>
-        <summary>Provider details</summary>
+        <summary>提供者詳細資料</summary>
         <pre>{failure.details}</pre>
       </details>
       <div className="model-failure-actions">
         <a className="model-failure-link" href="/settings/models">
-          Change the model or check its connection in {appPages['/settings/models']}
+          變更模型或檢查其連線，位置： {appPages['/settings/models']}
         </a>
       </div>
     </section>
@@ -50,7 +50,7 @@ export function ModelFailureInline({
       </p>
       {showDetails && (
         <details className="model-failure-details" data-analytics-private>
-          <summary>Provider details</summary>
+          <summary>提供者詳細資料</summary>
           <pre>{failure.details}</pre>
         </details>
       )}

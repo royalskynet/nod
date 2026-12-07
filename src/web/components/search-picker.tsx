@@ -351,11 +351,11 @@ export function SearchPicker(props: SearchPickerProps) {
                   search.current?.focus({ preventScroll: true });
                 }}
               >
-                Clear all
+                全部清除
               </Button>
               <Popover.Close asChild>
                 <Button type="button" variant="secondary" size="sm">
-                  Done
+                  完成
                 </Button>
               </Popover.Close>
             </div>

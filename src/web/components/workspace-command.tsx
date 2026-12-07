@@ -11,7 +11,7 @@ function commandStatus(command: Command) {
   if (command.state === 'running') return 'Running';
   if (command.state === 'interrupted') return 'Interrupted';
   if (command.state === 'failed') return 'Failed';
-  return command.exitCode === null ? 'Finished' : `Exit ${command.exitCode}`;
+  return command.exitCode === null ? '已完成' : `結束 ${command.exitCode}`;
 }
 
 export function WorkspaceCommandLine({ command, onOpen }: { command: Command; onOpen(): void }) {
@@ -38,7 +38,7 @@ export function WorkspaceCommandLine({ command, onOpen }: { command: Command; on
 function CommandOutput({ id }: { id: string }) {
   const data = usePageData<{ command: WorkspaceCommand }>(`/api/trust/commands/${id}`);
   if (data.error) return <Notice>{data.error}</Notice>;
-  if (!data.data) return <Loading label="Loading output…" />;
+  if (!data.data) return <Loading label="輸出載入中…" />;
   const { command } = data.data;
   return (
     <>
@@ -48,12 +48,12 @@ function CommandOutput({ id }: { id: string }) {
         data-exit={command.exitCode ?? ''}
       >
         {commandStatus(command)}
-        {command.helper && <span>Helper</span>}
+        {command.helper && <span>輔助程式</span>}
       </p>
-      <pre className="workspace-command-code" tabIndex={0} aria-label="Command">
+      <pre className="workspace-command-code" tabIndex={0} aria-label="指令">
         <code>{command.command}</code>
       </pre>
-      <h3 className="workspace-command-output-title">Saved output</h3>
+      <h3 className="workspace-command-output-title">已儲存的輸出</h3>
       {command.output ? (
         <pre className="workspace-command-output" tabIndex={0}>
           {command.output}
@@ -61,8 +61,8 @@ function CommandOutput({ id }: { id: string }) {
       ) : (
         <p className="workspace-command-empty">
           {command.state === 'running'
-            ? 'Output is saved when the command ends.'
-            : 'No output was recorded.'}
+            ? '指令結束時會儲存輸出。'
+            : '沒有記錄到輸出。'}
         </p>
       )}
     </>
@@ -83,8 +83,8 @@ export function WorkspaceCommandDialog({ id, onClose }: { id: string; onClose():
           }
         }}
       >
-        <DialogTitle>Workspace command</DialogTitle>
-        <DialogDescription>Commands run in Nod's isolated workspace.</DialogDescription>
+        <DialogTitle>工作區指令</DialogTitle>
+        <DialogDescription>指令會在 Nod 的隔離工作區中執行。</DialogDescription>
         <CommandOutput id={id} />
       </DialogContent>
     </Dialog>

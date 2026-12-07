@@ -13,7 +13,7 @@ export function TaskMark({
       width={size}
       height={size}
       role="img"
-      aria-label={status === 'needs_you' ? 'Needs you' : status === 'done' ? 'Done' : 'Working'}
+      aria-label={status === 'needs_you' ? '需要你處理' : status === 'done' ? '完成' : '處理中'}
     >
       {status === 'needs_you' ? (
         <>

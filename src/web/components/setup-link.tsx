@@ -171,13 +171,13 @@ function SetupAction({
           data-setup={setup}
           className="setup-app-action"
           disabled={app?.available === false}
-          aria-label={`${app?.available === false ? 'Expired' : 'Connect'} ${app?.name ?? label.replace(/^Connect\s+/i, '')}`}
+          aria-label={`${app?.available === false ? '已過期' : '連線'} ${app?.name ?? label.replace(/^Connect\s+/i, '')}`}
           onClick={(event) => {
             captureAnalytics('setup_link_clicked', { setup });
             onConnect(href, event.currentTarget);
           }}
         >
-          {app?.available === false ? 'Expired' : 'Connect'}
+          {app?.available === false ? '已過期' : '連線'}
         </Button>
       </div>
     );
@@ -347,7 +347,7 @@ export function SetupActions({
         if (!current()) return;
       }
       if (Date.now() >= deadline) {
-        fail('The sign-in link expired. Ask Nod to connect again.');
+        fail('登入連結已過期。請要求 Nod 重新連線。');
         return;
       }
       timer.current = window.setTimeout(() => void check(), 5000);
@@ -427,7 +427,7 @@ export function SetupActions({
     } catch {
       popup?.close();
       if (!current()) return;
-      fail('This sign-in link could not be opened. Ask Nod to connect again.');
+      fail('這個登入連結無法開啟。請要求 Nod 重新連線。');
     }
   }
   const pending = actions.filter(

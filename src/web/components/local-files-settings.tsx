@@ -48,11 +48,11 @@ export function LocalFilesSettings() {
   return (
     <section className="account-region">
       <div className="account-preference-row">
-        <span>Local file access</span>
+        <span>本機檔案存取</span>
         <Switch
           checked={preferences?.localFilesEnabled ?? false}
           disabled={busy || !preferences}
-          aria-label="Local file access"
+          aria-label="本機檔案存取"
           onCheckedChange={(enabled) => void setEnabled(enabled)}
         />
       </div>
@@ -62,10 +62,10 @@ export function LocalFilesSettings() {
       </p>
       {!!data.paths.length && (
         <KeepOutList
-          title="Kept out of local files"
+          title="已排除在本機檔案之外"
           hint="Nod never opens or changes anything in these folders. Tell Nod to add one; only you can remove it here."
           items={data.paths}
-          removeLabel={(folder) => `Let Nod into ${folder} again`}
+          removeLabel={(folder) => `允許 Nod 存取 ${folder} again`}
           disabled={busy}
           onRemove={(folder) => void letIn(folder)}
         />

@@ -109,26 +109,26 @@ export function BrowserNotificationSettings({ ownerId }: { ownerId: string }) {
   const choice = useNotificationChoice(ownerId);
   if (desktopSettingsAvailable()) return null;
   return (
-    <section className="account-region" aria-label="Notifications">
+    <section className="account-region" aria-label="通知">
       <div className="account-preference-row">
-        <span>Notifications</span>
+        <span>通知</span>
         <Switch
           checked={choice.enabled}
           disabled={choice.busy || !choice.available || choice.permission === 'denied'}
-          aria-label="Notifications"
+          aria-label="通知"
           onCheckedChange={(enabled) => void choice.change(enabled)}
         />
       </div>
       <p className="field-hint">
         {!choice.available
-          ? 'Notifications need a supported browser and a secure connection.'
+          ? '通知需要支援的瀏覽器與安全連線。'
           : choice.permission === 'denied'
-            ? 'Blocked by your browser. Allow notifications for this site in your browser settings.'
+            ? '已被瀏覽器封鎖。請在瀏覽器設定中允許此網站的通知。'
             : choice.permission === 'default'
-              ? 'Allow notifications for new replies.'
+              ? '允許新回覆通知。'
               : choice.enabled
-                ? 'New replies appear while you’re away. Keep this tab open.'
-                : 'Get notified about new replies. Keep this tab open.'}
+                ? '你離開時會出現新回覆。請保持此分頁開啟。'
+                : '接收新回覆通知。請保持此分頁開啟。'}
       </p>
       {choice.enabled && (
         <div className="account-settings-actions">
@@ -138,7 +138,7 @@ export function BrowserNotificationSettings({ ownerId }: { ownerId: string }) {
             disabled={choice.busy}
             onClick={() => void choice.change(true)}
           >
-            Send test notification
+            傳送測試通知
           </Button>
         </div>
       )}

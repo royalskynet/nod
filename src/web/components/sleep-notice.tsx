@@ -67,15 +67,15 @@ export function SleepNotice() {
   const disabled = busy || native.busy;
 
   return (
-    <aside ref={root} className="desktop-update-toast" role="status" aria-label="Schedules">
+    <aside ref={root} className="desktop-update-toast" role="status" aria-label="排程">
       <div className="desktop-update-toast-content">
-        <strong>Schedules run on this computer</strong>
+        <strong>排程會在這台電腦上執行</strong>
         <p>
           {offer
-            ? 'Nod can’t run them while it’s asleep or off. Let Nod open at login and keep this computer awake when plugged in?'
+            ? 'Nod 睡眠或關閉時無法執行這些排程。要讓 Nod 登入時開啟，並在接上電源時保持這台電腦清醒嗎？'
             : settings
-              ? 'Nod keeps it awake while it’s plugged in, but can’t run them while it’s asleep or off.'
-              : 'Nod can’t run them while it’s asleep or off.'}
+              ? 'Nod 會在接上電源時保持電腦清醒，但睡眠或關閉時無法執行這些排程。'
+              : 'Nod 睡眠或關閉時無法執行這些排程。'}
         </p>
         {failed && <p role="alert">{failed}</p>}
         <div className="desktop-update-toast-actions">
@@ -87,7 +87,7 @@ export function SleepNotice() {
                 disabled={disabled}
                 onClick={() => void close('turn_on')}
               >
-                Turn on
+                開啟
               </Button>
               <Button
                 type="button"
@@ -96,7 +96,7 @@ export function SleepNotice() {
                 disabled={disabled}
                 onClick={() => void close('not_now')}
               >
-                Not now
+                現在不要
               </Button>
             </>
           ) : (

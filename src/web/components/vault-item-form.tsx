@@ -47,7 +47,7 @@ function VaultSecretField({
       <Input
         name={name}
         type="password"
-        placeholder={editing ? (saved ? 'Leave blank to keep current' : 'Not saved') : undefined}
+        placeholder={editing ? (saved ? '留空表示維持目前值' : '未儲存') : undefined}
         inputMode={name === 'password' ? undefined : 'numeric'}
         autoComplete={name === 'cardNumber' ? 'cc-number' : 'new-password'}
         maxLength={name === 'cardNumber' ? 32 : 8192}
@@ -62,16 +62,16 @@ function AuthenticatorKeyField({ saved, disabled }: { saved: boolean; disabled: 
   const [removing, setRemoving] = useState(false);
   return (
     <>
-      <Field label="Authenticator key (optional)">
+      <Field label="驗證器金鑰（選填）">
         <Input
           name="authenticatorKey"
           type="password"
           placeholder={
             removing
-              ? 'Will be removed'
+              ? '將被移除'
               : saved
-                ? 'Leave blank to keep current'
-                : 'Setup key or otpauth:// link'
+                ? '留空表示維持目前值'
+                : '設定用金鑰或 otpauth:// 連結'
           }
           autoComplete="off"
           autoCapitalize="none"
@@ -88,7 +88,7 @@ function AuthenticatorKeyField({ saved, disabled }: { saved: boolean; disabled: 
             disabled={disabled}
             onChange={(event) => setRemoving(event.target.checked)}
           />
-          <span>Remove saved key</span>
+          <span>移除已儲存的金鑰</span>
         </label>
       )}
     </>
@@ -108,22 +108,22 @@ export function VaultFields({
     details?.kind === 'login'
       ? (details.identifierLabel ?? 'Username or email')
       : kind === 'card'
-        ? 'Cardholder name'
-        : 'Username or email';
+        ? '持卡人姓名'
+        : '使用者名稱或電子郵件';
   return (
     <>
-      <Field label="Name">
+      <Field label="名稱">
         <Input
           name="label"
           defaultValue={details?.label}
-          placeholder={kind === 'card' ? 'For example, everyday card' : 'For example, work account'}
+          placeholder={kind === 'card' ? '例如：日常用卡' : '例如：工作帳號'}
           required={kind === 'card'}
           maxLength={100}
           disabled={disabled}
         />
       </Field>
       {kind === 'login' && (
-        <Field label="Website domain">
+        <Field label="網站網域">
           <Input
             name="origin"
             defaultValue={details?.kind === 'login' ? details.origin : undefined}
@@ -151,7 +151,7 @@ export function VaultFields({
       </Field>
       <VaultSecretField
         name={kind === 'card' ? 'cardNumber' : 'password'}
-        label={kind === 'card' ? 'Card number' : 'Password'}
+        label={kind === 'card' ? '卡號' : '密碼'}
         editing={Boolean(details)}
         saved={details?.kind !== 'login' || details.hasPassword !== false}
         disabled={disabled}
@@ -163,7 +163,7 @@ export function VaultFields({
         />
       )}
       {kind === 'card' && (
-        <Field label="Expiry date">
+        <Field label="有效期限">
           <Input
             name="expiry"
             defaultValue={
@@ -224,7 +224,7 @@ export function VaultItemForm({
     const values = new FormData(event.currentTarget);
     const expiry = kind === 'card' ? parseCardExpiry(values.get('expiry')) : null;
     if (kind === 'card' && !expiry) {
-      setError('Enter an expiry date as MM / YYYY.');
+      setError('請以 MM / YYYY 格式輸入有效期限。');
       form.current?.querySelector<HTMLInputElement>('input[name="expiry"]')?.focus();
       return;
     }
@@ -236,7 +236,7 @@ export function VaultItemForm({
         : '');
     const username = String(values.get('username') ?? '').trim();
     if (kind === 'login' && !username && !values.get('password')) {
-      setError('Add a username, email or password for this login.');
+      setError('新增此登入的使用者名稱、電子郵件或密碼。');
       form.current?.querySelector<HTMLInputElement>('input[name="username"]')?.focus();
       return;
     }
@@ -288,8 +288,8 @@ export function VaultItemForm({
           error instanceof ApiError
             ? error.message
             : kind === 'card'
-              ? 'This card could not be saved. Try again.'
-              : 'This login could not be saved. Try again.',
+              ? '這張卡片無法儲存。再試一次。'
+              : '這筆登入資訊無法儲存。再試一次。',
         );
     } finally {
       body = '';
@@ -306,7 +306,7 @@ export function VaultItemForm({
         <span className="vault-hero-icon" aria-hidden="true">
           {kind === 'card' ? <CreditCard size={48} /> : <Globe size={48} />}
         </span>
-        <VaultTitle>{kind === 'card' ? 'New payment card' : 'New login'}</VaultTitle>
+        <VaultTitle>{kind === 'card' ? '新增付款卡片' : '新增登入資料'}</VaultTitle>
       </div>
       <form
         id={formId}
@@ -318,10 +318,10 @@ export function VaultItemForm({
         <VaultFields kind={kind} disabled={saving} />
         <div className="vault-form-actions">
           <Button type="button" variant="ghost" disabled={saving} onClick={onCancel}>
-            Cancel
+            取消
           </Button>
           <Button type="submit" disabled={saving}>
-            {saving ? 'Saving…' : 'Save'}
+            {saving ? '儲存中…' : '儲存'}
           </Button>
         </div>
       </form>

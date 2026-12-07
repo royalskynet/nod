@@ -28,12 +28,12 @@ export function InlineName({
   }, [error, busy]);
   if (!editing)
     return (
-      <Tooltip content={`Edit ${label}`}>
+      <Tooltip content={`編輯 ${label}`}>
         <button
           ref={trigger}
           type="button"
           className="inline-name"
-          aria-label={`Edit ${label}: ${value}`}
+          aria-label={`編輯 ${label}: ${value}`}
           onClick={() => {
             setDraft(value);
             setError('');
@@ -77,7 +77,7 @@ export function InlineName({
         onChange={(event) => setDraft(event.target.value)}
       />
       <Button size="sm" type="submit" disabled={busy || !draft.trim()}>
-        {busy ? 'Saving…' : 'Save'}
+        {busy ? '儲存中…' : '儲存'}
       </Button>
       <Button
         size="sm"
@@ -86,7 +86,7 @@ export function InlineName({
         disabled={busy}
         onClick={() => setEditing(false)}
       >
-        Cancel
+        取消
       </Button>
       {error && <Notice>{error}</Notice>}
     </form>

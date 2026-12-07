@@ -40,16 +40,16 @@ import { FeedbackEditor, type FeedbackEditorHandle } from './feedback-editor';
 import { Button, Dialog, DialogContent, DialogTitle } from './ui';
 
 const categories = [
-  { id: 'bug', title: 'Bug', icon: Bug },
-  { id: 'feature', title: 'Idea', icon: Lightbulb },
-  { id: 'other', title: 'Other', icon: MessageCircle },
+  { id: 'bug', title: '錯誤', icon: Bug },
+  { id: 'feature', title: '想法', icon: Lightbulb },
+  { id: 'other', title: '其他', icon: MessageCircle },
 ] as const;
 
 async function encodeAttachment(file: File): Promise<SubmittedAttachment> {
   const data = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = () => reject(new Error(`Couldn’t read ${file.name}. Add it again.`));
+    reader.onerror = () => reject(new Error(`無法讀取 ${file.name}. Add it again.`));
     reader.readAsDataURL(file);
   });
   return { name: file.name, mimeType: file.type as SubmittedAttachment['mimeType'], data };
@@ -189,7 +189,7 @@ function FeedbackDraftDialog({
       persisted.current = currentDraft.current;
       started.current = true;
       setRestoreFailed(true);
-      setDraftError('Couldn’t restore your saved draft. You can keep writing here.');
+      setDraftError('無法還原已儲存的草稿。你可以繼續在這裡撰寫。');
     } finally {
       if (active.current && restoreVersion.current === version) setHydrated(true);
     }
@@ -211,7 +211,7 @@ function FeedbackDraftDialog({
     } catch {
       if (active.current && storageVersion.current === version)
         setDraftError(
-          'Your draft is kept here, but couldn’t be saved. Keep this window open or try again.',
+          '你的草稿保留在這裡，但無法儲存。請保持這個視窗開啟，或再試一次。',
         );
     } finally {
       if (active.current && storageVersion.current === version) setSavingDraft(false);
@@ -273,7 +273,7 @@ function FeedbackDraftDialog({
           (server.status === 'fulfilled' && server.value.development));
       setDevelopment(dev);
       if (server.status === 'rejected' || native.status === 'rejected') {
-        setContextError('Couldn’t load feedback.');
+        setContextError('無法載入意見回饋。');
         return;
       }
       setContext({
@@ -444,8 +444,8 @@ function FeedbackDraftDialog({
       if (!active.current) return;
       setDraftError(
         accepted
-          ? 'Your feedback was sent, but the saved draft couldn’t be cleared. Try again to remove it from this device.'
-          : 'Couldn’t discard the saved draft. Your feedback is still here. Try again.',
+          ? '你的意見回饋已傳送，但無法清除已儲存的草稿。再試一次，將它從這台裝置移除。'
+          : '無法捨棄已儲存的草稿。你的意見回饋還在這裡。請再試一次。',
       );
     } finally {
       discardingRef.current = false;
@@ -476,8 +476,8 @@ function FeedbackDraftDialog({
       setError(
         result.message ||
           (feedback || attachments.length
-            ? 'Couldn’t send your feedback. Your draft is still here.'
-            : 'This submission was not received. Add your feedback to try again.'),
+            ? '無法傳送你的意見回饋。草稿還在這裡。'
+            : '這次提交未送達。請加入你的意見回饋後再試一次。'),
       );
     } else {
       writeFeedbackPending(storageKey, result.submissionId);
@@ -494,7 +494,7 @@ function FeedbackDraftDialog({
       return;
     }
     if (includeReport && (!report || Date.parse(report.expiresAt) <= Date.now())) {
-      setReportError('Refresh the diagnostic report before sending.');
+      setReportError('傳送前請重新整理診斷報告。');
       setReport(null);
       reportRef.current = null;
       return;
@@ -548,7 +548,7 @@ function FeedbackDraftDialog({
         if (cause instanceof ApiError && cause.status === 410) {
           setReport(null);
           reportRef.current = null;
-          setReportError('Refresh the diagnostic report before sending.');
+          setReportError('傳送前請重新整理診斷報告。');
         }
       }
     } finally {
@@ -571,7 +571,7 @@ function FeedbackDraftDialog({
       if (!controller.signal.aborted && !discardingRef.current) applyReceipt(result);
     } catch {
       if (!controller.signal.aborted)
-        setError('Couldn’t check the result. Try again when you’re connected.');
+        setError('無法檢查結果。連線後請再試一次。');
     } finally {
       if (sendRequest.current === controller) sendRequest.current = null;
       if (statusRequest.current === controller) statusRequest.current = null;
@@ -636,7 +636,7 @@ function FeedbackDraftDialog({
       if (controller.signal.aborted) return;
       if (cause instanceof ApiError && cause.status === 410) {
         setReceipt({ ...receipt, canRetryAttachments: false });
-        setError('The attachments are no longer available. You can finish without them.');
+        setError('這些附件已無法使用。你仍可在沒有附件的情況下完成。');
       } else {
         applyReceipt({ submissionId: pendingId, status: 'unknown' });
       }
@@ -657,7 +657,7 @@ function FeedbackDraftDialog({
       if (controller.signal.aborted) return;
       if (!snapshot) {
         setCopyStatus('idle');
-        setError('Couldn’t prepare the trace. Try again.');
+        setError('無法準備追蹤紀錄。請再試一次。');
         return;
       }
       await navigator.clipboard.writeText(snapshot.content);
@@ -734,7 +734,7 @@ function FeedbackDraftDialog({
       onClick={() => void copyReport()}
     >
       <Copy size={16} aria-hidden="true" />
-      {copyStatus === 'copying' ? 'Copying…' : copyStatus === 'copied' ? 'Copied' : 'Copy report'}
+      {copyStatus === 'copying' ? '複製中…' : copyStatus === 'copied' ? '已複製' : '複製報告'}
     </Button>
   );
 
@@ -769,7 +769,7 @@ function FeedbackDraftDialog({
           }}
         >
           <header className="feedback-header">
-            <DialogTitle>Send feedback</DialogTitle>
+            <DialogTitle>傳送意見回饋</DialogTitle>
           </header>
           <form className="feedback-form" onSubmit={sendForm}>
             <div
@@ -798,7 +798,7 @@ function FeedbackDraftDialog({
                   <div
                     className="feedback-category-options"
                     role="group"
-                    aria-label="Feedback type"
+                    aria-label="意見回饋類型"
                   >
                     {categories.map((item) => (
                       <button
@@ -827,10 +827,10 @@ function FeedbackDraftDialog({
                       onUpload={addAttachments}
                       placeholder={
                         kind === 'bug'
-                          ? 'What were you trying to do? What happened instead?'
+                          ? '你原本想做什麼？結果卻發生了什麼？'
                           : kind === 'feature'
-                            ? 'What would this help you do?'
-                            : 'Tell us what’s on your mind.'
+                            ? '這能幫你完成什麼？'
+                            : '告訴我們你在想什麼。'
                       }
                     />
                     <FeedbackAttachments
@@ -868,8 +868,8 @@ function FeedbackDraftDialog({
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label="Attach files"
-                        title="Attach files"
+                        aria-label="附加檔案"
+                        title="附加檔案"
                         disabled={frozen}
                         onClick={() => fileInput.current?.click()}
                       >
@@ -902,7 +902,7 @@ function FeedbackDraftDialog({
             </div>
             {!hydrated && (
               <p className="feedback-draft-status" role="status">
-                Restoring your draft…
+                正在還原你的草稿…
               </p>
             )}
             {draftError && (
@@ -919,18 +919,18 @@ function FeedbackDraftDialog({
                   }}
                 >
                   {receipt?.status === 'submitted' || confirmDiscard
-                    ? 'Try again'
-                    : 'Save this draft'}
+                    ? '再試一次'
+                    : '儲存這份草稿'}
                 </button>
               </div>
             )}
             {confirmDiscard && (
               <div className="feedback-send-notice" role="alert">
-                <strong>Discard this feedback draft?</strong>
+                <strong>捨棄這份意見回饋草稿？</strong>
                 <span>
                   {pendingId
                     ? 'This removes the draft from this device. Any feedback already received remains, and sending it again could create a duplicate.'
-                    : 'This removes the text and attachments saved on this device.'}
+                    : '這會移除儲存在此裝置上的文字和附件。'}
                 </span>
                 <div className="feedback-draft-actions">
                   <Button
@@ -940,7 +940,7 @@ function FeedbackDraftDialog({
                     disabled={discarding}
                     onClick={() => setConfirmDiscard(false)}
                   >
-                    Keep draft
+                    保留草稿
                   </Button>
                   <Button
                     type="button"
@@ -948,14 +948,14 @@ function FeedbackDraftDialog({
                     disabled={discarding || (!!busy && busy !== 'checking')}
                     onClick={() => void clearDraft(false)}
                   >
-                    {discarding ? 'Discarding…' : 'Discard draft'}
+                    {discarding ? '捨棄中…' : '捨棄草稿'}
                   </Button>
                 </div>
               </div>
             )}
             {context?.enabled && context.recipient && (
               <p className="feedback-send-notice">
-                Sends your feedback and selected files as written to {context.recipient}. Check them
+                將你的意見回饋和所選檔案照原樣傳送給 {context.recipient}. Check them
                 for private details.
               </p>
             )}
@@ -969,7 +969,7 @@ function FeedbackDraftDialog({
                     disabled={!!busy}
                     onClick={() => setContextAttempt((value) => value + 1)}
                   >
-                    Try again
+                    再試一次
                   </button>
                 )}
               </div>
@@ -978,20 +978,20 @@ function FeedbackDraftDialog({
               <div className="feedback-send-notice" role="alert">
                 <strong>
                   {receipt.status === 'partial'
-                    ? 'Your feedback was received, but an attachment is missing'
-                    : 'We couldn’t confirm the result'}
+                    ? '你的意見回饋已收到，但缺少一個附件'
+                    : '我們無法確認結果'}
                 </strong>
                 <span>
                   {receipt.message ||
                     (receipt.status === 'partial'
                       ? receipt.canRetryAttachments
-                        ? 'You can retry the attachments or finish without them.'
-                        : 'You can finish without the missing attachments.'
-                      : 'Your feedback may have been received. Check its status before sending again.')}
+                        ? '你可以重試附件上傳，或不附附件完成。'
+                        : '即使缺少附件，你也能完成。'
+                      : '系統可能已收到你的意見回饋。再次傳送前，請檢查其狀態。')}
                 </span>
                 {receipt.issueUrl && (
                   <a href={receipt.issueUrl} target="_blank" rel="noreferrer">
-                    View feedback
+                    查看意見回饋
                   </a>
                 )}
                 {receipt.status === 'unknown' ? (
@@ -1001,7 +1001,7 @@ function FeedbackDraftDialog({
                     disabled={!!busy}
                     onClick={() => void checkStatus()}
                   >
-                    {busy === 'checking' ? 'Checking…' : 'Check submission status'}
+                    {busy === 'checking' ? '檢查中…' : '檢查提交狀態'}
                   </button>
                 ) : (
                   <>
@@ -1012,7 +1012,7 @@ function FeedbackDraftDialog({
                         disabled={!!busy}
                         onClick={() => void retryAttachments()}
                       >
-                        {busy === 'repairing' ? 'Retrying…' : 'Retry attachments'}
+                        {busy === 'repairing' ? '正在再試一次…' : '重新上傳附件'}
                       </button>
                     )}
                     <button
@@ -1021,7 +1021,7 @@ function FeedbackDraftDialog({
                       disabled={!!busy}
                       onClick={complete}
                     >
-                      Finish without attachments
+                      不附附件完成
                     </button>
                   </>
                 )}
@@ -1043,7 +1043,7 @@ function FeedbackDraftDialog({
                     disabled={(!!busy && busy !== 'checking') || discarding}
                     onClick={() => setConfirmDiscard(true)}
                   >
-                    Discard draft
+                    捨棄草稿
                   </Button>
                 )}
               </div>
@@ -1057,7 +1057,7 @@ function FeedbackDraftDialog({
                 }
               >
                 <Send size={16} aria-hidden="true" />
-                {busy === 'sending' ? 'Sending…' : 'Send feedback'}
+                {busy === 'sending' ? '傳送中…' : '傳送意見回饋'}
               </Button>
             </footer>
           </form>
@@ -1066,8 +1066,8 @@ function FeedbackDraftDialog({
       {toast && (
         <div className="feedback-toast" role="status" aria-live="polite">
           <Check size={16} aria-hidden="true" />
-          <span>Thanks for your feedback!</span>
-          <button type="button" aria-label="Dismiss notification" onClick={() => setToast(false)}>
+          <span>感謝你的意見回饋！</span>
+          <button type="button" aria-label="略過通知" onClick={() => setToast(false)}>
             <X size={16} aria-hidden="true" />
           </button>
         </div>

@@ -47,10 +47,10 @@ export function MicrophonePicker({
   const microphoneAccess = recorder.microphoneAccess;
   const choices = microphoneAccess
     ? [
-        { id: '', label: 'System default' },
+        { id: '', label: '系統預設' },
         ...recorder.microphones.map((device, index) => ({
           id: device.deviceId,
-          label: device.label || `Microphone ${index + 1}`,
+          label: device.label || `麥克風 ${index + 1}`,
         })),
       ]
     : [];
@@ -133,7 +133,7 @@ export function MicrophonePicker({
           className={setupOpen ? 'microphone-setup' : 'microphone-picker menu action-menu-surface'}
           data-analytics-private
           role={setupOpen ? 'dialog' : 'menu'}
-          aria-label={setupOpen ? 'Audio messages' : 'Microphone'}
+          aria-label={setupOpen ? '音訊訊息' : '麥克風'}
           align="end"
           side="top"
           sideOffset={8}
@@ -196,7 +196,7 @@ export function MicrophonePicker({
             setup
           ) : (
             <>
-              <p className="microphone-picker-heading">Microphone</p>
+              <p className="microphone-picker-heading">麥克風</p>
               {choices.map((choice) => (
                 <ActionMenuItem
                   key={choice.id}
@@ -215,7 +215,7 @@ export function MicrophonePicker({
               ))}
               {!microphoneAccess && (
                 <ActionMenuItem
-                  aria-label="Allow microphone access"
+                  aria-label="允許麥克風存取"
                   aria-disabled={recorder.discovering}
                   onClick={() => {
                     awaitSelected.current = true;
@@ -227,7 +227,7 @@ export function MicrophonePicker({
                   ) : (
                     <Mic size={14} />
                   )}
-                  {recorder.discovering ? 'Waiting for permission…' : 'Allow microphone access'}
+                  {recorder.discovering ? '正在等待權限…' : '允許麥克風存取'}
                 </ActionMenuItem>
               )}
               {recorder.microphoneFailure && <p role="alert">{recorder.microphoneFailure}</p>}
@@ -304,7 +304,7 @@ function RecordingPreview({
     setWaiting(false);
   }
   return (
-    <div className="recording-preview" role="group" aria-label="Preview recording">
+    <div className="recording-preview" role="group" aria-label="預覽錄音">
       <audio
         ref={audio}
         src={recording.url}
@@ -336,7 +336,7 @@ function RecordingPreview({
         ref={playButton}
         type="button"
         className="audio-player-play"
-        aria-label={playing ? 'Pause recording' : 'Play recording'}
+        aria-label={playing ? '暫停錄音' : '播放錄音'}
         disabled={sending}
         onClick={() => {
           const element = audio.current;
@@ -383,7 +383,7 @@ function RecordingPreview({
           step={0.05}
           value={Math.min(current, duration)}
           disabled={sending || !duration || failed}
-          aria-label="Seek recording"
+          aria-label="調整錄音播放位置"
           aria-valuetext={`${recordingTime(current * 1000)} of ${recordingTime(Math.ceil(duration) * 1000)}`}
           onChange={(event) => {
             if (!audio.current) return;
@@ -392,7 +392,7 @@ function RecordingPreview({
           }}
         />
       </div>
-      {failed && <p role="alert">Preview unavailable. You can still send this recording.</p>}
+      {failed && <p role="alert">無法預覽。你仍可傳送這段錄音。</p>}
     </div>
   );
 }
@@ -432,7 +432,7 @@ export function VoiceRecorder({
   return (
     <section
       className="voice-recorder voice-recorder-inline"
-      aria-label="Audio message"
+      aria-label="音訊訊息"
       data-analytics-private
     >
       <div className="voice-recorder-bar">
@@ -446,13 +446,13 @@ export function VoiceRecorder({
         ) : phase === 'recording' ? (
           <div className="voice-recorder-input">
             <span className="voice-recorder-dot" aria-hidden="true" />
-            <span className="voice-recorder-time" role="timer" aria-label="Recording duration">
+            <span className="voice-recorder-time" role="timer" aria-label="錄音長度">
               {recordingTime(elapsed)}
             </span>
             <div
               className="voice-recorder-level"
               role="meter"
-              aria-label="Microphone input level"
+              aria-label="麥克風輸入音量"
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(level * 100)}
@@ -465,12 +465,12 @@ export function VoiceRecorder({
             <LoaderCircle size={16} className="spin" />
             <span>
               {phase === 'requesting'
-                ? 'Waiting for microphone…'
+                ? '正在等待麥克風…'
                 : preparing
-                  ? `Preparing audio messages${progress === undefined ? '…' : ` · ${progress}%`}`
+                  ? `正在準備音訊訊息${progress === undefined ? '…' : ` · ${progress}%`}`
                   : sending
-                    ? 'Sending…'
-                    : 'Preparing audio…'}
+                    ? '傳送中…'
+                    : '正在準備音訊…'}
             </span>
           </div>
         )}
@@ -482,17 +482,17 @@ export function VoiceRecorder({
             size="icon"
             aria-label={
               preparing
-                ? 'Cancel sending'
+                ? '取消傳送'
                 : phase === 'requesting'
-                  ? 'Cancel recording'
-                  : 'Discard recording'
+                  ? '取消錄音'
+                  : '捨棄錄音'
             }
             title={
               preparing
-                ? 'Cancel sending'
+                ? '取消傳送'
                 : phase === 'requesting'
-                  ? 'Cancel recording'
-                  : 'Discard recording'
+                  ? '取消錄音'
+                  : '捨棄錄音'
             }
             onClick={preparing ? onCancel : onDiscard}
             disabled={sending && !preparing}
@@ -511,7 +511,7 @@ export function VoiceSetup({ error, onRetry }: { error: string; onRetry(): void 
     <div className="voice-setup">
       <p role="alert">{error}</p>
       <Button type="button" size="sm" onClick={onRetry}>
-        Try again
+        再試一次
       </Button>
     </div>
   );
