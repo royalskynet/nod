@@ -11,6 +11,10 @@ Ideas, backlog entries, general opportunities and routine updates alone start no
 
 Saved work starts observation when at least one saved task exists. An empty local task list needs no model read. Task changes still use the existing change token and normal observation checks.
 
+## 動態不是 nudge
+
+Muse 動態是放在 Feed 裡的每日彙整：它整理後續、目標、想法和排程結果，讓你回來時一次看完。動態不打斷你，也不是通知；只有具體開放需求、風險或承諾需要即時注意時，proactivity 才發 nudge。動態可以安靜缺席，nudge 則只在有理由打擾時出現。
+
 ## From a change to a nudge
 
 App events, source change tokens, and due matters feed one observer for your active conversation. While Nod runs, each installation checks for due work every five minutes at its own stable minute. Supported app events and completed turns can prompt earlier checks. Code checks the signals before any model request. An unchanged source with no due matter starts no monitoring model call. There is no periodic model search through every connected app. During quiet hours, new routine source assessments and background email checks wait. An assessment already in progress can finish. Changes collect for batches of up to 10 sources after quiet hours end. New changes are not assessed during that wait. A known high-impact matter with strong evidence and a deadline before quiet hours end can still get a check.

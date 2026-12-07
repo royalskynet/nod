@@ -37,7 +37,7 @@ export function MuseNavDrawer({
         className="muse-navdrawer"
         role="dialog"
         aria-modal="true"
-        aria-label="Menu"
+        aria-label="選單"
         onKeyDown={(event) => {
           if (event.key === 'Escape') onClose();
         }}
@@ -72,7 +72,7 @@ export function MuseNavDrawer({
           className="muse-navdrawer-item"
           onClick={() => onLayout(layout === 'phone' ? 'desktop' : 'phone')}
         >
-          {layout === 'phone' ? 'Desktop layout' : 'Phone layout'}
+          {layout === 'phone' ? '桌面版面' : '手機版面'}
         </button>
         <button
           type="button"
@@ -80,7 +80,7 @@ export function MuseNavDrawer({
           className="muse-navdrawer-item"
           onClick={() => onVariant('web')}
         >
-          Web style
+          網頁樣式
         </button>
       </div>
     </>

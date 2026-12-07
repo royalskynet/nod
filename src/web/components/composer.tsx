@@ -183,7 +183,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
     submit: () => {},
     upload: (_files: File[], _method: 'paste') => {},
   });
-  const placeholder = busy ? 'Send another message to Nod…' : 'Message Nod…';
+  const placeholder = busy ? '傳送另一則訊息給 Nod…' : '傳訊息給 Nod…';
   const currentPlaceholder = useRef(placeholder);
   currentPlaceholder.current = placeholder;
   const extensions = useMemo(
@@ -276,7 +276,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         setText(saved.text);
       }
       if (!replyTo) restoreReply?.(saved.reply);
-      if (saved.missing.length) setError(`Attach these files again: ${saved.missing.join(', ')}`);
+      if (saved.missing.length) setError(`再次附加這些檔案：${saved.missing.join(', ')}`);
       void renewAttachments(saved.attachments.map((item) => item.id));
     }
   }, [editor]);
@@ -875,30 +875,26 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
       ? undefined
       : Math.max(0, Math.min(100, Math.round(speech.localInput.progress)));
   const microphoneLabel = !recorder.supported
-    ? 'This browser cannot record audio'
+    ? '此瀏覽器無法錄音'
     : audioFailure
-      ? 'Audio needs attention'
+      ? '音訊需要注意'
       : recorder.phase === 'recording'
-        ? 'Stop and preview recording'
+        ? '停止並預覽錄音'
         : recorder.phase === 'preview'
-          ? 'Record again'
+          ? '重新錄製'
           : recorder.phase === 'requesting'
-            ? 'Waiting for microphone'
+            ? '正在等待麥克風'
             : recorder.phase === 'finishing'
-              ? 'Preparing recording'
-              : 'Record an audio message';
+              ? '正在準備錄音'
+              : '錄製音訊訊息';
   const microphoneTitle =
     audioFailure ||
     (hasRecording
       ? microphoneLabel
       : canRecord && !hasRecording
-        ? 'Press and hold to record\nRight-click for microphone settings'
-        : `${microphoneLabel}\nRight-click for microphone settings`);
-  const sendLabel = sendingAudio
-    ? 'Sending audio'
-    : hasRecording
-      ? 'Send audio message'
-      : 'Send message';
+        ? '按住即可錄音；按右鍵開啟麥克風設定'
+        : `${microphoneLabel}\n按右鍵開啟麥克風設定`);
+  const sendLabel = sendingAudio ? '正在傳送音訊' : hasRecording ? '傳送語音訊息' : '傳送訊息';
   const sendDisabled =
     !ready ||
     Boolean(lengthError) ||
@@ -924,18 +920,18 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         <div className="reply-context composer-reply">
           <CornerUpLeft size={16} />
           {replyPreviewPending ? (
-            <span role="status">Checking reply availability…</span>
+            <span role="status">正在檢查回覆是否可用…</span>
           ) : retryReplyPreview ? (
             <>
-              <span role="status">Couldn’t check this reply.</span>
+              <span role="status">無法檢查這則回覆。</span>
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={retryReplyPreview}
-                aria-label="Retry reply availability"
+                aria-label="重新檢查回覆是否可用"
               >
-                Try again
+                再試一次
               </Button>
             </>
           ) : (
@@ -946,8 +942,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
             variant="ghost"
             size="icon"
             onClick={clearReply}
-            aria-label="Cancel reply"
-            title="Cancel reply"
+            aria-label="取消回覆"
+            title="取消回覆"
           >
             <X size={16} />
           </Button>
@@ -1004,24 +1000,21 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         }}
       >
         {attachments.length > 0 && (
-          <div
-            className="pending-attachments composer-attachments"
-            aria-label="Message attachments"
-          >
+          <div className="pending-attachments composer-attachments" aria-label="訊息附件">
             {attachments.map((item) => {
               const preview = images.some((image) => image.id === item.id);
               const uploading = item.state === 'uploading' || item.state === 'queued';
               const status =
                 item.state === 'checking'
-                  ? 'Checking…'
+                  ? '檢查中…'
                   : item.state === 'uploading'
-                    ? 'Uploading…'
+                    ? '上傳中…'
                     : item.state === 'queued'
-                      ? 'Waiting…'
+                      ? '正在等待…'
                       : item.state === 'failed'
                         ? item.artifact
-                          ? 'Check failed'
-                          : 'Upload failed'
+                          ? '檢查失敗'
+                          : '上傳失敗'
                         : item.size < 1024
                           ? `${item.size} B`
                           : fileSize(item.size);
@@ -1035,7 +1028,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                       type="button"
                       className="composer-file-open"
                       disabled={!preview}
-                      aria-label={preview ? `Open ${item.name}` : item.name}
+                      aria-label={preview ? `開啟 ${item.name}` : item.name}
                       aria-current={drawer.selectedId === item.id || undefined}
                       aria-describedby={`attachment-status-${item.id}`}
                       onClick={(event) =>
@@ -1066,19 +1059,21 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                         type="button"
                         className="composer-file-retry"
                         onClick={() => retryAttachment(item)}
-                        aria-label={`Retry ${item.artifact ? 'checking' : 'uploading'} ${item.name}`}
+                        aria-label={
+                          item.artifact ? `重新檢查 ${item.name}` : `重新上傳 ${item.name}`
+                        }
                       >
                         <RotateCcw size={12} />
-                        Retry
+                        再試一次
                       </button>
                     </Tooltip>
                   )}
-                  <Tooltip content={`Remove ${item.name}`}>
+                  <Tooltip content={`移除 ${item.name}`}>
                     <button
                       type="button"
                       className="composer-file-remove"
                       onClick={() => removeAttachment(item)}
-                      aria-label={`Remove ${item.name}`}
+                      aria-label={`移除 ${item.name}`}
                     >
                       <X size={14} />
                     </button>
@@ -1087,7 +1082,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                     <span
                       className={`composer-file-progress${item.state === 'queued' ? ' is-queued' : ''}`}
                       role="progressbar"
-                      aria-label={`${item.state === 'queued' ? 'Waiting to upload' : 'Uploading'} ${item.name}`}
+                      aria-label={`${item.state === 'queued' ? '等待上傳' : '正在上傳'} ${item.name}`}
                     >
                       <span />
                     </span>
@@ -1101,8 +1096,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         <EditorFormatting editor={editor} underlineShortcut={false} />
         <span className="sr-only" id="composer-keyboard-hint">
           {touch
-            ? `Return for a new line or list item. Use the send button${mac ? ', or Command plus Return,' : ''} to send.`
-            : 'Enter to send. Shift or Alt plus Enter for a new line or list item.'}
+            ? `按 Return 換行或新增清單項目。使用傳送按鈕${mac ? '，或 Command 加 Return，' : ''}傳送。`
+            : '按 Enter 傳送。按 Shift 或 Alt 加 Enter 可換行或新增清單項目。'}
         </span>
         <div className="composer-tools">
           <div className="composer-left">
@@ -1126,7 +1121,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               tabIndex={-1}
               multiple
               className="sr-only"
-              aria-label="Choose files"
+              aria-label="選擇檔案"
               onChange={(event) => void upload(Array.from(event.target.files ?? []), 'picker')}
             />
           </div>
@@ -1136,8 +1131,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Attach files"
-                title="Attach files or paste an image"
+                aria-label="附加檔案"
+                title="附加檔案或貼上圖片"
                 shortcut={shortcutLabel('u', mac)}
                 aria-keyshortcuts={mac ? 'Meta+U' : 'Control+U'}
                 onClick={() => fileInput.current?.click()}
@@ -1225,7 +1220,7 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
               </Button>
               <span className="sr-only" role="status">
                 {preparingSpeech
-                  ? `Preparing audio messages${audioProgress === undefined ? '' : ` · ${audioProgress}%`}`
+                  ? `正在準備音訊訊息${audioProgress === undefined ? '' : ` · ${audioProgress}%`}`
                   : microphoneLabel}
               </span>
             </MicrophonePicker>
@@ -1236,8 +1231,8 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
                   variant="ghost"
                   size="icon"
                   className="stop-button"
-                  aria-label="Stop all work"
-                  title="Stop all work"
+                  aria-label="停止所有工作"
+                  title="停止所有工作"
                   disabled={stopping}
                   onClick={onStop}
                 >

@@ -35,7 +35,9 @@ function dimension(flag) {
 
 function decodeHtml(text) {
   return text
-    .replace(/&#x([0-9a-f]+);/gi, (_, value) => String.fromCodePoint(Math.trunc(Number(`0x${value}`))))
+    .replace(/&#x([0-9a-f]+);/gi, (_, value) =>
+      String.fromCodePoint(Math.trunc(Number(`0x${value}`))),
+    )
     .replace(/&#([0-9]+);/g, (_, value) => String.fromCodePoint(Math.trunc(Number(value))))
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")

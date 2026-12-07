@@ -33,12 +33,8 @@ export function MuseSpacesPage({ create, load }: { create: boolean; load?: MuseL
 
   if (create) {
     return (
-      <section
-        data-testid="muse-space-create"
-        className="muse-spaces-page"
-        aria-label="Create space"
-      >
-        <h1 data-testid="muse-page-title">Create space</h1>
+      <section data-testid="muse-space-create" className="muse-spaces-page" aria-label="建立空間">
+        <h1 data-testid="muse-page-title">建立空間</h1>
         {createError ? (
           <p data-testid="muse-space-error" role="alert">
             {createError}
@@ -47,13 +43,13 @@ export function MuseSpacesPage({ create, load }: { create: boolean; load?: MuseL
         <form data-testid="muse-space-form" className="muse-space-form" onSubmit={submit}>
           <input
             data-testid="muse-space-input"
-            aria-label="Space name"
+            aria-label="空間名稱"
             maxLength={64}
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
           <button type="submit" data-testid="muse-space-submit">
-            Create space
+            建立空間
           </button>
         </form>
       </section>
@@ -61,16 +57,16 @@ export function MuseSpacesPage({ create, load }: { create: boolean; load?: MuseL
   }
 
   return (
-    <section data-testid="muse-spaces" className="muse-spaces-page" aria-label="Spaces">
-      <h1 data-testid="muse-page-title">Spaces</h1>
-      {loading && !data ? <p data-testid="muse-spaces-loading">Loading spaces…</p> : null}
+    <section data-testid="muse-spaces" className="muse-spaces-page" aria-label="空間">
+      <h1 data-testid="muse-page-title">空間</h1>
+      {loading && !data ? <p data-testid="muse-spaces-loading">載入空間中…</p> : null}
       {error ? (
         <p data-testid="muse-spaces-error" role="alert">
           {error}
         </p>
       ) : null}
       {data?.available === false ? (
-        <p data-testid="muse-spaces-unavailable">Spaces are unavailable.</p>
+        <p data-testid="muse-spaces-unavailable">空間無法使用。</p>
       ) : null}
       {data?.available !== false && !error
         ? (data?.spaces ?? []).map((space) => (
@@ -83,7 +79,7 @@ export function MuseSpacesPage({ create, load }: { create: boolean; load?: MuseL
               onClick={() => navigate('/library')}
             >
               <span>{space.name}</span>
-              <span>{space.files} files</span>
+              <span>{space.files} 檔案</span>
             </button>
           ))
         : null}
@@ -94,7 +90,7 @@ export function MuseSpacesPage({ create, load }: { create: boolean; load?: MuseL
           className="muse-space-new"
           onClick={() => navigate('/spaces/new')}
         >
-          Create space
+          建立空間
         </button>
       ) : null}
     </section>

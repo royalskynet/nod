@@ -158,7 +158,7 @@ export function MuseShell({
         </MuseNavDrawer>
       ) : null}
       <div data-testid="muse-shell" className="muse-shell">
-        <nav data-testid="muse-nav" className="muse-nav" aria-label="Muse navigation">
+        <nav data-testid="muse-nav" className="muse-nav" aria-label="Muse 導覽">
           <div className="muse-nav-section">
             {musePrimaryNavItems.map((item) => (
               <MuseNavButton key={item.key} item={item} path={path} />
@@ -174,7 +174,7 @@ export function MuseShell({
               className="muse-nav-button"
               onClick={choosePhone}
             >
-              Phone layout
+              手機版面
             </button>
           </div>
         </nav>
@@ -208,7 +208,7 @@ export function MuseShell({
           id="muse-tabbar"
           data-testid="muse-tabbar"
           className="muse-tabbar"
-          aria-label="Muse tabs"
+          aria-label="Muse 分頁"
         >
           {tabs.map((item) => (
             <MuseNavButton
@@ -220,7 +220,7 @@ export function MuseShell({
             />
           ))}
         </nav>
-        {(
+        {
           <MuseMoreSheet
             open={sheetOpen}
             spaces={(spacesState.data?.available === false
@@ -231,7 +231,7 @@ export function MuseShell({
             onLayout={chooseDesktop}
             onVariant={() => chooseVariant('app')}
           />
-        )}
+        }
       </div>
     </div>
   );

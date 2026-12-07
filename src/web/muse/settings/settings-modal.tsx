@@ -10,14 +10,14 @@ export type MuseSettingsModalProps = {
   general?: ReactNode;
   usage?: ReactNode;
   connectors?: ReactNode;
-  extraCategories?: Array<{ key: string; label: string }>;
+  extraCategories?: Array<{ key: string; label: string; content?: ReactNode }>;
 };
 
 const categories: Array<{ key: MuseSettingsCategory; label: string }> = [
-  { key: 'general', label: 'General' },
-  { key: 'usage', label: 'Usage' },
-  { key: 'connectors', label: 'Connectors' },
-  { key: 'wallet', label: 'Wallet' },
+  { key: 'general', label: '一般' },
+  { key: 'usage', label: '用量' },
+  { key: 'connectors', label: '連接器' },
+  { key: 'wallet', label: '錢包' },
 ];
 
 export function MuseSettingsModal({
@@ -51,7 +51,7 @@ export function MuseSettingsModal({
 
   if (!open) return null;
 
-  const empty = <p className="muse-settings-empty">No items yet.</p>;
+  const empty = <p className="muse-settings-empty">還沒有項目。</p>;
   const allCategories = [...categories, ...extraCategories];
   const activeCategory = allCategories.find((item) => item.key === category) ?? categories[0];
 
@@ -80,22 +80,18 @@ export function MuseSettingsModal({
       }}
     >
       <header className="muse-settings-header">
-        <h2 id="muse-settings-title">Settings</h2>
+        <h2 id="muse-settings-title">設定</h2>
         <button
           ref={closeButton}
           type="button"
           className="muse-settings-close"
           onClick={() => close.current()}
         >
-          Close
+          關閉
         </button>
       </header>
       <div className="muse-settings-body">
-        <nav
-          data-testid="muse-settings-nav"
-          className="muse-settings-nav"
-          aria-label="Settings categories"
-        >
+        <nav data-testid="muse-settings-nav" className="muse-settings-nav" aria-label="設定分類">
           {allCategories.map((item) => (
             <button
               key={item.key}
@@ -117,7 +113,7 @@ export function MuseSettingsModal({
             <section
               data-testid="muse-settings-general"
               className="muse-settings-card"
-              aria-label="General settings"
+              aria-label="一般設定"
             >
               {general ?? empty}
             </section>
@@ -126,7 +122,7 @@ export function MuseSettingsModal({
             <section
               data-testid="muse-settings-usage"
               className="muse-settings-card"
-              aria-label="Usage settings"
+              aria-label="用量設定"
             >
               {usage ?? empty}
             </section>
@@ -135,25 +131,22 @@ export function MuseSettingsModal({
             <section
               data-testid="muse-settings-connectors"
               className="muse-settings-card"
-              aria-label="Connector settings"
+              aria-label="連接器設定"
             >
               {connectors ?? empty}
             </section>
           ) : null}
           {category === 'wallet' ? (
-            <section className="muse-settings-card" aria-label="Wallet settings">
+            <section className="muse-settings-card" aria-label="錢包設定">
               <div data-testid="muse-empty-wallet-checkout" className="muse-settings-wallet-empty">
-                <h3>Wallet</h3>
-                <p>No payment methods yet.</p>
+                <h3>錢包</h3>
+                <p>還沒有付款方式。</p>
               </div>
             </section>
           ) : null}
           {!['general', 'usage', 'connectors', 'wallet'].includes(category) ? (
-            <section
-              className="muse-settings-card"
-              aria-label={`${activeCategory.label} settings`}
-            >
-              {empty}
+            <section className="muse-settings-card" aria-label={`${activeCategory.label}設定`}>
+              {(activeCategory as { content?: ReactNode }).content ?? empty}
             </section>
           ) : null}
         </div>

@@ -18,14 +18,10 @@ export function MuseLibraryLayout({
 }: MuseLibraryLayoutProps) {
   return (
     <div className="muse-library-layout">
-      <aside
-        data-testid="muse-library-nav"
-        className="muse-library-nav"
-        aria-label="Library categories"
-      >
+      <aside data-testid="muse-library-nav" className="muse-library-nav" aria-label="檔案庫分類">
         {categories ?? (
           <div data-testid="muse-empty-library-categories" className="muse-library-empty">
-            No categories yet.
+            還沒有分類。
           </div>
         )}
       </aside>
@@ -42,7 +38,7 @@ export function MuseLibraryLayout({
           <div className="muse-library-sharing">{sharing}</div>
         ) : (
           <div data-testid="muse-empty-sharing" className="muse-library-empty">
-            No shared spaces yet.
+            還沒有共用空間。
           </div>
         )}
       </div>
@@ -50,7 +46,7 @@ export function MuseLibraryLayout({
         <aside
           data-testid="muse-artifact-drawer"
           className="muse-artifact-drawer"
-          aria-label="Artifact preview"
+          aria-label="產出物預覽"
         >
           {artifactDrawer}
         </aside>

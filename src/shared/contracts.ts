@@ -384,6 +384,14 @@ export interface ScheduleHistory {
 }
 export type HourCycle = 'auto' | 'h12' | 'h23';
 export type SpeechReplyMode = 'auto' | 'voice' | 'always' | 'never';
+export type MusePreferences = {
+  enabled: boolean;
+  dailyCap: 3 | 5 | 10;
+  hour: string;
+  kinds: { followup: boolean; goal: boolean; idea: boolean; schedule: boolean };
+  web: boolean;
+  topics: Record<string, number>;
+};
 export interface Preferences {
   speechVoice?: string | null;
   speechReply?: SpeechReplyMode;
@@ -397,6 +405,7 @@ export interface Preferences {
   quietEnd: string;
   proactivePaused: boolean;
   localFilesEnabled: boolean;
+  muse: MusePreferences;
 }
 export type ChannelProvider = 'telegram' | 'whatsapp';
 export interface ChannelLinkStatus {

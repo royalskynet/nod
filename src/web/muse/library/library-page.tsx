@@ -20,12 +20,12 @@ type FilesResponse = { available: boolean; files: MuseFile[]; truncated: boolean
 type Category = 'spaces' | 'documents' | 'images' | 'videos' | 'podcasts' | 'system';
 
 const labels: Record<Category, string> = {
-  spaces: 'Spaces',
-  documents: 'Documents',
-  images: 'Images',
-  videos: 'Videos',
-  podcasts: 'Podcasts',
-  system: 'System files',
+  spaces: '空間',
+  documents: '文件',
+  images: '圖片',
+  videos: '影片',
+  podcasts: 'Podcast',
+  system: '系統檔案',
 };
 const order: Category[] = ['spaces', 'documents', 'images', 'videos', 'podcasts', 'system'];
 const media: Partial<Record<Category, Set<string>>> = {
@@ -37,7 +37,7 @@ const media: Partial<Record<Category, Set<string>>> = {
 function date(value: string | null | undefined) {
   if (!value) return '';
   const time = new Date(value);
-  return Number.isNaN(time.getTime()) ? '' : time.toLocaleDateString();
+  return Number.isNaN(time.getTime()) ? '' : time.toLocaleDateString('zh-TW');
 }
 
 function errorText(error: unknown) {
@@ -107,7 +107,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
           role="listbox"
           className="muse-library-category-menu"
         >
-          <div className="muse-library-category-group">Files</div>
+          <div className="muse-library-category-group">檔案</div>
           {order.slice(0, 2).map((key) => (
             <button
               type="button"
@@ -121,7 +121,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
               {labels[key]}
             </button>
           ))}
-          <div className="muse-library-category-group">Media</div>
+          <div className="muse-library-category-group">媒體</div>
           {order.slice(2).map((key) => (
             <button
               type="button"
@@ -140,7 +140,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
       <button
         type="button"
         data-testid="muse-library-create"
-        aria-label="Create"
+        aria-label="建立"
         onClick={() => navigate('/spaces/new')}
       >
         ＋
@@ -165,15 +165,14 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
   );
 
   let body = null;
-  if (loading) body = <div data-testid="muse-library-loading">Loading library…</div>;
+  if (loading) body = <div data-testid="muse-library-loading">載入檔案庫中…</div>;
   else if (error)
     body = (
       <div data-testid="muse-library-error" role="alert">
         {errorText(error)}
       </div>
     );
-  else if (unavailable)
-    body = <div data-testid="muse-library-unavailable">Library is unavailable.</div>;
+  else if (unavailable) body = <div data-testid="muse-library-unavailable">檔案庫無法使用。</div>;
   else if (isSpaces) {
     body = spaces.length ? (
       <>
@@ -190,13 +189,13 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
             }}
           >
             <span className="muse-library-card-title">{space.name}</span>
-            <span>{space.files} files</span>
+            <span>{space.files} 檔案</span>
             <span>{date(space.updatedAt)}</span>
           </button>
         ))}
       </>
     ) : (
-      <div data-testid="muse-library-empty">No items in this category.</div>
+      <div data-testid="muse-library-empty">這個分類還沒有項目。</div>
     );
   } else {
     body = files.length ? (
@@ -229,7 +228,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
               <button
                 type="button"
                 data-testid="muse-library-file-more"
-                aria-label="More options"
+                aria-label="更多選項"
                 onClick={() => setOpenFile((current) => (current === key ? undefined : key))}
               >
                 ⋯
@@ -241,14 +240,14 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
                     download
                     href={`/api/muse/library/file?space=${encodeURIComponent(file.space)}&path=${encodeURIComponent(file.path)}`}
                   >
-                    Download
+                    下載
                   </a>
                   <button
                     type="button"
                     data-testid="muse-library-file-copy"
                     onClick={() => copy(file)}
                   >
-                    Copy path
+                    複製路徑
                   </button>
                 </div>
               ) : null}
@@ -257,7 +256,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
         })}
       </>
     ) : (
-      <div data-testid="muse-library-empty">No items in this category.</div>
+      <div data-testid="muse-library-empty">這個分類還沒有項目。</div>
     );
   }
 
@@ -269,7 +268,7 @@ function LibraryWeb({ load }: { load?: MuseLoad }) {
         <>
           {body}
           {!isSpaces && filesState.data?.truncated ? (
-            <div data-testid="muse-library-truncated">Only the first files are shown.</div>
+            <div data-testid="muse-library-truncated">只顯示前面的檔案。</div>
           ) : null}
         </>
       }
@@ -326,10 +325,10 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
               download
               href={`/api/muse/library/file?space=${encodeURIComponent(file.space)}&path=${encodeURIComponent(file.path)}`}
             >
-              Download
+              下載
             </a>
             <button type="button" data-testid="muse-library-file-copy" onClick={() => copy(file)}>
-              Copy path
+              複製路徑
             </button>
           </>
         ) : space ? (
@@ -338,7 +337,7 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
             data-testid="muse-library-space-open"
             onClick={() => openSpace(space.id)}
           >
-            Open
+            開啟
           </button>
         ) : null}
       </div>
@@ -353,13 +352,13 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
     file?: MuseFile;
   }> = [];
   for (const space of shownSpaces)
-    rows.push({ key: `space:${space.id}`, kind: 'space', title: space.name, sub: 'Space', space });
+    rows.push({ key: `space:${space.id}`, kind: 'space', title: space.name, sub: '空間', space });
   for (const file of files)
     rows.push({
       key: `file:${file.space}/${file.path}`,
       kind: 'file',
       title: file.name,
-      sub: file.ext ? file.ext.toUpperCase() : 'File',
+      sub: file.ext ? file.ext.toUpperCase() : '檔案',
       file,
     });
   return (
@@ -375,7 +374,7 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
             aria-selected={segment === key}
             onClick={() => choose(key)}
           >
-            {key === 'files' ? 'Files' : 'Media'}
+            {key === 'files' ? '檔案' : '媒體'}
           </button>
         ))}
       </div>
@@ -388,14 +387,14 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
           {spaceName(spaceFilter)}
         </button>
       ) : null}
-      {loading ? <div data-testid="muse-library-loading">Loading library…</div> : null}
+      {loading ? <div data-testid="muse-library-loading">載入檔案庫中…</div> : null}
       {!loading && error ? (
         <div data-testid="muse-library-error" role="alert">
           {errorText(error)}
         </div>
       ) : null}
       {!loading && !error && unavailable ? (
-        <div data-testid="muse-library-unavailable">Library is unavailable.</div>
+        <div data-testid="muse-library-unavailable">檔案庫無法使用。</div>
       ) : null}
       {!loading && !error && !unavailable ? (
         rows.length ? (
@@ -430,7 +429,7 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
                 <button
                   type="button"
                   data-testid="muse-library-row-more"
-                  aria-label="More options"
+                  aria-label="更多選項"
                   onClick={() =>
                     setOpenRow((current) => (current === row.key ? undefined : row.key))
                   }
@@ -442,11 +441,11 @@ function LibraryApp({ load }: { load?: MuseLoad }) {
             ))}
           </ul>
         ) : (
-          <div data-testid="muse-library-empty">No items in this category.</div>
+          <div data-testid="muse-library-empty">這個分類還沒有項目。</div>
         )
       ) : null}
       {filesState.data?.truncated ? (
-        <div data-testid="muse-library-truncated">Only the first files are shown.</div>
+        <div data-testid="muse-library-truncated">只顯示前面的檔案。</div>
       ) : null}
     </div>
   );

@@ -12,7 +12,7 @@ export function museRequest(
     if (!response.ok) {
       const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
       throw new Error(
-        typeof body?.error === 'string' ? body.error : `Request failed (${response.status})`,
+        typeof body?.error === 'string' ? body.error : `請求失敗（${response.status}）`,
       );
     }
     return (await response.json()) as T;

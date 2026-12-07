@@ -40,7 +40,7 @@ export function registerLocalAccess(
     desktop
       ? [`127.0.0.1:${port}`]
       : origin
-        ? [origin.host]
+        ? [origin.host, ...['localhost', '127.0.0.1', '[::1]'].map((name) => new URL(`http://${name}:${port}`).host)]
         : ['localhost', '127.0.0.1', '[::1]'].map((name) => new URL(`http://${name}:${port}`).host),
   );
   const expected = Buffer.from(access.key);

@@ -2,27 +2,27 @@ import type { ReactNode } from 'react';
 import './chat-frame.css';
 
 const defaultHeader = (
-  <div className="muse-chat-header-controls" aria-label="Chat controls">
-    <button type="button" aria-label="Open chat drawer" disabled>
-      Drawer
+  <div className="muse-chat-header-controls" aria-label="聊天控制項">
+    <button type="button" aria-label="開啟聊天側欄" disabled>
+      側欄
     </button>
-    <button type="button" aria-label="Start a call" disabled>
-      Call
+    <button type="button" aria-label="開始通話" disabled>
+      通話
     </button>
-    <button type="button" aria-label="Invite to chat" disabled>
-      Invite
+    <button type="button" aria-label="邀請加入聊天" disabled>
+      邀請
     </button>
   </div>
 );
 
 const defaultComposer = (
   <div className="muse-composer-controls">
-    <button type="button" aria-label="Add an attachment" disabled>
+    <button type="button" aria-label="新增附件" disabled>
       +
     </button>
-    <input type="text" aria-label="Message text" placeholder="Message" disabled />
-    <button type="button" aria-label="Use voice input" disabled>
-      Voice
+    <input type="text" aria-label="訊息內容" placeholder="訊息" disabled />
+    <button type="button" aria-label="使用語音輸入" disabled>
+      語音
     </button>
   </div>
 );
@@ -43,7 +43,7 @@ export function MuseChatFrame({
   artifactDrawer?: ReactNode;
 }) {
   return (
-    <section className="muse-chat-frame" aria-label="Chat">
+    <section className="muse-chat-frame" aria-label="聊天">
       <header data-testid="muse-chat-header" className="muse-chat-header">
         {header === undefined ? defaultHeader : header}
       </header>

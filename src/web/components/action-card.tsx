@@ -62,9 +62,7 @@ export function ApprovalFields({
         ))}
       </dl>
       {body && <div className="action-card-content">{body}</div>}
-      {bodyCut && (
-        <p className="action-card-cut">Only the start is shown. The rest is included too.</p>
-      )}
+      {bodyCut && <p className="action-card-cut">只顯示開頭。其餘部分也包含在內。</p>}
     </>
   );
 }
@@ -103,9 +101,9 @@ function useApproval(approval: MessageApproval, disabled: boolean, onAnswer?: An
       )
         message.focus({ preventScroll: true });
       if (!mounted.current) return;
-      if (sent === 'unavailable') setError('This can no longer be answered here.');
+      if (sent === 'unavailable') setError('已無法在此回覆。');
       else if (sent) setAnswered(approved ? 'working' : 'declined');
-      else setError('Your answer could not be sent. Try again.');
+      else setError('你的答案無法傳送。再試一次。');
     } catch (cause) {
       if (mounted.current) setError(errorMessage(cause));
     } finally {
@@ -136,17 +134,17 @@ function ApprovalStatus({
       {state === 'declined' && <X size={16} aria-hidden="true" />}
       {state === 'working'
         ? sends
-          ? 'Sending…'
-          : 'Working…'
+          ? '傳送中…'
+          : '處理中…'
         : state === 'done'
           ? sends
-            ? 'Sent'
-            : 'Done'
+            ? '已傳送'
+            : '完成'
           : state === 'declined'
-            ? 'Cancelled'
+            ? '已取消'
             : notRun
-              ? 'Not run'
-              : 'Expired'}
+              ? '未執行'
+              : '已過期'}
     </span>
   );
 }
@@ -156,7 +154,7 @@ function UncertainNote({ app }: { app: string }) {
     <div className="action-card-note" role="status">
       <p className="action-card-note-title">
         <AlertCircle size={16} aria-hidden="true" />
-        May have run
+        可能已執行
       </p>
       <p>
         {app || 'The app'} didn’t confirm it, and Nod won’t retry it. Check {app || 'the app'}{' '}
@@ -176,7 +174,7 @@ interface ApprovalProps {
 }
 
 function declineLabel(approval: MessageApproval) {
-  return approval.decline ?? (/^cancel\b/i.test(approval.title) ? 'No' : 'Cancel');
+  return approval.decline ?? (/^cancel\b/i.test(approval.title) ? 'No' : '取消');
 }
 
 export function ApprovalChoiceCard({
@@ -241,22 +239,22 @@ export function ApprovalChoiceCard({
               }}
             >
               <ChoiceBadge index={index} />
-              <ChoiceCopy label={stopping && index === 2 ? 'Stopping…' : label} />
+              <ChoiceCopy label={stopping && index === 2 ? '停止中…' : label} />
             </button>
           ))}
         </div>
       ) : (
-        <div className="choice-card-list" role="group" aria-label="Your answer">
+        <div className="choice-card-list" role="group" aria-label="你的答案">
           <div className="choice-card-row choice-card-chosen">
             {(ended || state !== 'expired') && <ChoiceBadge index={chosen} on />}
             <ChoiceCopy
               label={
                 ended
-                  ? 'Task stopped'
+                  ? '任務已停止'
                   : state === 'expired'
                     ? approval.failure
-                      ? 'Not run'
-                      : 'Expired'
+                      ? '未執行'
+                      : '已過期'
                     : rows[chosen]!
               }
             />
@@ -350,7 +348,7 @@ export function ApprovalCard({ approval, disabled = false, onAnswer, children }:
 
 export function CodeRequestCard() {
   return (
-    <ActionCard label="Waiting for a security code" title="Card security code">
+    <ActionCard label="正在等待安全代碼" title="卡片安全碼">
       <div className="code-card-slots" aria-hidden="true">
         {Array.from({ length: 3 }, (_, index) => (
           <span key={index} />
@@ -358,7 +356,7 @@ export function CodeRequestCard() {
       </div>
       <p className="code-card-hint">
         <ArrowDown size={16} aria-hidden="true" />
-        Send the 3- or 4-digit code from your card by itself in the message box.
+        在訊息框中單獨傳送卡片上的 3 位或 4 位數代碼。
       </p>
     </ActionCard>
   );

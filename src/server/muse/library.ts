@@ -152,7 +152,7 @@ export async function listFiles(
 ): Promise<{ files: MuseFile[]; truncated: boolean }> {
   const spaces = await spaceNames(root);
   if (space !== undefined && space !== '_root' && !spaces.includes(space)) {
-    const error = new Error('Space does not exist.') as Error & { statusCode: number };
+    const error = new Error('空間不存在。') as Error & { statusCode: number };
     error.statusCode = 404;
     throw error;
   }
@@ -181,7 +181,7 @@ export async function listSpaces(root: string): Promise<MuseSpace[]> {
     const listed = await listFiles(root, space, 'all', { limit: 500 });
     result.push({
       id: space,
-      name: space === '_root' ? 'Home' : space,
+      name: space === '_root' ? '首頁' : space,
       files: listed.files.length,
       updatedAt: listed.files[0]?.updatedAt ?? null,
     });

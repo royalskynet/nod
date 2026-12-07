@@ -78,25 +78,25 @@ function CopyBlock({ children, table = false }: { children: React.ReactNode; tab
   return (
     <div className="message-copy-block" ref={content}>
       {children}
-      <Tooltip content={status === 'Copied' ? 'Copied' : table ? 'Copy table' : 'Copy code'}>
+      <Tooltip content={status === '已複製' ? '已複製' : table ? '複製表格' : '複製程式碼'}>
         <button
           type="button"
           className="copy-block"
           onClick={() => {
             const element = content.current?.querySelector<HTMLElement>(table ? 'table' : 'pre');
             void copyContent(element?.textContent ?? '', table ? element : undefined)
-              .then(() => setStatus('Copied'))
-              .catch(() => setStatus('Could not copy. Select the text and copy it.'));
+              .then(() => setStatus('已複製'))
+              .catch(() => setStatus('無法複製。請選取文字後複製。'));
           }}
-          aria-label={status === 'Copied' ? 'Copied' : table ? 'Copy table' : 'Copy code'}
+          aria-label={status === '已複製' ? '已複製' : table ? '複製表格' : '複製程式碼'}
         >
-          {status === 'Copied' ? (
+          {status === '已複製' ? (
             <Check size={14} aria-hidden="true" />
           ) : (
             <Copy size={14} aria-hidden="true" />
           )}
           {status && (
-            <span className={status === 'Copied' ? 'sr-only' : undefined} role="status">
+            <span className={status === '已複製' ? 'sr-only' : undefined} role="status">
               {status}
             </span>
           )}
@@ -146,8 +146,8 @@ export function MessageQuote({
       >
         {!composing && <CornerUpLeft className="message-reply-icon" size={14} />}
         <strong>
-          {composing ? 'Replying to ' : ''}
-          {message.role === 'assistant' ? 'Nod' : composing ? 'yourself' : 'You'}
+          {composing ? '回覆對象 ' : ''}
+          {message.role === 'assistant' ? 'Nod' : composing ? 'yourself' : '你'}
         </strong>
         <span
           className="message-excerpt"
@@ -597,9 +597,9 @@ export function MessageBubble({
                   if (!chosen.length) setPicked([]);
                 } else if (result === 'unavailable') {
                   setGone(true);
-                  setError('This choice is no longer available.');
+                  setError('這個選項已無法使用。');
                 } else if (result === false) {
-                  setError('Your choice could not be sent. Try again.');
+                  setError('你的選擇無法傳送。再試一次。');
                 }
               },
               (cause) => {
@@ -626,7 +626,7 @@ export function MessageBubble({
                   setWritten('');
                   setPicked([]);
                 } else {
-                  setError('Could not dismiss this prompt. Try again.');
+                  setError('無法略過此提示。請再試一次。');
                 }
               },
               (cause) => {
@@ -922,7 +922,7 @@ export function MessageBubble({
       clearTimeout(copyTimeout.current);
       copyTimeout.current = setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError('The message could not be copied.');
+      setError('訊息無法複製。');
     }
   }
   function reply(method: 'button' | 'context_menu') {
@@ -939,7 +939,7 @@ export function MessageBubble({
     <article
       ref={articleElement}
       className={`message message-${message.role}${grouped ? ' message-grouped' : ''}${arriving ? ' message-arriving' : ''}${panel ? ' message-panel-open' : ''}`}
-      aria-label={streaming ? 'Nod is responding' : message.role === 'user' ? 'You' : 'Nod'}
+      aria-label={streaming ? 'Nod 正在回覆' : message.role === 'user' ? '你' : 'Nod'}
       data-message-id={streaming ? undefined : message.id}
       onMouseUp={selectQuote}
       onKeyUp={selectQuote}
@@ -1095,12 +1095,12 @@ export function MessageBubble({
             {!streaming && (
               <>
                 {canOpenMenu && (
-                  <Tooltip content="More message actions">
+                  <Tooltip content="更多訊息操作">
                     <button
                       ref={menuTrigger}
                       type="button"
                       className="message-trigger message-menu-trigger"
-                      aria-label="More message actions"
+                      aria-label="更多訊息操作"
                       aria-haspopup="menu"
                       aria-expanded={
                         panel?.kind === 'menu' ||
@@ -1126,13 +1126,13 @@ export function MessageBubble({
                     {formatTime(message.createdAt, dateFormat)}
                   </time>
                 </Tooltip>
-                <div className="message-actions" role="group" aria-label="Message actions">
+                <div className="message-actions" role="group" aria-label="訊息操作">
                   {onReply && (
-                    <Tooltip content="Reply">
+                    <Tooltip content="回覆">
                       <button
                         type="button"
                         className="message-trigger message-reply-trigger"
-                        aria-label="Reply to message"
+                        aria-label="回覆訊息"
                         onClick={() => reply('button')}
                       >
                         <CornerUpLeft size={17} aria-hidden="true" />
@@ -1140,12 +1140,12 @@ export function MessageBubble({
                     </Tooltip>
                   )}
                   {message.role === 'assistant' && (
-                    <Tooltip content="React">
+                    <Tooltip content="表情回應">
                       <button
                         type="button"
                         className="message-trigger message-react-trigger"
                         ref={pickerTrigger}
-                        aria-label="React to message"
+                        aria-label="對訊息送出表情回應"
                         aria-haspopup="dialog"
                         aria-expanded={panel?.kind === 'reactions'}
                         disabled={reacting}
@@ -1162,11 +1162,11 @@ export function MessageBubble({
                     </Tooltip>
                   )}
                   {canCopy && (
-                    <Tooltip content={copied ? 'Copied' : 'Copy message'}>
+                    <Tooltip content={copied ? '已複製' : '複製訊息'}>
                       <button
                         type="button"
                         className="message-trigger message-copy-trigger"
-                        aria-label={copied ? 'Message copied' : 'Copy message'}
+                        aria-label={copied ? '訊息已複製' : '複製訊息'}
                         onClick={() => void copy('button')}
                       >
                         {copied ? (
@@ -1180,7 +1180,7 @@ export function MessageBubble({
                 </div>
                 {reaction && message.role === 'assistant' ? (
                   <Tooltip
-                    content={`Your reaction: ${selectedName || reactionName(reaction)}. Click to remove`}
+                    content={`你的反應：${selectedName || reactionName(reaction)}。按一下即可移除`}
                     key={reaction}
                   >
                     <button
@@ -1188,7 +1188,7 @@ export function MessageBubble({
                       className={reactionClass}
                       disabled={reacting}
                       onClick={() => void leave(reaction, 'pin')}
-                      aria-label={`Remove your ${selectedName || reactionName(reaction)} reaction`}
+                      aria-label={`移除你的 ${selectedName || reactionName(reaction)} 表情回應`}
                     >
                       <span aria-hidden="true">{reactionEmoji(reaction)}</span>
                     </button>
@@ -1196,13 +1196,13 @@ export function MessageBubble({
                 ) : (
                   agentReaction && (
                     <Tooltip
-                      content={`Nod reacted: ${reactionName(agentReaction)}`}
+                      content={`Nod 的表情回應：${reactionName(agentReaction)}`}
                       key={agentReaction}
                     >
                       <span
                         className={reactionClass}
                         role="img"
-                        aria-label={`Nod reacted: ${reactionName(agentReaction)}`}
+                        aria-label={`Nod 的表情回應：${reactionName(agentReaction)}`}
                       >
                         {agentReaction}
                       </span>
@@ -1222,7 +1222,7 @@ export function MessageBubble({
               disabled={answersDisabled}
               onClick={onRetry}
             >
-              Retry
+              再試一次
             </Button>
           </div>
         )}
@@ -1259,14 +1259,14 @@ export function MessageBubble({
               onClick={() => reply('button')}
             >
               <CornerUpLeft size={14} aria-hidden="true" />
-              Reply to selection
+              回覆選取內容
             </Button>,
             document.body,
           )}
         {error && <Notice>{error}</Notice>}
         {copied && (
           <span className="sr-only" role="status">
-            Copied
+            已複製
           </span>
         )}
       </div>
@@ -1276,7 +1276,7 @@ export function MessageBubble({
             <ActionMenuSurface
               className="chat-message-menu"
               ref={panelElement}
-              aria-label="Message actions"
+              aria-label="訊息操作"
               style={position}
               onKeyDownCapture={(event) => {
                 if (
@@ -1301,7 +1301,7 @@ export function MessageBubble({
               {onReply && (
                 <ActionMenuItem onClick={() => reply('context_menu')}>
                   <CornerUpLeft size={16} aria-hidden="true" />
-                  Reply
+                  回覆
                 </ActionMenuItem>
               )}
               {message.role === 'assistant' && (
@@ -1317,7 +1317,7 @@ export function MessageBubble({
                   }
                 >
                   <SmilePlus size={16} aria-hidden="true" />
-                  React
+                  表情回應
                 </ActionMenuItem>
               )}
               {canCopy && (
@@ -1328,12 +1328,12 @@ export function MessageBubble({
                     ) : (
                       <Copy size={16} aria-hidden="true" />
                     )}
-                    Copy
+                    複製
                   </ActionMenuItem>
                   {!panel.compact && (
                     <ActionMenuItem onClick={() => void copy('context_menu', true)}>
                       <Copy size={16} aria-hidden="true" />
-                      Copy Markdown
+                      複製 Markdown
                     </ActionMenuItem>
                   )}
                 </>
@@ -1343,12 +1343,12 @@ export function MessageBubble({
             <div
               className={`chat-emoji-popover${panel.expanded ? '' : ' is-compact'}`}
               role="dialog"
-              aria-label="Choose a reaction"
+              aria-label="選擇表情回應"
               aria-modal="false"
               ref={panelElement}
               style={{ ...position, height: panel.expanded ? position.maxHeight : undefined }}
             >
-              <Suspense fallback={<Loading label="Loading emoji…" />}>
+              <Suspense fallback={<Loading label="表情符號載入中…" />}>
                 <ReactionPicker
                   expanded={panel.expanded}
                   selected={reaction}

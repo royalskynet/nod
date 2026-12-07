@@ -294,6 +294,7 @@ export const analyticsEvent = z.discriminatedUnion('event', [
             'quiet_end',
             'proactivity_paused',
             'local_files_access',
+            'muse',
             'memory_enabled',
             'memory_sensitive',
             'monthly_spending_limit',
@@ -475,6 +476,22 @@ export const analyticsEvent = z.discriminatedUnion('event', [
           kind: z.enum(['note', 'skill']),
           operation: z.enum(['save', 'forget', 'archive', 'clear']),
           actor: z.enum(['owner', 'agent', 'background']),
+        })
+        .strict(),
+    })
+    .strict(),
+  z
+    .object({
+      event: z.literal('muse_card'),
+      properties: z
+        .object({
+          action: z.enum(['created', 'feedback', 'state', 'discussed', 'brief_started']),
+          kind: z.enum(['followup', 'goal', 'idea', 'schedule']).optional(),
+          feedback: z.enum(['up', 'down']).optional(),
+          feedback_reason: z
+            .enum(['not_useful', 'more_like_this', 'less_like_this', 'wrong', 'stale'])
+            .optional(),
+          daily_count: z.number().int().min(0).max(100).optional(),
         })
         .strict(),
     })

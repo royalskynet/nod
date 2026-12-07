@@ -15,7 +15,8 @@ export function MuseTopBar({
   avatar,
   menuOpen,
   onMenu,
-  onAction, onIdentity,
+  onAction,
+  onIdentity,
 }: {
   path: string;
   name: string;
@@ -33,14 +34,21 @@ export function MuseTopBar({
         type="button"
         data-testid="muse-topbar-menu"
         className="muse-topbar-button"
-        aria-label="Menu"
+        aria-label="選單"
         aria-haspopup="dialog"
         aria-expanded={menuOpen}
         onClick={onMenu}
       >
         <List size={20} />
       </button>
-      <div data-testid="muse-topbar-identity" className="muse-topbar-identity" role="button" tabIndex={0} onClick={onIdentity} style={{ cursor: onIdentity ? 'pointer' : undefined }}>
+      <div
+        data-testid="muse-topbar-identity"
+        className="muse-topbar-identity"
+        role="button"
+        tabIndex={0}
+        onClick={onIdentity}
+        style={{ cursor: onIdentity ? 'pointer' : undefined }}
+      >
         {avatar ? (
           <img
             data-testid="muse-topbar-avatar"
@@ -63,7 +71,7 @@ export function MuseTopBar({
           data-testid="muse-topbar-action"
           className="muse-topbar-button"
           data-kind={kind}
-          aria-label={kind === 'more' ? 'More options' : 'Filter feed'}
+          aria-label={kind === 'more' ? '更多選項' : '篩選動態'}
           disabled={!onAction}
           onClick={() => onAction?.(kind)}
         >

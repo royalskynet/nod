@@ -223,3 +223,8 @@ For classification changes, test strict output parsing, fixed buckets, origin re
 - [Analytics](/deploy/analytics/)
 - [Your data and privacy](/trust/privacy/)
 - [Checks and tests](/contribute/checks-and-tests/)
+
+
+### Muse events
+
+Muse analytics use bounded values only: card kind (`followup`, `goal`, `idea`, `schedule`), feedback (`up`, `down`, or absent), feedback reason as a fixed short enumerable string, state transitions, and the count of cards created that owner day. They never include card text, provenance text, source URLs, owner messages, or free-form feedback content.

@@ -2,9 +2,9 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
 import './assistant-panel.css';
 
 const tabs = [
-  { id: 'activity', label: 'Activity' },
-  { id: 'approved-tools', label: 'Approved tools' },
-  { id: 'identity', label: 'Identity' },
+  { id: 'activity', label: '活動' },
+  { id: 'approved-tools', label: '已核准的工具' },
+  { id: 'identity', label: '身分' },
 ] as const;
 
 type MuseAssistantTab = (typeof tabs)[number]['id'];
@@ -21,17 +21,17 @@ function initials(name: string) {
 }
 
 const emptyUpcoming = (
-  <section aria-label="Upcoming">
-    <h2>Upcoming</h2>
-    <p>No scheduled tasks.</p>
+  <section aria-label="即將到來">
+    <h2>即將到來</h2>
+    <p>沒有排程任務。</p>
   </section>
 );
 
 const emptyActivity = (
-  <section aria-label="Activity">
-    <h2>Activity</h2>
+  <section aria-label="活動">
+    <h2>活動</h2>
     <div data-testid="muse-empty-status" className="muse-assistant-empty">
-      No items yet.
+      還沒有項目。
     </div>
   </section>
 );
@@ -57,30 +57,32 @@ export function MuseAssistantPanel({
     event.preventDefault();
     const current = tabs.findIndex((tab) => tab.id === selected);
     const next =
-      event.key === 'ArrowRight' ? (current + 1) % tabs.length : (current + tabs.length - 1) % tabs.length;
+      event.key === 'ArrowRight'
+        ? (current + 1) % tabs.length
+        : (current + tabs.length - 1) % tabs.length;
     setSelected(tabs[next].id);
     event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
   }
 
   return (
-    <section className="muse-assistant-panel" aria-label={`${name} assistant panel`}>
+    <section className="muse-assistant-panel" aria-label={`${name}助理面板`}>
       <header data-testid="muse-assistant-avatar" className="muse-assistant-header">
         <span className="muse-assistant-avatar-mark" aria-hidden="true">
           {initials(name)}
         </span>
         <span className="muse-assistant-heading">
           <span className="muse-assistant-name">{name}</span>
-          <span className="muse-assistant-status">{status ?? 'Status unavailable'}</span>
+          <span className="muse-assistant-status">{status ?? '狀態無法取得'}</span>
         </span>
-        <button type="button" aria-label={`Edit ${name}`} disabled>
-          Edit
+        <button type="button" aria-label={`編輯 ${name}`} disabled>
+          編輯
         </button>
       </header>
       <div
         data-testid="muse-assistant-tabs"
         className="muse-assistant-tabs"
         role="tablist"
-        aria-label="Assistant details"
+        aria-label="助理詳細資訊"
         onKeyDown={moveTab}
       >
         {tabs.map((tab) => (
@@ -128,7 +130,7 @@ export function MuseAssistantPanel({
                 )}
                 {upcoming === null && activity === null && (
                   <div data-testid="muse-empty-status" className="muse-assistant-empty">
-                    No items yet.
+                    還沒有項目。
                   </div>
                 )}
               </>

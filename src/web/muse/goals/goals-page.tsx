@@ -79,7 +79,7 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
               type="checkbox"
               data-testid="muse-goal-done"
               checked={goal.done}
-              aria-label={`${goal.title} complete`}
+              aria-label={`${goal.title} 已完成`}
               onChange={() => toggle(goal)}
             />
             <div className="muse-goal-copy">
@@ -89,7 +89,7 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
             <button
               type="button"
               data-testid="muse-goal-delete"
-              aria-label="Delete goal"
+              aria-label="刪除目標"
               onClick={() => remove(goal)}
             >
               ×
@@ -103,7 +103,7 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
             className="muse-goals-more"
             onClick={() => setExpanded((current) => ({ ...current, [name]: true }))}
           >
-            Show {rows.length - 4} more
+            再顯示 {rows.length - 4} 個
           </button>
         ) : null}
       </section>
@@ -118,13 +118,13 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
     <form data-testid="muse-goal-form" className="muse-goal-form" onSubmit={submit}>
       <input
         data-testid="muse-goal-input"
-        aria-label="New goal"
+        aria-label="新目標"
         maxLength={200}
         value={title}
         onChange={(event) => setTitle(event.target.value)}
       />
       <button type="submit" data-testid="muse-goal-add">
-        Add goal
+        新增目標
       </button>
     </form>
   );
@@ -136,7 +136,7 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
       aria-labelledby="muse-goals-title"
     >
       <h1 id="muse-goals-title" data-testid="muse-page-title">
-        Goals
+        目標
       </h1>
       {writeError ? (
         <div data-testid="muse-goals-error" className="muse-goals-error" role="alert">
@@ -145,7 +145,7 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
       ) : null}
       {loading && !data ? (
         <div data-testid="muse-goals-loading" className="muse-goals-state">
-          Loading goals…
+          載入目標中…
         </div>
       ) : readFailed ? (
         <div data-testid="muse-goals-error" className="muse-goals-error" role="alert">
@@ -153,22 +153,22 @@ export function MuseGoalsPage({ load }: { load?: MuseLoad }) {
         </div>
       ) : data?.available === false ? (
         <div data-testid="muse-goals-unavailable" className="muse-goals-state">
-          Goals are unavailable in this workspace.
+          這個工作區無法使用目標。
         </div>
       ) : data?.invalid ? (
         <div data-testid="muse-goals-invalid" className="muse-goals-error" role="alert">
-          muse/goals.json could not be read.
+          無法讀取 muse/goals.json。
         </div>
       ) : (
         <>
           {goals.length === 0 ? (
             <div data-testid="muse-goals-none" className="muse-goals-state">
-              No goals yet.
+              還沒有目標。
             </div>
           ) : (
             <>
-              {section('tracking', 'Tracking', tracking)}
-              {section('done', 'Done', done)}
+              {section('tracking', '追蹤中', tracking)}
+              {section('done', '已完成', done)}
             </>
           )}
           {form}

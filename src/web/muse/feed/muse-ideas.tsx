@@ -16,7 +16,7 @@ export function MuseIdeas({
   const empty = !hasChildren && !hasScheduleIdeas && !hasDatabaseHref;
 
   return (
-    <section data-testid="muse-ideas-list" className="muse-ideas-list" aria-label="Ideas">
+    <section data-testid="muse-ideas-list" className="muse-ideas-list" aria-label="想法">
       {hasScheduleIdeas ? (
         <div data-testid="muse-schedule-ideas" className="muse-schedule-ideas">
           {scheduleIdeas}
@@ -29,10 +29,10 @@ export function MuseIdeas({
           className="muse-ideas-database-link"
           href={databaseHref}
         >
-          Open database
+          開啟資料庫
         </a>
       ) : null}
-      {empty ? <p className="muse-ideas-empty">No items yet.</p> : null}
+      {empty ? <p className="muse-ideas-empty">還沒有項目。</p> : null}
     </section>
   );
 }

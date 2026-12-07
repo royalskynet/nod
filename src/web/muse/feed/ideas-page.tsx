@@ -65,7 +65,7 @@ export function MuseIdeasPage({ load }: { load?: MuseLoad }) {
         <button
           type="button"
           data-testid="muse-idea-delete"
-          aria-label="Delete idea"
+          aria-label="刪除想法"
           onClick={() => remove(idea)}
         >
           ×
@@ -90,7 +90,7 @@ export function MuseIdeasPage({ load }: { load?: MuseLoad }) {
   return (
     <MuseIdeas>
       <h1 data-testid="muse-page-title" className="muse-page-title">
-        Ideas
+        想法
       </h1>
       {writeError ? (
         <div data-testid="muse-ideas-error" className="muse-ideas-error" role="alert">
@@ -99,7 +99,7 @@ export function MuseIdeasPage({ load }: { load?: MuseLoad }) {
       ) : null}
       {loading && !data ? (
         <div data-testid="muse-ideas-loading" className="muse-ideas-state">
-          Loading ideas…
+          載入想法中…
         </div>
       ) : readFailed ? (
         <div data-testid="muse-ideas-error" className="muse-ideas-error" role="alert">
@@ -107,17 +107,17 @@ export function MuseIdeasPage({ load }: { load?: MuseLoad }) {
         </div>
       ) : data?.available === false ? (
         <div data-testid="muse-ideas-unavailable" className="muse-ideas-state">
-          Ideas are unavailable in this workspace.
+          這個工作區無法使用想法。
         </div>
       ) : data?.invalid ? (
         <div data-testid="muse-ideas-invalid" className="muse-ideas-error" role="alert">
-          muse/ideas.json could not be read.
+          無法讀取 muse/ideas.json。
         </div>
       ) : valid ? (
         <>
           {ideas.length === 0 ? (
             <div data-testid="muse-ideas-none" className="muse-ideas-state">
-              No ideas yet.
+              還沒有想法。
             </div>
           ) : (
             <>
@@ -133,13 +133,13 @@ export function MuseIdeasPage({ load }: { load?: MuseLoad }) {
           <form data-testid="muse-idea-form" className="muse-idea-form" onSubmit={submit}>
             <input
               data-testid="muse-idea-input"
-              aria-label="New idea"
+              aria-label="新想法"
               maxLength={200}
               value={title}
               onChange={(event) => setTitle(event.target.value)}
             />
             <button type="submit" data-testid="muse-idea-add">
-              Add idea
+              新增想法
             </button>
           </form>
         </>

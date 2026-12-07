@@ -35,16 +35,16 @@ export function Sidebar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const unreadLabel =
     unreadCount > 99
-      ? 'More than 99 unread messages'
+      ? '超過 99 則未讀訊息'
       : unreadPending
         ? unreadCount
           ? `${unreadCount} or more unread messages`
-          : 'Checking unread messages'
+          : '正在檢查未讀訊息'
         : `${unreadCount} unread ${unreadCount === 1 ? 'message' : 'messages'}`;
   const chatLabel = [
     'Chat',
     unreadCount || unreadPending ? unreadLabel : null,
-    presence === 'waiting' ? 'waiting for you' : presence === 'working' ? 'Nod is working' : null,
+    presence === 'waiting' ? 'waiting for you' : presence === 'working' ? 'Nod 正在工作' : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -67,7 +67,7 @@ export function Sidebar({
   const mobileSheet = useRef<HTMLDialogElement>(null);
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, () => 'light');
   const ThemeIcon = theme === 'dark' ? Sun : Moon;
-  const themeLabel = theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+  const themeLabel = theme === 'dark' ? '切換到淺色主題' : '切換到深色主題';
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark');
   const mac = /Mac|iPhone|iPad/.test(navigator.platform);
   const desktop = desktopSettingsAvailable();
@@ -199,7 +199,7 @@ export function Sidebar({
     };
   }, [mac, desktop]);
   return (
-    <aside className="sidebar" aria-label="Sidebar">
+    <aside className="sidebar" aria-label="側欄">
       <div className="sidebar-header">
         <a
           href="/"
@@ -215,7 +215,7 @@ export function Sidebar({
           <span>Nod</span>
         </a>
       </div>
-      <nav className="main-nav" aria-label="Main navigation" id="sidebar-navigation">
+      <nav className="main-nav" aria-label="主要導覽" id="sidebar-navigation">
         <ul
           onKeyDown={(event) => {
             if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
@@ -307,7 +307,7 @@ export function Sidebar({
           type="button"
           ref={mobileTrigger}
           className="mobile-menu-trigger"
-          aria-label="Navigation menu"
+          aria-label="導覽選單"
           aria-haspopup="dialog"
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen(true)}
@@ -317,14 +317,14 @@ export function Sidebar({
         <dialog
           ref={mobileSheet}
           className="mobile-sheet"
-          aria-label="Navigation menu"
+          aria-label="導覽選單"
           onClose={closeMobileMenu}
           onClick={(event) => {
             if (event.target === event.currentTarget) closeMobileMenu();
           }}
         >
           <div className="mobile-sheet-body" tabIndex={-1}>
-            <nav className="mobile-sections" aria-label="Sections">
+            <nav className="mobile-sections" aria-label="區段">
               {sidebarItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -369,7 +369,7 @@ export function Sidebar({
                   }}
                 >
                   <Settings size={20} aria-hidden="true" />
-                  <span>Settings</span>
+                  <span>設定</span>
                 </button>
               </div>
             )}
@@ -386,13 +386,13 @@ export function Sidebar({
               onClick={toggleTheme}
             >
               <ThemeIcon size={20} aria-hidden="true" />
-              <span className="nav-label">{theme === 'dark' ? 'Light theme' : 'Dark theme'}</span>
+              <span className="nav-label">{theme === 'dark' ? '淺色主題' : '深色主題'}</span>
             </button>
           </Tooltip>
         )}
         {account && (
           <Tooltip
-            content="Settings"
+            content="設定"
             shortcut={desktop ? shortcutLabel(',', mac) : undefined}
             side="right"
             forceOpen={hints}
@@ -400,13 +400,13 @@ export function Sidebar({
             <button
               type="button"
               className={`nav-link ${path.startsWith('/settings') ? 'nav-link-active' : ''}`}
-              aria-label="Settings"
+              aria-label="設定"
               aria-current={path.startsWith('/settings') ? 'page' : undefined}
               aria-keyshortcuts={desktop ? `${mac ? 'Meta' : 'Control'}+,` : undefined}
               onClick={(event) => account.onSettings('General', event.currentTarget)}
             >
               <Settings size={20} solid={path.startsWith('/settings')} aria-hidden="true" />
-              <span className="nav-label">Settings</span>
+              <span className="nav-label">設定</span>
             </button>
           </Tooltip>
         )}

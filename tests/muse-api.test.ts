@@ -5,14 +5,15 @@ import { join } from 'node:path';
 import test from 'node:test';
 import Fastify from 'fastify';
 import { registerLocalAccess } from '../src/server/access.ts';
-import { registerMuseRoutes } from '../src/server/muse/index.ts';
+import { registerMuseRoutes, type MuseDeps } from '../src/server/muse/index.ts';
+import { memoryMuseCards, writeMuseCard } from '../src/server/muse/cards.ts';
 
 const key = 'synthetic-owner-key-synthetic-owner-key-1234567890';
 
-async function fixture(workspace?: string) {
+async function fixture(workspace?: string, deps: Partial<MuseDeps> = {}) {
   const app = Fastify();
   registerLocalAccess(app, 4310, { key, bearer: true });
-  registerMuseRoutes(app, { workspace: async () => workspace });
+  registerMuseRoutes(app, { workspace: async () => workspace, ...deps });
   await app.ready();
   return app;
 }
@@ -96,4 +97,99 @@ test('muse file download is attachment and rejects traversal and symlinks', asyn
   } finally {
     await app.close();
   }
+});
+
+function authed(
+  app: Awaited<ReturnType<typeof fixture>>,
+  method: 'GET' | 'PATCH' | 'POST' | 'DELETE',
+  path: string,
+  body?: unknown,
+  auth = true,
+) {
+  return app.inject({
+    method,
+    url: path,
+    headers: {
+      host: '127.0.0.1:4310',
+      ...(auth ? { authorization: `Bearer ${key}` } : {}),
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+    },
+    ...(body === undefined ? {} : { payload: JSON.stringify(body) }),
+  });
+}
+
+test('muse feed needs the owner key', async () => {
+  const app = await fixture(undefined);
+  try {
+    assert.equal((await authed(app, 'GET', '/api/muse/feed', undefined, false)).statusCode, 401);
+  } finally {
+    await app.close();
+  }
+});
+
+test('muse card feedback is owner scoped and dismissed cards are hidden', async () => {
+  const cards = memoryMuseCards();
+  const own = await cards.insert('owner-a', {
+    kind: 'idea',
+    title: '自己的卡',
+    summary: 'synthetic',
+    sources: [],
+    provenance: {},
+  });
+  const other = await cards.insert('owner-b', {
+    kind: 'idea',
+    title: '別人的卡',
+    summary: 'synthetic',
+    sources: [],
+    provenance: {},
+  });
+  const app = await fixture(undefined, { ownerId: 'owner-a', cards });
+  try {
+    const feedback = await authed(app, 'PATCH', `/api/muse/feed/${own.id}`, { feedback: 'up' });
+    assert.equal(feedback.statusCode, 200);
+    assert.equal(feedback.json().card.feedback, 'up');
+    assert.equal(
+      (await authed(app, 'PATCH', `/api/muse/feed/${other.id}`, { feedback: 'up' })).statusCode,
+      404,
+    );
+    assert.equal(
+      (await authed(app, 'PATCH', `/api/muse/feed/${own.id}`, { state: 'dismissed' })).statusCode,
+      200,
+    );
+    const feed = await authed(app, 'GET', '/api/muse/feed');
+    assert.deepEqual(
+      feed.json().cards.map((row: { id: string }) => row.id),
+      [other.id].filter(() => false),
+    );
+  } finally {
+    await app.close();
+  }
+});
+
+test('muse_card refuses writes after lease expiry and at the daily cap', async () => {
+  const cards = memoryMuseCards();
+  const controller = new AbortController();
+  const turn = { turnId: crypto.randomUUID(), signal: controller.signal };
+  const input = {
+    pool: undefined as never,
+    cards,
+    ownerId: 'owner-a',
+    turn,
+    dailyCap: 1,
+    card: { kind: 'idea', title: '測試', summary: 'synthetic', sources: [], provenance: {} },
+  };
+  await assert.rejects(
+    writeMuseCard({
+      ...input,
+      lockWrite: async () => {
+        throw Object.assign(new Error('This turn is no longer active.'), { statusCode: 409 });
+      },
+    }),
+    /no longer active/,
+  );
+  await writeMuseCard({ ...input, lockWrite: async (operation) => operation(undefined as never) });
+  await assert.rejects(
+    writeMuseCard({ ...input, lockWrite: async (operation) => operation(undefined as never) }),
+    /上限/,
+  );
 });

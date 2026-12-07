@@ -21,7 +21,7 @@ export type MuseFeedCard = {
   title: string;
   summary: string;
   time: string;
-  source: 'task' | 'file' | 'memory';
+  source: 'task' | 'memory';
 };
 type SourceState = 'ok' | 'off' | 'unavailable';
 
@@ -39,9 +39,8 @@ export async function museFeed(input: {
   memory?: SessionMemory;
 }) {
   const cards: MuseFeedCard[] = [];
-  const sources: { tasks: SourceState; files: SourceState; memory: SourceState } = {
+  const sources: { tasks: SourceState; memory: SourceState } = {
     tasks: 'off',
-    files: 'off',
     memory: 'off',
   };
   if (input.tasks) {
@@ -62,32 +61,13 @@ export async function museFeed(input: {
       sources.tasks = 'unavailable';
     }
   }
-  if (input.root) {
-    try {
-      const listed = await listFiles(input.root, undefined, 'all', {
-        limit: 20,
-        match: (file) => file.space !== 'muse',
-      });
-      for (const file of listed.files)
-        cards.push({
-          id: `file:${file.space}/${file.path}`,
-          title: file.name,
-          summary: `${file.space === '_root' ? 'Home' : file.space}/${file.path}`,
-          time: file.updatedAt,
-          source: 'file',
-        });
-      sources.files = 'ok';
-    } catch {
-      sources.files = 'unavailable';
-    }
-  }
   if (input.memory) {
     try {
       for (const item of await input.memory.recent(20)) {
         if (!item.at) continue;
         cards.push({
           id: `memory:${item.id}`,
-          title: item.title || 'Session note',
+          title: item.title || '工作階段筆記',
           summary: clip(item.text),
           time: item.at,
           source: 'memory',

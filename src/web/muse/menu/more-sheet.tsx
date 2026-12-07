@@ -92,12 +92,12 @@ export function MuseMoreSheet({
         role="dialog"
         aria-modal="true"
         aria-owns="muse-tabbar"
-        aria-label="More"
+        aria-label="更多"
         ref={sheet}
       >
-        <h2 className="muse-more-title">More</h2>
-        <section className="muse-more-section" aria-label="Menu">
-          <h3 className="muse-more-heading">Menu</h3>
+        <h2 className="muse-more-title">更多</h2>
+        <section className="muse-more-section" aria-label="選單">
+          <h3 className="muse-more-heading">選單</h3>
           {menuOnlyItems.map((item) => (
             <button
               key={item.key}
@@ -110,8 +110,8 @@ export function MuseMoreSheet({
             </button>
           ))}
         </section>
-        <section className="muse-more-section" aria-label="Tabs">
-          <h3 className="muse-more-heading">Tabs</h3>
+        <section className="muse-more-section" aria-label="分頁">
+          <h3 className="muse-more-heading">分頁</h3>
           {moreTabs.map((item) => (
             <button
               key={item.key}
@@ -124,8 +124,8 @@ export function MuseMoreSheet({
             </button>
           ))}
         </section>
-        <section className="muse-more-section" aria-label="Spaces">
-          <h3 className="muse-more-heading">Spaces</h3>
+        <section className="muse-more-section" aria-label="空間">
+          <h3 className="muse-more-heading">空間</h3>
           {spaces.map((space) => (
             <button
               key={space.id}
@@ -145,7 +145,7 @@ export function MuseMoreSheet({
           className="muse-more-item"
           onClick={() => go('/spaces/new')}
         >
-          Create space
+          建立空間
         </button>
         <div className="muse-more-separator" />
         <button
@@ -159,7 +159,7 @@ export function MuseMoreSheet({
             onClose();
           }}
         >
-          Report a problem
+          回報問題
         </button>
         {onLayout ? (
           <button
@@ -168,7 +168,7 @@ export function MuseMoreSheet({
             className="muse-more-item"
             onClick={onLayout}
           >
-            Desktop layout
+            桌面版面
           </button>
         ) : null}
         {onVariant ? (
@@ -178,7 +178,7 @@ export function MuseMoreSheet({
             className="muse-more-item"
             onClick={onVariant}
           >
-            App style
+            應用程式樣式
           </button>
         ) : null}
         <button
@@ -187,7 +187,7 @@ export function MuseMoreSheet({
           className="muse-more-item"
           onClick={() => go('/settings')}
         >
-          Settings
+          設定
         </button>
       </div>
     </>

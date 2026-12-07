@@ -138,7 +138,6 @@ import { createApprovals, turnOrigin } from './approvals.ts';
 import { createCommunication, publicText } from './communication.ts';
 import { logFailure } from './failure-log.ts';
 import { createTrust } from './trust.ts';
-import { untrustedBlock } from '../shared/untrusted.ts';
 import { createProactivity } from './proactivity.ts';
 import {
   connectionSources,
@@ -213,6 +212,10 @@ import { createMemoryService, importMemoryFile } from './memory.ts';
 import { createMemoryRecall } from './memory-recall.ts';
 import { createHostTools, sessionMemoryFrom } from './host-tools.ts';
 import { registerMuseRoutes } from './muse/index.ts';
+import { initializeMuseCards, postgresMuseCards, writeMuseCard } from './muse/cards.ts';
+import { museBriefEnabled, museDailyCap, runMuseBrief } from './muse/brief.ts';
+import { collectMuseTurnCandidate, collectMuseGoalCandidate } from './muse/collect.ts';
+import { untrustedBlock } from '../shared/untrusted.ts';
 import { createLearnedSkills } from './learned-skills.ts';
 import { automaticSpeechVoice, createSpeech } from './speech.ts';
 import {
@@ -231,6 +234,7 @@ import {
   stopThreadWorkers,
   sweepExpiredTurns,
   withTurnLock,
+  submitUserMessage,
   workOrigin,
   type TurnRef,
 } from './thread.ts';
@@ -880,6 +884,7 @@ async function initializeApplication(
   await mkdir(dataRoot, { recursive: true, mode: 0o700 });
   options.starting?.('database');
   await initializeDatabase();
+  await initializeMuseCards(pool);
   await adapters.initialize?.();
   options.starting?.('threads');
   await initializeThreads();
@@ -1402,6 +1407,28 @@ async function initializeApplication(
       await onboardingSuggestions
         .offer()
         .catch((error) => logFailure('onboarding_offer_failed', error));
+      const preferences = await getPreferences().catch(() => undefined);
+      const muse = preferences?.muse;
+      if (preferences && muse?.enabled && !isQuietTime(preferences)) {
+        const [hour = '07', minute = '00'] = (muse.hour || '07:00').split(':');
+        const now = new Date().toLocaleTimeString('en-GB', {
+          timeZone: preferences.timeZone || 'UTC',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        });
+        if (now >= `${hour}:${minute}`)
+          await runMuseBrief({
+            pool,
+            ownerId,
+            enqueueTurn,
+            cards: museCards,
+            dailyCap: muse.dailyCap,
+            enabled: true,
+            timeZone: preferences.timeZone,
+            limitReached: async () => Boolean(await ledger.reachedLimit()),
+          }).catch((error) => logFailure('muse_daily_brief_failed', error));
+      }
     },
     due: () => proactivity.due(),
   });
@@ -2678,7 +2705,24 @@ async function initializeApplication(
       recall: personal.recall,
       learnedSkills: learnedSkills.index,
       taskContext: tasks.context,
-      settleTask: tasks.settle,
+      settleTask: async (turn, result) => {
+        await tasks.settle(turn, result);
+        const root = await museWorkspace();
+        await collectMuseGoalCandidate({
+          pool,
+          ownerId,
+          root,
+          text: result,
+          source: 'event',
+          turn,
+        }).catch((error) => logFailure('muse_goal_candidate_failed', error));
+      },
+      museCandidate: async (turn, signal) => {
+        const preferences = await getPreferences();
+        if (!preferences.muse.enabled) return;
+        if (signal.aborted) return;
+      await collectMuseTurnCandidate({ pool, ownerId, turnId: turn.turnId, fenceToken: turn.fenceToken, curator, signal });
+      },
       taskLedger: tasks.read,
       task: async (turn, raw, sourceMessageId, priorMessageId, priorHandoff, sourcePrompt) => {
         const request = raw as { action?: unknown; model?: unknown } | undefined;
@@ -2855,6 +2899,24 @@ async function initializeApplication(
       speech,
       audioReplies: async () => (await speechPreferences.get()).speechReply,
       manage: async (turn, action, args, { admit, signal, ...provenance }) => {
+        if (action === 'muse_card') {
+          const source = (
+            await pool.query<{ source_id: string | null }>(
+              'SELECT source_id FROM turns WHERE id=$1 AND owner_id=$2',
+              [turn.turnId, ownerId],
+            )
+          ).rows[0]?.source_id;
+          if (!source?.startsWith('muse-brief:'))
+            throw new Error('muse_card is available only in a Muse brief turn.');
+          return writeMuseCard({
+            pool,
+            cards: museCards,
+            ownerId,
+            turn: { ...turn, signal },
+            card: args,
+            dailyCap: museDailyCap,
+          });
+        }
         if (action === 'prepared_list')
           return untrustedBlock('prepared work', JSON.stringify(await proactivity.prepared(args)));
         if (action === 'prepared_update') {
@@ -3555,7 +3617,56 @@ async function initializeApplication(
     return result.rows[0] ? join(dataRoot, 'workspaces', result.rows[0].id) : undefined;
   };
   const museMemory = process.env.NOD_CLAUDE_MEM_UI === '1' ? sessionMemory : undefined;
-  registerMuseRoutes(app, { workspace: museWorkspace, memory: museMemory });
+  const museCards = postgresMuseCards(pool);
+  registerMuseRoutes(app, {
+    workspace: museWorkspace,
+    memory: museMemory,
+    ownerId,
+    cards: museCards,
+    analytics: captureAnalytics,
+    tasks: async () =>
+      (await tasks.read()).map((task) => ({
+        id: task.id,
+        title: task.title,
+        status: task.status,
+        updatedAt: task.updatedAt,
+        result: task.result,
+        now: task.now,
+      })),
+    discuss: async (card) => {
+      const text = `我們來討論這張動態。卡片全文在下方資料區塊。\n\n${untrustedBlock(
+        'Muse card',
+        JSON.stringify(
+          {
+            title: card.title,
+            summary: card.summary,
+            sources: card.sources,
+            provenance: card.provenance,
+          },
+          null,
+          2,
+        ),
+      )}`;
+      await submitUserMessage(text, [], {
+        channel: 'web',
+        sourceId: `muse-discuss:${card.id}`,
+      });
+    },
+    generateBrief: async () => {
+      const preferences = await getPreferences();
+      const result = await runMuseBrief({
+        pool,
+        ownerId,
+        enqueueTurn,
+        cards: museCards,
+        manual: true,
+        enabled: museBriefEnabled(preferences),
+        timeZone: preferences.timeZone,
+        limitReached: async () => Boolean(await ledger.reachedLimit()),
+      });
+      return { accepted: result.accepted, ...(result.reason ? { reason: result.reason } : {}) };
+    },
+  });
   triage.registerRoutes(app);
   let channelSettings: Awaited<ReturnType<typeof createChannelSettings>> | undefined;
   let lastChannelObservation: { consentVersion: number; signature: string } | undefined;

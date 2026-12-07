@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode, type Ref } from 'react';
+import { untrustedBlock } from '../../shared/untrusted';
 import { MuseAssistantPanel } from './assistant-panel';
 import { MuseChatFrame } from './chat/chat-frame';
 import { MuseEmptyState } from './empty';
@@ -17,6 +18,10 @@ import './menu/more-sheet.css';
 import { MuseSearchPage } from './search/search-page';
 import { MuseSpacesPage } from './spaces/spaces-page';
 import { MuseMobileActions } from './toolbar';
+
+export function museDiscussionPrompt(title: string, cardText: string) {
+  return `我們來討論這張動態：《${title}》\n\n${untrustedBlock('Muse card', cardText)}`;
+}
 
 export function MuseCenter({
   path,

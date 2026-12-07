@@ -107,7 +107,7 @@ export async function readMuseList<T extends MuseListItem>(
 }
 
 function invalidError(kind: MuseListKind) {
-  return Object.assign(new Error(`muse/${fileName(kind)} is not valid. Fix or remove it first.`), {
+  return Object.assign(new Error(`muse/${fileName(kind)} 格式無效。請先修正或移除。`), {
     statusCode: 409,
   });
 }

@@ -28,34 +28,34 @@ function item(key: string, path: string, label: string, icon: IconComponent): Mu
 }
 
 export const musePrimaryNavItems = [
-  item('chat', '/', 'Chat', MessageCircle),
-  item('search', '/search', 'Search', Search),
-  item('feed', '/feed', 'Feed', List),
-  item('ideas', '/ideas', 'Ideas', Lightbulb),
-  item('goals', '/goals', 'Goals', Flag),
-  item('library', '/library', 'Library', Folder),
+  item('chat', '/', '聊天', MessageCircle),
+  item('search', '/search', '搜尋', Search),
+  item('feed', '/feed', '動態', List),
+  item('ideas', '/ideas', '想法', Lightbulb),
+  item('goals', '/goals', '目標', Flag),
+  item('library', '/library', '檔案庫', Folder),
 ] as const;
 
 export const museSecondaryNavItems = [
-  item('spaces', '/spaces', 'Spaces', Users),
-  item('create-space', '/spaces/new', 'Create space', Plus),
-  item('install-app', '/apps', 'Install app', Download),
-  item('settings', '/settings', 'Settings', Settings),
+  item('spaces', '/spaces', '空間', Users),
+  item('create-space', '/spaces/new', '建立空間', Plus),
+  item('install-app', '/apps', '安裝應用程式', Download),
+  item('settings', '/settings', '設定', Settings),
 ] as const;
 
 export const museTabItems = [
-  item('chat', '/', 'Chat', MessageCircle),
-  item('feed', '/feed', 'Feed', List),
-  item('ideas', '/ideas', 'Ideas', Lightbulb),
-  item('goals', '/goals', 'Goals', Flag),
-  item('library', '/library', 'Library', Folder),
+  item('chat', '/', '聊天', MessageCircle),
+  item('feed', '/feed', '動態', List),
+  item('ideas', '/ideas', '想法', Lightbulb),
+  item('goals', '/goals', '目標', Flag),
+  item('library', '/library', '檔案庫', Folder),
 ] as const;
 
 export const museAppTabItems = [
-  item('chat', '/', 'Chat', MessageCircle),
-  item('feed', '/feed', 'Feed', List),
-  item('ideas', '/ideas', 'Ideas', Lightbulb),
-  item('goals', '/goals', 'Goals', ListChecks),
-  item('library', '/library', 'Library', LayoutGrid),
-  item('menu', '/menu', 'More', Ellipsis),
+  item('chat', '/', '聊天', MessageCircle),
+  item('feed', '/feed', '動態', List),
+  item('ideas', '/ideas', '想法', Lightbulb),
+  item('goals', '/goals', '目標', ListChecks),
+  item('library', '/library', '檔案庫', LayoutGrid),
+  item('menu', '/menu', '更多', Ellipsis),
 ] as const;

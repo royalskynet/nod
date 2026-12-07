@@ -208,6 +208,7 @@ function scheduleDelayedWake(threadId: string, startAfter: Date) {
 export type TurnSource = 'user' | 'schedule' | 'event' | 'resume' | 'task';
 export const ownerStarted = (turn = 'u') => `${turn}.source IN ('user','task','resume')`;
 export interface TurnRef {
+  fenceToken?: number;
   threadId: string;
   turnId: string;
   browserId?: string;
@@ -346,6 +347,7 @@ export interface ThreadDependencies {
   ) => Promise<unknown>;
   taskContext?: (turn: TurnRef) => Promise<RuntimeContext['taskContext']>;
   settleTask?: (turn: TurnRef, result: string) => Promise<void>;
+  museCandidate?: (turn: TurnRef, signal: AbortSignal) => Promise<void>;
   taskLedger?: (threadId: string) => Promise<NonNullable<RuntimeContext['tasks']>>;
   startTurn?: (turn: TurnRef) => Promise<void>;
   runTurn: (context: RuntimeContext) => Promise<RuntimeResult>;
@@ -2305,7 +2307,7 @@ async function executeTurn(turn: any, dependencies: ThreadDependencies) {
   const turnId = turn.id as string;
   const fenceToken = typeof turn.fence_token === 'number' ? turn.fence_token : undefined;
   const threadId = turn.thread_id as string;
-  const ref: TurnRef = { threadId, turnId, browserId: turn.session_id };
+  const ref: TurnRef = { threadId, turnId, browserId: turn.session_id, fenceToken };
   const artifacts = dependencies.artifacts ?? localArtifacts;
   const controller = new AbortController();
   const { signal } = controller;
@@ -3147,6 +3149,10 @@ async function executeTurn(turn: any, dependencies: ThreadDependencies) {
         logFailure('speech_reply_failed', error, { threadId, turnId });
       }
     }
+    if (result.status === 'succeeded')
+      await dependencies
+        .museCandidate?.(ref, signal)
+        .catch((error) => logFailure('muse_candidate_failed', error, { threadId, turnId }));
     await current(async (client) => {
       if (result.status === 'succeeded') {
         await cardInteractions.fulfillSession(client, turn.session_id);

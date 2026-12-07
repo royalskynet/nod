@@ -25,27 +25,27 @@ export function MuseSearchPage({ load }: { load?: MuseLoad }) {
   const empty =
     data && !data.files.length && !data.goals.length && !data.ideas.length && !data.memory.length;
   return (
-    <section data-testid="muse-search" className="muse-search" aria-label="Search">
-      <h1 data-testid="muse-page-title">Search</h1>
+    <section data-testid="muse-search" className="muse-search" aria-label="搜尋">
+      <h1 data-testid="muse-page-title">搜尋</h1>
       <form data-testid="muse-search-form" className="muse-search-form" onSubmit={submit}>
         <input
           type="search"
           data-testid="muse-search-input"
-          aria-label="Search"
+          aria-label="搜尋"
           maxLength={200}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
-        <button type="submit">Search</button>
+        <button type="submit">搜尋</button>
       </form>
-      {path && loading ? <p data-testid="muse-search-loading">Searching…</p> : null}
+      {path && loading ? <p data-testid="muse-search-loading">搜尋中…</p> : null}
       {error ? (
         <p data-testid="muse-search-error" role="alert">
           {error}
         </p>
       ) : null}
       {data?.sources?.memory === 'unavailable' ? (
-        <p data-testid="muse-search-memory-unavailable">Memory unavailable</p>
+        <p data-testid="muse-search-memory-unavailable">記憶無法使用</p>
       ) : null}
       {data ? (
         <>
@@ -83,7 +83,7 @@ export function MuseSearchPage({ load }: { load?: MuseLoad }) {
               <span>{memory.text}</span>
             </div>
           ))}
-          {empty ? <p data-testid="muse-search-none">No results.</p> : null}
+          {empty ? <p data-testid="muse-search-none">沒有結果。</p> : null}
         </>
       ) : null}
     </section>

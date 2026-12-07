@@ -1,14 +1,14 @@
 export const museRoutes: Record<string, string> = {
-  '/ideas': 'Ideas',
-  '/goals': 'Goals',
-  '/library': 'Library',
-  '/feed': 'Feed',
-  '/search': 'Search',
-  '/menu': 'More',
-  '/spaces': 'Spaces',
-  '/spaces/new': 'Create space',
-  '/apps': 'Install app',
-  '/settings': 'Settings',
+  '/ideas': '想法',
+  '/goals': '目標',
+  '/library': '檔案庫',
+  '/feed': '動態',
+  '/search': '搜尋',
+  '/menu': '更多',
+  '/spaces': '空間',
+  '/spaces/new': '建立空間',
+  '/apps': '安裝應用程式',
+  '/settings': '設定',
 };
 
 export const museExistingRoutes = ['/apps', '/settings'];
