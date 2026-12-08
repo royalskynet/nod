@@ -127,7 +127,7 @@ test('museView routes navigation destinations without taking over existing pages
   }
 });
 
-test('museEnabled persists the query opt-in after navigation', async (t) => {
+test('museEnabled follows the url param only', async (t) => {
   const { JSDOM } = await import('jsdom');
   const dom = new JSDOM('<!doctype html>', { url: 'https://nod.example.test/?muse=1' });
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
@@ -144,8 +144,6 @@ test('museEnabled persists the query opt-in after navigation', async (t) => {
 
   assert.equal(museEnabled(), true);
   dom.window.history.pushState(null, '', '/');
-  assert.equal(museEnabled(), true);
-  dom.window.localStorage.removeItem('nod.muse');
   assert.equal(museEnabled(), false);
 });
 

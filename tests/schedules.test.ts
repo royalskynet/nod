@@ -3135,17 +3135,17 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   );
   assert.match(
     dom.window.document.querySelector('.plan-toast')?.textContent ?? '',
-    /Paused Delayed schedule/,
+    /已暫停 Delayed schedule/,
   );
   assert.equal(
     dom.window.document.querySelector('[role="switch"]')?.hasAttribute('disabled'),
     false,
   );
-  await click('button[aria-label="Delete schedule Delayed schedule"]');
+  await click('button[aria-label="刪除排程 Delayed schedule"]');
   await click('.delete-plan-actions button.button-destructive');
   assert.match(
     dom.window.document.querySelector('.delete-plan-dialog')?.textContent ?? '',
-    /Deleting/,
+    /刪除中/,
   );
   await waitFor(
     () => dom.window.document.querySelector('.delete-plan-dialog') === null,
@@ -3172,7 +3172,7 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   assert.equal(current.enabled, false);
   assert.match(
     dom.window.document.querySelector('.plan-toast')?.textContent ?? '',
-    /Paused Delayed schedule/,
+    /已暫停 Delayed schedule/,
   );
   assert.equal(
     dom.window.document.querySelector('[role="switch"]')?.hasAttribute('disabled'),
@@ -3180,7 +3180,7 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   );
   assert.ok(reads > beforeReads);
   assert.deepEqual(mutations, ['PATCH', 'DELETE', 'PATCH']);
-  await click('button[aria-label="Delete schedule Delayed schedule"]');
+  await click('button[aria-label="刪除排程 Delayed schedule"]');
   await click('.delete-plan-actions button.button-destructive');
   await waitFor(
     () => current === null && dom.window.document.querySelector('.delete-plan-dialog') === null,
@@ -3191,18 +3191,18 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   assert.deepEqual(mutations, ['PATCH', 'DELETE', 'PATCH', 'DELETE']);
   current = schedule;
   holdNextMutation = true;
-  await click('button[aria-label="Delete schedule Delayed schedule"]');
+  await click('button[aria-label="刪除排程 Delayed schedule"]');
   await click('.delete-plan-actions button.button-destructive');
   await waitFor(
     () =>
       dom.window.document
         .querySelector('.delete-plan-dialog')
-        ?.textContent?.includes('The deletion may still finish.') === true,
+        ?.textContent?.includes('刪除仍可能完成。再試一次前，請檢查排程狀態。') === true,
     'unresolved deletion',
   );
   assert.match(
     dom.window.document.querySelector('.delete-plan-dialog')?.textContent ?? '',
-    /deletion may still finish/i,
+    /刪除仍可能完成/,
   );
   assert.equal(
     dom.window.document
@@ -3235,14 +3235,14 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
     dom.window.document.querySelector('[role="switch"]')?.hasAttribute('disabled'),
     true,
   );
-  assert.equal(buttonByText('Try again'), undefined);
+  assert.equal(buttonByText('再試一次'), undefined);
   assert.equal(current, schedule);
   assert.equal(attempts.filter((method) => method === 'PATCH').length, 3);
-  await clickButton('Check status');
-  await waitFor(() => Boolean(buttonByText('Try again')), 'qualified pause retry');
+  await clickButton('檢查狀態');
+  await waitFor(() => Boolean(buttonByText('再試一次')), 'qualified pause retry');
   assert.ok(dom.window.document.querySelector('[role="switch"]')?.hasAttribute('disabled'));
   mutationDelay = 650;
-  await clickButton('Try again');
+  await clickButton('再試一次');
   await waitFor(
     () =>
       current?.enabled === false &&
@@ -3259,27 +3259,27 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   assert.equal(attempts.filter((method) => method === 'PATCH').length, 4);
   current = schedule;
   holdNextMutation = true;
-  await click('button[aria-label="Delete schedule Delayed schedule"]');
+  await click('button[aria-label="刪除排程 Delayed schedule"]');
   await click('.delete-plan-actions button.button-destructive');
   await waitFor(
     () =>
       dom.window.document
         .querySelector('.delete-plan-dialog')
-        ?.textContent?.includes('The deletion may still finish.') === true,
+        ?.textContent?.includes('刪除仍可能完成。再試一次前，請檢查排程狀態。') === true,
     'unresolved deletion before retry',
   );
   assert.equal(attempts.filter((method) => method === 'DELETE').length, 4);
-  assert.equal(buttonByText('Try deleting again'), undefined);
-  await clickButton('Check status');
-  await waitFor(() => Boolean(buttonByText('Try deleting again')), 'qualified deletion retry');
+  assert.equal(buttonByText('再試著刪除'), undefined);
+  await clickButton('檢查狀態');
+  await waitFor(() => Boolean(buttonByText('再試著刪除')), 'qualified deletion retry');
   assert.equal(
     [...dom.window.document.querySelectorAll<HTMLButtonElement>('.delete-plan-actions button')]
-      .find((button) => button.textContent?.trim() === 'Delete schedule')
+      .find((button) => button.textContent?.trim() === '刪除排程')
       ?.hasAttribute('disabled'),
     true,
   );
   mutationDelay = 650;
-  await clickButton('Try deleting again');
+  await clickButton('再試著刪除');
   await waitFor(
     () => current === null && dom.window.document.querySelector('.delete-plan-dialog') === null,
     'retried deletion',
@@ -3291,7 +3291,7 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
   assert.equal(attempts.filter((method) => method === 'DELETE').length, 5);
   current = { ...schedule, title: 'Changed elsewhere', revision: 2 };
   mutationDelay = 0;
-  await click('button[aria-label="Edit schedule Delayed schedule"]');
+  await click('button[aria-label="編輯排程 Delayed schedule"]');
   const title = dom.window.document.querySelector<HTMLInputElement>('.schedule-editor-form input');
   assert.ok(title);
   await act(async () => {
@@ -3301,8 +3301,8 @@ test('scheduled controls reconcile pause and delete after a client timeout', asy
     );
     title.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   });
-  assert.equal(buttonByText('Save changes')?.hasAttribute('disabled'), false);
-  await clickButton('Save changes');
+  assert.equal(buttonByText('儲存變更')?.hasAttribute('disabled'), false);
+  await clickButton('儲存變更');
   assert.equal(attempts.filter((method) => method === 'PATCH').length, 5);
   await waitFor(
     () =>

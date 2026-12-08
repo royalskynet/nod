@@ -134,25 +134,25 @@ test('failed approval cards show the reason and distinguish an action that did n
     const html = renderToStaticMarkup(
       createElement(Component, { approval, children: 'Synthetic approval' }),
     );
-    assert.match(html, /Not run/);
+    assert.match(html, /未執行/);
     assert.match(html, /HTTP 503/);
-    assert.doesNotMatch(html, />Expired</);
+    assert.doesNotMatch(html, />已過期</);
     const expired = renderToStaticMarkup(
       createElement(Component, {
         approval: { ...approval, failure: undefined },
         children: 'Synthetic approval',
       }),
     );
-    assert.match(expired, /Expired/);
+    assert.match(expired, /已過期/);
     const uncertain = renderToStaticMarkup(
       createElement(Component, {
         approval: { ...approval, state: 'uncertain' as const },
         children: 'Synthetic approval',
       }),
     );
-    assert.match(uncertain, /May have run/);
+    assert.match(uncertain, /可能已執行/);
     assert.match(uncertain, /HTTP 503/);
-    assert.doesNotMatch(uncertain, /Not run/);
+    assert.doesNotMatch(uncertain, /未執行/);
   }
 });
 
@@ -1264,8 +1264,17 @@ test('remote access authenticates cookies and bearer clients only on the configu
       200,
     );
   }
+  assert.equal(
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/api/fixture',
+        headers: { ...authorized, host: 'localhost:4310' },
+      })
+    ).statusCode,
+    200,
+  );
   for (const headers of [
-    { ...authorized, host: 'localhost:4310' },
     { ...authorized, host: 'attacker.example', 'x-forwarded-host': 'nod.example' },
     { ...authorized, origin: 'http://nod.example' },
     { ...authorized, origin: 'https://attacker.example' },
