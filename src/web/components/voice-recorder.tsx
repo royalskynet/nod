@@ -158,7 +158,7 @@ export function MicrophonePicker({
               panel.current?.querySelector<HTMLButtonElement>(
                 setupOpen
                   ? 'button'
-                  : '[aria-checked="true"], [aria-label="Allow microphone access"]',
+                  : '[aria-checked="true"], [aria-label="允許麥克風存取"]',
               ),
             );
             if (setupOpen || (microphoneAccess && (!recorder.microphoneId || selected)))
