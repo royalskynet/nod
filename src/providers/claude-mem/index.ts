@@ -3,6 +3,7 @@ import type { SessionMemory, SessionMemoryItem } from '../../ports/session-memor
 type ClaudeMemOptions = {
   url: string;
   token?: string;
+  projects: string[];
   timeoutMs?: number;
   maxItems?: number;
   maxChars?: number;
@@ -124,6 +125,11 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
   const timeoutMs = positiveInteger(options.timeoutMs, 5000);
   const maxItems = positiveInteger(options.maxItems, 20);
   const maxChars = positiveInteger(options.maxChars, 600);
+  const projects = new Set(options.projects);
+
+  function allowed(row: unknown) {
+    return isRow(row) && typeof row.project === 'string' && projects.has(row.project);
+  }
 
   async function fetchJson(
     path: string,
@@ -166,7 +172,7 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
         '/api/search',
         [
           ['query', text],
-          ['limit', String(boundedLimit(limit, 10, maxItems))],
+          ['limit', String(maxItems)],
           ['format', 'json'],
         ],
         signal,
@@ -177,18 +183,19 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
       const items: SessionMemoryItem[] = [];
       for (const [key, kind] of buckets) {
         for (const row of bucketRows(body, key)) {
+          if (!allowed(row)) continue;
           const item = memoryItem(row, kind, maxChars);
           if (item) items.push(item);
         }
       }
-      return items;
+      return items.slice(0, boundedLimit(limit, 10, maxItems));
     },
 
     async recent(limit = 10, signal?: AbortSignal) {
       const body = await fetchJson(
         '/api/observations',
         [
-          ['limit', String(boundedLimit(limit, 10, maxItems))],
+          ['limit', String(maxItems)],
           ['offset', '0'],
         ],
         signal,
@@ -202,10 +209,11 @@ export function createClaudeMem(options: ClaudeMemOptions): SessionMemory {
             : [];
       const items: SessionMemoryItem[] = [];
       for (const row of rows) {
+        if (!allowed(row)) continue;
         const item = memoryItem(row, 'observation', maxChars);
         if (item) items.push(item);
       }
-      return items;
+      return items.slice(0, boundedLimit(limit, 10, maxItems));
     },
   };
 }

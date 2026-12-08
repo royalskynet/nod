@@ -23,10 +23,16 @@ test('claude-mem client rejects non-loopback and credentialed URLs', () => {
     'http://user:pw@127.0.0.1:37702',
     'not a url',
   ])
-    assert.throws(() => createClaudeMem({ url }));
-  assert.doesNotThrow(() => createClaudeMem({ url: 'http://127.0.0.1:37702' }));
-  assert.doesNotThrow(() => createClaudeMem({ url: 'http://localhost:37702' }));
-  assert.doesNotThrow(() => createClaudeMem({ url: 'http://[::1]:37702/' }));
+    assert.throws(() => createClaudeMem({ url, projects: ['synthetic-project'] }));
+  assert.doesNotThrow(() =>
+    createClaudeMem({ url: 'http://127.0.0.1:37702', projects: ['synthetic-project'] }),
+  );
+  assert.doesNotThrow(() =>
+    createClaudeMem({ url: 'http://localhost:37702', projects: ['synthetic-project'] }),
+  );
+  assert.doesNotThrow(() =>
+    createClaudeMem({ url: 'http://[::1]:37702/', projects: ['synthetic-project'] }),
+  );
 });
 
 test('claude-mem search sends json format and normalizes synthetic memory rows', async () => {
@@ -51,8 +57,15 @@ test('claude-mem search sends json format and normalizes synthetic memory rows',
             created_at_epoch: 1764892800000,
           },
         ],
-        sessions: [{ id: 2, request: 'Synthetic session', learned: 'Synthetic learned' }],
-        prompts: [{ id: 3, prompt_text: 'Synthetic prompt' }],
+        sessions: [
+          {
+            id: 2,
+            request: 'Synthetic session',
+            learned: 'Synthetic learned',
+            project: 'synthetic-project',
+          },
+        ],
+        prompts: [{ id: 3, prompt_text: 'Synthetic prompt', project: 'synthetic-project' }],
       }),
     );
   });
@@ -60,6 +73,7 @@ test('claude-mem search sends json format and normalizes synthetic memory rows',
     const memory = createClaudeMem({
       url: await listen(server),
       token: 'synthetic-token',
+      projects: ['synthetic-project'],
       maxItems: 20,
     });
     const items = await memory.search('  alpha  ', 99);
@@ -86,12 +100,14 @@ test('claude-mem search sends json format and normalizes synthetic memory rows',
       kind: 'session',
       title: 'Synthetic session',
       text: 'Synthetic learned',
+      project: 'synthetic-project',
     });
     assert.deepEqual(items[2], {
       id: '3',
       kind: 'prompt',
       title: 'Synthetic prompt',
       text: 'Synthetic prompt',
+      project: 'synthetic-project',
     });
     const count = requests.length;
     assert.deepEqual(await memory.search('   '), []);
@@ -113,7 +129,7 @@ test('claude-mem errors do not expose response bodies or queries', async () => {
     response.end('SYNTHETIC-PRIVATE-BODY');
   });
   try {
-    const memory = createClaudeMem({ url: await listen(server) });
+    const memory = createClaudeMem({ url: await listen(server), projects: ['synthetic-project'] });
     for (const query of ['private-query', 'bad-json']) {
       const failure = await memory.search(query).then(
         () => undefined,
@@ -138,6 +154,7 @@ test('claude-mem recent accepts items, observations, and array response shapes',
         id: 1,
         title: 'Synthetic recent',
         narrative: 'Synthetic narrative',
+        project: 'synthetic-project',
         created_at: '2026-12-02T00:00:00.000Z',
       },
       'not an object',
@@ -149,13 +166,14 @@ test('claude-mem recent accepts items, observations, and array response shapes',
     else response.end(JSON.stringify(rows));
   });
   try {
-    const memory = createClaudeMem({ url: await listen(server) });
+    const memory = createClaudeMem({ url: await listen(server), projects: ['synthetic-project'] });
     const expected = [
       {
         id: '1',
         kind: 'observation',
         title: 'Synthetic recent',
         text: 'Synthetic narrative',
+        project: 'synthetic-project',
         at: '2026-12-02T00:00:00.000Z',
       },
     ];
@@ -174,7 +192,7 @@ test('claude-mem readiness is true only for HTTP 200', async () => {
     response.end('{}');
   });
   try {
-    const memory = createClaudeMem({ url: await listen(server) });
+    const memory = createClaudeMem({ url: await listen(server), projects: ['synthetic-project'] });
     assert.equal(await memory.ready(), true);
     status = 202;
     assert.equal(await memory.ready(), false);
@@ -188,14 +206,28 @@ test('claude-mem ignores out-of-range epoch dates', async () => {
     response.writeHead(200, { 'content-type': 'application/json' });
     response.end(
       JSON.stringify({
-        items: [{ id: 1, title: 'Synthetic', narrative: 'text', created_at_epoch: 1e20 }],
+        items: [
+          {
+            id: 1,
+            title: 'Synthetic',
+            narrative: 'text',
+            project: 'synthetic-project',
+            created_at_epoch: 1e20,
+          },
+        ],
       }),
     );
   });
   try {
-    const memory = createClaudeMem({ url: await listen(server) });
+    const memory = createClaudeMem({ url: await listen(server), projects: ['synthetic-project'] });
     assert.deepEqual(await memory.recent(1), [
-      { id: '1', kind: 'observation', title: 'Synthetic', text: 'text' },
+      {
+        id: '1',
+        kind: 'observation',
+        title: 'Synthetic',
+        text: 'text',
+        project: 'synthetic-project',
+      },
     ]);
   } finally {
     await close(server);
