@@ -47,7 +47,7 @@ export function MuseCenter({
   const workspaceRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    workspaceRef.current?.scrollTo({ left: 0, top: 0, behavior: 'auto' });
+    workspaceRef.current?.scrollTo?.({ left: 0, top: 0, behavior: 'auto' });
   }, [path]);
 
   let routeContent: ReactNode = null;
