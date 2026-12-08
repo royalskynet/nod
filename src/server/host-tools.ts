@@ -3,11 +3,15 @@ import type { SessionMemory } from '../ports/session-memory.ts';
 
 export function sessionMemoryFrom(
   env: Record<string, string | undefined>,
-  create: (options: { url: string; token?: string }) => SessionMemory,
+  create: (options: { url: string; token?: string; projects: string[] }) => SessionMemory,
 ): SessionMemory | undefined {
   const url = env.NOD_CLAUDE_MEM_URL;
-  if (!url) return undefined;
-  return create({ url, token: env.NOD_CLAUDE_MEM_TOKEN || undefined });
+  const projects = (env.NOD_CLAUDE_MEM_PROJECTS ?? '')
+    .split(',')
+    .map((project) => project.trim())
+    .filter((project) => project.length > 0);
+  if (!url || projects.length === 0) return undefined;
+  return create({ url, token: env.NOD_CLAUDE_MEM_TOKEN || undefined, projects });
 }
 
 function limit(value: unknown) {
