@@ -91,7 +91,7 @@ export function CardPickSend({
         {extra}
         {open && pick.multiple && (
           <p className="card-pick-hint" aria-live="polite">
-            {selectedCount ? `${selectedCount} selected` : 'Pick one or more'}
+            {selectedCount ? `${selectedCount} selected` : '選取一個或多個'}
           </p>
         )}
         {open && (

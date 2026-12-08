@@ -196,7 +196,7 @@ export function FileActions({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`Use ${item.name} in message`}
+            aria-label={`在訊息中使用 ${item.name}`}
             title="加入訊息"
             onClick={() => reuseFile(item, location)}
           >

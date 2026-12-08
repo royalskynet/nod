@@ -193,7 +193,7 @@ export function AnswerChoices({
           )}
           {multiple && (
             <p className="choice-card-count" aria-live="polite">
-              {count ? `${count} selected` : 'Pick one or more'}
+              {count ? `${count} selected` : '選取一個或多個'}
             </p>
           )}
         </div>

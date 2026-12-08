@@ -414,7 +414,7 @@ export function TaskStackCard({
           <button
             type="button"
             className="task-stack-close task-stack-back"
-            aria-label="所有任務"
+            aria-label="所有執行中的任務"
             onClick={onBack}
           >
             <ChevronLeft size={16} aria-hidden="true" />
