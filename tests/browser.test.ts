@@ -6277,7 +6277,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           copyResponseGate = undefined;
           await new Promise(resolve => setTimeout(resolve, 0));
         });
-        assert.match(document.querySelector('.browser-handoff-feedback').textContent, /ended/);
+        assert.match(document.querySelector('.browser-handoff-feedback').textContent, /這次瀏覽器交接已結束。請在聊天中繼續。/);
         assert.equal(closedSignal.aborted, true);
         assert.equal(await closedWrite, false);
         assert.deepEqual(clipboardWrites, []);
@@ -6434,7 +6434,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       const trigger = () => document.querySelector('.voice-picker-trigger');
       const dialog = label => [...document.querySelectorAll('[role="dialog"]')].find(element =>
         element.getAttribute('aria-labelledby')?.split(/\s+/).some(id => document.getElementById(id)?.textContent === label));
-      const picker = () => document.querySelector('[role="menu"][aria-label="Choose voice"]');
+      const picker = () => document.querySelector('[role="menu"][aria-label="選擇語音"]');
       const close = async () => {
         await act(async () => picker().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
         await settle(() => !picker());
@@ -6494,19 +6494,19 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           search.dispatchEvent(new Event('input', { bubbles: true }));
         });
         assert.equal(picker().querySelectorAll('.voice-choice').length, 1);
-        assert.ok(picker().querySelector('[aria-label^="Choose Heart"]'));
+        assert.ok(picker().querySelector('[aria-label^="選擇 Heart"]'));
         await click('Clear voice search', picker());
         await act(async () => {
-          picker().querySelector('[aria-label^="Choose Coral"]').focus();
+          picker().querySelector('[aria-label^="選擇 Coral"]').focus();
           document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'd', bubbles: true, cancelable: true }));
         });
-        assert.equal(document.activeElement, picker().querySelector('[aria-label^="Choose Dora"]'));
+        assert.equal(document.activeElement, picker().querySelector('[aria-label^="選擇 Dora"]'));
         assert.deepEqual(writes, []);
-        await click('Play ' + dora, picker());
+        await click('播放 ' + dora, picker());
         assert.deepEqual(JSON.parse(requests[0].options.body), { voice: 'local:pf_dora', locale: 'pt-PT' });
         assert.deepEqual(writes, []);
         assert.equal(settings.speechVoice, 'local:pf_dora');
-        await click('Play ' + alex, picker());
+        await click('播放 ' + alex, picker());
         assert.equal(requests[0].options.signal.aborted, true);
         assert.deepEqual(JSON.parse(requests[1].options.body), { voice: 'local:pm_alex', locale: 'pt-PT' });
         await resolve(0);
@@ -6514,9 +6514,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await resolve(1);
         assert.equal(players[0].playing, true);
         const firstUrl = players[0].src;
-        await click('Stop ' + alex, picker());
+        await click('停止 ' + alex, picker());
         released(players[0], firstUrl);
-        await click('Play ' + dora, picker());
+        await click('播放 ' + dora, picker());
         await resolve(2);
         assert.equal(players[1].playing, true);
         const secondUrl = players[1].src;
@@ -6526,9 +6526,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         released(players[1], secondUrl);
         assert.deepEqual(writes, []);
         await open();
-        await click('Play ' + dora, picker());
+        await click('播放 ' + dora, picker());
         delaySave = true;
-        await click('Choose Dora, Brazilian Portuguese, Free voices', picker());
+        await click('選擇 Dora, Brazilian Portuguese, Free voices', picker());
         assert.equal(requests[3].options.signal.aborted, true);
         assert.ok(picker());
         assert.equal(busy.at(-1), true);
@@ -6540,28 +6540,28 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await resolve(3);
         assert.equal(players.length, 2);
         await settle(() => trigger().getAttribute('aria-disabled') !== 'true');
-        await click('Play ' + dora);
+        await click('播放 ' + dora);
         assert.deepEqual(JSON.parse(requests[4].options.body), { voice: 'local:pf_dora', locale: 'pt-PT' });
         await resolve(4);
         assert.equal(players[2].playing, true);
         const thirdUrl = players[2].src;
         await openKeyboard('ArrowUp');
         released(players[2], thirdUrl);
-        await click('Play ' + alex, picker());
+        await click('播放 ' + alex, picker());
         await close();
         assert.equal(requests[5].options.signal.aborted, true);
         await resolve(5);
         assert.equal(players.length, 3);
         assert.deepEqual(writes, [{ speechVoice: 'local:pf_dora' }]);
         await settle(() => !picker());
-        await click('Play ' + dora);
+        await click('播放 ' + dora);
         await openKeyboard('ArrowDown');
         assert.equal(requests[6].options.signal.aborted, true);
         await resolve(6);
         assert.equal(players.length, 3);
         await close();
         await settle(() => !picker());
-        await click('Play ' + dora);
+        await click('播放 ' + dora);
         await act(async () => requests[7].resolve(Response.json({ error: 'Synthetic preview failure' }, { status: 503 })));
         assert.ok(document.body.textContent.includes('Synthetic preview failure'));
         assert.equal(requests.length, 8);
@@ -6570,7 +6570,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(settings.speechVoice, 'local:pf_dora');
         await close();
         await settle(() => !picker());
-        await click('Play ' + dora);
+        await click('播放 ' + dora);
         await resolve(8);
         const fourthUrl = players[3].src;
         await act(async () => root.unmount());
@@ -6581,7 +6581,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await render();
         await settle(() => trigger());
         await open();
-        await click('Play ' + alex, picker());
+        await click('播放 ' + alex, picker());
         await act(async () => root.unmount());
         mounted = false;
         assert.equal(requests[9].options.signal.aborted, true);
@@ -6601,14 +6601,14 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         const beforeDownload = writes.length;
         await open();
         for (const outcome of ['cancel', 'failure', 'complete']) {
-          const label = outcome === 'complete' ? 'Retry voice download' : 'Download free voices';
+          const label = outcome === 'complete' ? '重新下載語音' : '下載免費語音';
           await click(label, picker());
           const preparation = preparations.at(-1);
           assert.equal(busy.at(-1), true);
           assert.equal(preparation.options.signal.aborted, false);
           assert.equal(JSON.parse(preparation.options.body).inputOnly, undefined);
           if (outcome === 'cancel') {
-            await click('Cancel voice download', picker());
+            await click('取消語音下載', picker());
             assert.equal(preparation.options.signal.aborted, true);
           } else if (outcome === 'failure') {
             await act(async () => preparation.resolve(Response.json({ error: 'Synthetic download failure' }, { status: 503 })));
@@ -6616,7 +6616,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
             settings = { ...settings, local: { state: 'downloading', progress: 100 } };
             await act(async () => window.dispatchEvent(new Event('focus')));
             await settle(() => picker().querySelector('[data-state="preparing"]'));
-            assert.equal(picker().querySelector('[aria-label="Choose Dora, Brazilian Portuguese, Free voices"]'), null);
+            assert.equal(picker().querySelector('[aria-label="選擇 Dora, Brazilian Portuguese, Free voices"]'), null);
             assert.equal(settings.speechVoice, 'openai:coral');
             assert.equal(busy.at(-1), true);
             settings = { ...settings, local: { state: 'ready' }, voices: [...settings.voices, ...downloadedVoices] };
@@ -6627,12 +6627,12 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           assert.equal(settings.speechVoice, 'openai:coral');
           assert.equal(writes.length, beforeDownload);
         }
-        assert.ok(picker().querySelector('[aria-label="Choose Dora, Brazilian Portuguese, Free voices"]'));
-        await click('Choose Dora, Brazilian Portuguese, Free voices', picker());
+        assert.ok(picker().querySelector('[aria-label="選擇 Dora, Brazilian Portuguese, Free voices"]'));
+        await click('選擇 Dora, Brazilian Portuguese, Free voices', picker());
         await settle(() => !picker() && settings.speechVoice === 'local:pf_dora');
         assert.deepEqual(writes.at(-1), { speechVoice: 'local:pf_dora' });
         await open();
-        assert.ok(picker().querySelector('[aria-label="Choose Coral, Warm and friendly, OpenAI"]'));
+        assert.ok(picker().querySelector('[aria-label="選擇 Coral, Warm and friendly, OpenAI"]'));
         await close();
         delaySave = true;
         failSave = true;
@@ -6657,9 +6657,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         });
         delaySave = true;
         failSave = true;
-        const failedChoice = picker().querySelector('[aria-label="Choose Coral, Warm and friendly, OpenAI"]');
+        const failedChoice = picker().querySelector('[aria-label="選擇 Coral, Warm and friendly, OpenAI"]');
         await act(async () => failedChoice.focus());
-        await click('Choose Coral, Warm and friendly, OpenAI', picker());
+        await click('選擇 Coral, Warm and friendly, OpenAI', picker());
         assert.ok(picker());
         assert.equal(failedChoice.getAttribute('aria-disabled'), 'true');
         await act(async () => saves.at(-1).complete());
@@ -6670,7 +6670,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(settings.speechVoice, 'local:pf_dora');
         failSave = false;
         delaySave = false;
-        await click('Choose Coral, Warm and friendly, OpenAI', picker());
+        await click('選擇 Coral, Warm and friendly, OpenAI', picker());
         await settle(() => !picker() && settings.speechVoice === 'openai:coral');
         const beforeCatalogLoss = writes.length;
         settings = { ...settings, speechVoice: 'elevenlabs-direct:saved' };
@@ -6684,15 +6684,15 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         settings = { ...settings, voices: [...settings.voices, { id: 'elevenlabs-direct:replacement', name: 'Replacement', description: 'Warm', engine: 'ElevenLabs', source: 'elevenlabs' }] };
         await act(async () => window.dispatchEvent(new Event('focus')));
         await open();
-        await click('Choose Replacement, Warm, ElevenLabs', picker());
+        await click('選擇 Replacement, Warm, ElevenLabs', picker());
         await settle(() => settings.speechVoice === 'elevenlabs-direct:replacement');
         assert.deepEqual(writes.at(-1), { speechVoice: 'elevenlabs-direct:replacement' });
         await open();
-        await act(async () => [...picker().querySelectorAll('.voice-choice')].find(item => item.textContent.startsWith('Automatic')).click());
+        await act(async () => [...picker().querySelectorAll('.voice-choice')].find(item => item.textContent.startsWith('自動')).click());
         await settle(() => settings.speechVoice === null && busy.at(-1) === false);
         assert.deepEqual(writes.at(-1), { speechVoice: null });
         const beforeAutomaticSample = writes.length;
-        await click('Play ' + dora);
+        await click('播放 ' + dora);
         assert.deepEqual(JSON.parse(requests.at(-1).options.body), { voice: 'local:pf_dora', locale: 'pt-PT' });
         await resolve(requests.length - 1);
         const automaticPlayer = players.at(-1);
@@ -6704,7 +6704,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         released(automaticPlayer, automaticUrl);
         assert.equal(settings.speechVoice, null);
         assert.equal(writes.length, beforeAutomaticSample);
-        await click('Play Coral sample, Warm and friendly');
+        await click('播放 Coral sample, Warm and friendly');
         assert.deepEqual(JSON.parse(requests.at(-1).options.body), { voice: 'openai:coral', locale: 'pt-PT' });
         assert.equal(writes.length, beforeAutomaticSample);
         const enter = async (input, value) => act(async () => {
@@ -6717,7 +6717,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(catalogs.length, 1);
         await act(async () => [...picker().querySelectorAll('.voice-provider-option')].find(item => item.textContent.includes('OpenAI')).click());
         await settle(() => dialog('OpenAI'));
-        await act(async () => [...dialog('OpenAI').querySelectorAll('button')].find(item => ['Connect', 'Add API key'].includes(item.textContent.trim())).click());
+        await act(async () => [...dialog('OpenAI').querySelectorAll('button')].find(item => ['連線', '新增 API 金鑰'].includes(item.textContent.trim())).click());
         const keyInput = dialog('OpenAI').querySelector('input[type="password"]');
         await enter(keyInput, 'synthetic-retry-key');
         assert.ok(drafts.has('voice-connection'));
@@ -6738,7 +6738,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => catalogs[1].complete());
         delayCatalog = false;
         await settle(() => !dialog('OpenAI') && picker());
-        assert.ok(picker().querySelector('[aria-label^="Choose Cedar"]'));
+        assert.ok(picker().querySelector('[aria-label^="選擇 Cedar"]'));
         assert.equal(writes.length, beforeAutomaticSample);
         await act(async () => [...picker().querySelectorAll('.voice-provider-option')].find(item => item.textContent.includes('OpenRouter')).click());
         await settle(() => dialog('OpenRouter'));
@@ -7411,12 +7411,12 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.ok(button, label);
         await act(async () => {
           button.click();
-          if (label === 'Cancel recording' || label === 'Discard recording')
+          if (label === '取消錄音' || label === '捨棄錄音')
             await new Promise((resolve) => setTimeout(resolve, 20));
         });
       };
       const microphoneSettings = async (keyboard = false) => {
-        const button = document.querySelector('[aria-label="Record an audio message"]');
+        const button = document.querySelector('[aria-label="錄製音訊訊息"]');
         assert.ok(button);
         await act(async () => {
           button.focus();
@@ -7426,13 +7426,13 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         });
       };
       const choose = async (files) => {
-        const button = document.querySelector('[aria-label="Attach files"]');
+        const button = document.querySelector('[aria-label="附加檔案"]');
         await act(async () => button.focus());
         assert.ok(document.activeElement === button, 'Expected focus: ' + (button)?.getAttribute('aria-label'));
         const input = document.querySelector('input[type="file"]');
         let pickerOpened = false;
         input.addEventListener('click', () => { pickerOpened = true; }, { once: true });
-        await click('Attach files');
+        await click('附加檔案');
         assert.equal(pickerOpened, true);
         Object.defineProperty(input, 'files', { configurable: true, value: files });
         await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
@@ -7568,7 +7568,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => replaceText(''));
         await paste(atLimitPaste);
         await settle(() => currentText.length === 100_000);
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, false);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, false);
         const sentBeforeAtLimit = sends.length;
         await submit();
         assert.equal(sends.length, sentBeforeAtLimit + 1);
@@ -7577,7 +7577,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => replaceText(''));
         await paste(longPaste);
         await settle(() => currentText.length === 100_001);
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, true);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, true);
         const sentBeforeLongPaste = sends.length;
         await submit();
         assert.equal(sends.length, sentBeforeLongPaste);
@@ -7899,22 +7899,22 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await settle(() => requests.length === 1);
         assert.equal(drafts.length, 2);
         assert.equal(drafts[0].downloadUrl, undefined);
-        assert.ok(document.querySelector('[aria-label="Send message"]').disabled);
-        await click('Open Review.txt');
+        assert.ok(document.querySelector('[aria-label="傳送訊息"]').disabled);
+        await click('開啟 Review.txt');
         assert.equal(opened[0][2], 'drafts');
         assert.equal(opened[0][0], drafts[0].id);
-        await click('Remove Queued.txt');
+        await click('移除 Queued.txt');
         assert.equal(revoked.filter((url) => url === created[1].url).length, 1);
         await act(async () =>
           requests[0].resolve(Response.json({ error: 'Synthetic upload failure' }, { status: 503 })),
         );
-        await settle(() => document.querySelector('[aria-label="Retry uploading Review.txt"]'));
+        await settle(() => document.querySelector('[aria-label="重新上傳 Review.txt"]'));
         assert.equal(drafts.length, 1);
         assert.equal(drafts[0].url, created[0].url);
         assert.equal(requests.length, 1);
         await submit();
         assert.equal(sends.length, 0);
-        await click('Retry uploading Review.txt');
+        await click('重新上傳 Review.txt');
         await settle(() => requests.length === 2);
         assert.equal(created.length, 2);
         for (const request of requests) {
@@ -7933,7 +7933,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => reuseFile(drafts[0]));
         assert.equal(drafts.length, 1);
         delete window.nodDesktop;
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, false);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, false);
         await submit();
         await settle(
           () =>
@@ -7944,7 +7944,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(sends[0].displayText, undefined);
         assert.equal(revoked.includes(created[0].url), false);
         assert.deepEqual(JSON.parse(renewals.at(-1).options.body), { ids: [artifact.id] });
-        await settle(() => !document.querySelector('[aria-label="Send message"]').disabled);
+        await settle(() => !document.querySelector('[aria-label="傳送訊息"]').disabled);
         result = { sent: true };
         await submit();
         await settle(() => drafts.length === 0);
@@ -7959,7 +7959,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await settle(() => requests.length === 3);
         assert.equal(created.length, 2);
         assert.equal(drafts.length, 0);
-        for (const file of [...unsafe].reverse()) await click('Remove ' + file.name);
+        for (const file of [...unsafe].reverse()) await click('移除 ' + file.name);
         await settle(() => requests[2].options.signal.aborted);
         assert.equal(requests.length, 3);
         const finalFiles = [
@@ -7990,54 +7990,54 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         const restoredRenewal = renewals.at(-1);
         assert.equal(restoredRenewal.options.signal.aborted, false);
         assert.deepEqual(JSON.parse(restoredRenewal.options.body), { ids: restoredFiles.map(file => file.id) });
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, true);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, true);
         await submit();
         assert.equal(sends.length, 2);
         assert.equal(requests.length, 4);
         await act(async () => restoredRenewal.resolve(Response.json(restoredFiles.slice(1))));
-        await settle(() => document.querySelector('[aria-label="Retry checking Review.txt"]'));
+        await settle(() => document.querySelector('[aria-label="重新檢查 Review.txt"]'));
         assert.equal(JSON.parse(localStorage.getItem('synthetic-owner.thread')).attachments[0].id, artifact.id);
-        await click('Retry checking Review.txt');
+        await click('重新檢查 Review.txt');
         const retryRenewal = renewals.at(-1);
         assert.notEqual(retryRenewal, restoredRenewal);
         assert.deepEqual(JSON.parse(retryRenewal.options.body), { ids: restoredFiles.map(file => file.id) });
         await act(async () => retryRenewal.resolve(Response.json({ error: 'Synthetic offline check' }, { status: 503 })));
-        await settle(() => document.querySelector('[aria-label="Retry checking Review.txt"]'));
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, true);
-        await click('Retry checking Review.txt');
+        await settle(() => document.querySelector('[aria-label="重新檢查 Review.txt"]'));
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, true);
+        await click('重新檢查 Review.txt');
         const recoveredRenewal = renewals.at(-1);
         assert.notEqual(recoveredRenewal, retryRenewal);
         await act(async () => recoveredRenewal.resolve(Response.json(restoredFiles)));
-        await settle(() => !document.querySelector('[aria-label="Send message"]').disabled);
+        await settle(() => !document.querySelector('[aria-label="傳送訊息"]').disabled);
         holdRenewals = false;
-        const sendControl = document.querySelector('[aria-label="Send message"]');
+        const sendControl = document.querySelector('[aria-label="傳送訊息"]');
         await act(async () => sendControl.click());
         assert.deepEqual(sends[2], { text: 'Restored synthetic request', attachments: restoredFiles });
         assert.equal(microphoneRequests.length, 0);
-        assert.ok(document.querySelector('[aria-label="Record an audio message"]'));
+        assert.ok(document.querySelector('[aria-label="錄製音訊訊息"]'));
         await act(async () => new Promise((resolve) => setTimeout(resolve, 600)));
         await act(async () => document.querySelector('.send-button').click());
         assert.equal(workStops, 0);
         assert.equal(sends.length, 3);
-        await click('Stop all work');
+        await click('停止所有工作');
         assert.equal(workStops, 1);
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, true);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, true);
         await act(async () => replaceText('Keep this synthetic draft'));
-        assert.equal(document.querySelector('[aria-label="Stop all work"]'), null);
-        assert.equal(document.querySelector('[aria-label="Send message"]').disabled, false);
-        await click('Record an audio message');
+        assert.equal(document.querySelector('[aria-label="停止所有工作"]'), null);
+        assert.equal(document.querySelector('[aria-label="傳送訊息"]').disabled, false);
+        await click('錄製音訊訊息');
         assert.equal(microphoneRequests.length, 1);
-        await click('Cancel recording');
+        await click('取消錄音');
         const cancelled = microphone();
         await act(async () => microphoneRequests[0].resolve(cancelled));
         assert.equal(cancelled.track.stopped, true);
         await settle(() => document.activeElement === document.querySelector('[contenteditable]'));
         assert.equal(recorders.length, 0);
         assert.equal(currentText, 'Keep this synthetic draft');
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests[1].reject(new DOMException('Blocked', 'NotAllowedError')));
         assert.equal(currentText, 'Keep this synthetic draft');
-        await click('Audio needs attention');
+        await click('音訊需要注意');
         await settle(() => document.querySelector('.voice-setup'));
         assert.ok(document.querySelector('.voice-setup [role="alert"]'));
         await act(async () => document.querySelector('.voice-setup button').click());
@@ -8045,10 +8045,10 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => microphoneRequests[2].resolve(recorded));
         assert.equal(recorders[0].mimeType, 'audio/mp4');
         assert.equal(recorded.track.stopped, false);
-        assert.ok(document.activeElement === document.querySelector('[aria-label="Send audio message"]'), 'Recording must focus Send audio message');
-        assert.equal(document.querySelector('[aria-label="Stop all work"]'), null);
+        assert.ok(document.activeElement === document.querySelector('[aria-label="傳送語音訊息"]'), 'Recording must focus 傳送語音訊息');
+        assert.equal(document.querySelector('[aria-label="停止所有工作"]'), null);
         assert.equal(recorded.track.stopped, false);
-        assert.equal(document.querySelector('[aria-label="Send audio message"]').disabled, false);
+        assert.equal(document.querySelector('[aria-label="傳送語音訊息"]').disabled, false);
         let recordingPickers = 0;
         document.querySelector('input[type="file"]').addEventListener('click', () => recordingPickers++);
         await attachKey();
@@ -8085,22 +8085,22 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await settle(() => !document.querySelector('audio'));
         assert.equal(sends[4].recording, sends[3].recording);
         assert.equal(revoked.filter((url) => url === preview).length, 1);
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         const changedOwner = microphone();
         await act(async () => microphoneRequests[3].resolve(changedOwner));
         await act(async () => setRequestAccount('another-synthetic-owner'));
         await settle(() => changedOwner.track.stopped);
         assert.equal(document.querySelector('audio'), null);
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => changeActive(false));
         const afterLeaving = microphone();
         await act(async () => microphoneRequests[4].resolve(afterLeaving));
         assert.equal(afterLeaving.track.stopped, true);
         await act(async () => changeActive(true));
         assert.equal(recorders.length, 2);
-        assert.ok(document.querySelector('[aria-label="Record an audio message"]'));
+        assert.ok(document.querySelector('[aria-label="錄製音訊訊息"]'));
         await act(async () => replaceText('Keep this draft while navigating'));
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         const beforeLeaving = microphone();
         await act(async () => microphoneRequests[5].resolve(beforeLeaving));
         await act(async () => changeActive(false));
@@ -8113,18 +8113,18 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(document.querySelector('audio').src, retained.url);
         assert.equal(currentText, 'Keep this draft while navigating');
         assert.equal(recorders.length, 3);
-        await click('Discard recording');
+        await click('捨棄錄音');
         assert.equal(revoked.filter((url) => url === retained.url).length, 1);
         delayStop = true;
         for (const outcome of ['discard', 'leave-and-return']) {
           const before = sends.length;
-          await click('Record an audio message');
+          await click('錄製音訊訊息');
           const interrupted = microphone();
           await act(async () => microphoneRequests.at(-1).resolve(interrupted));
           await submit();
           assert.equal(interrupted.track.stopped, true);
           assert.equal(stoppedRecordings.length, 1);
-          if (outcome === 'discard') await click('Discard recording');
+          if (outcome === 'discard') await click('捨棄錄音');
           else {
             await act(async () => changeActive(false));
             await act(async () => changeActive(true));
@@ -8135,19 +8135,19 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           if (outcome === 'discard') assert.equal(document.querySelector('audio'), null);
           else {
             assert.ok(document.querySelector('audio'));
-            await click('Discard recording');
+            await click('捨棄錄音');
           }
         }
         delayStop = false;
         speechFormat = 'wav';
         captureType = 'audio/wav';
         await act(async () => window.dispatchEvent(new Event('focus')));
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         const nativeWave = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(nativeWave));
-        await click('Stop and preview recording');
+        await click('停止並預覽錄音');
         assert.equal(nativeWave.track.stopped, true);
-        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="Send audio message"]')?.disabled);
+        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="傳送語音訊息"]')?.disabled);
         await submit();
         assert.equal(sends.at(-1).recording.type, 'audio/wav');
         assert.equal(sends.at(-1).recording.name, 'Voice message.wav');
@@ -8175,13 +8175,13 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
             return { getChannelData: () => samples };
           }
         };
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         const needsConversion = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(needsConversion));
         const beforeConversionSend = sends.length;
         await submit();
         assert.equal(needsConversion.track.stopped, true);
-        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="Send audio message"]').disabled);
+        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="傳送語音訊息"]').disabled);
         assert.equal(sends.length, beforeConversionSend);
         const unconverted = created.at(-1);
         assert.equal(unconverted.file.type, 'audio/mp4');
@@ -8202,7 +8202,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(sends.length, beforeConversionSend + 1);
         assert.equal(sends.at(-1).recording, converted.file);
         await settle(() => !document.querySelector('audio'));
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => root.unmount());
         closed = true;
         const afterUnmount = microphone();
@@ -8213,15 +8213,15 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         root = createRoot(document.getElementById('root'));
         closed = false;
         await act(async () => root.render(createElement(StrictMode, null, createElement(Fixture))));
-        await settle(() => document.querySelector('[aria-label="Record an audio message"]'));
+        await settle(() => document.querySelector('[aria-label="錄製音訊訊息"]'));
         const beforeDiscovery = microphoneRequests.length;
         await microphoneSettings();
         assert.equal(microphoneRequests.length, beforeDiscovery);
         assert.equal(document.querySelectorAll('[role="menuitemradio"]').length, 0);
-        assert.equal(document.activeElement, document.querySelector('[aria-label="Allow microphone access"]'));
-        await click('Allow microphone access');
+        assert.equal(document.activeElement, document.querySelector('[aria-label="允許麥克風存取"]'));
+        await click('允許麥克風存取');
         assert.equal(microphoneRequests.length, beforeDiscovery + 1);
-        await click('Allow microphone access');
+        await click('允許麥克風存取');
         assert.equal(microphoneRequests.length, beforeDiscovery + 1);
         assert.equal(recorders.length, 7);
         await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
@@ -8229,9 +8229,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => microphoneRequests.at(-1).resolve(lateDiscovery));
         assert.equal(lateDiscovery.track.stopped, true);
         await settle(() => !document.querySelector('[role="menu"]'));
-        await settle(() => document.activeElement === document.querySelector('[aria-label="Record an audio message"]'));
+        await settle(() => document.activeElement === document.querySelector('[aria-label="錄製音訊訊息"]'));
         await microphoneSettings(true);
-        await click('Allow microphone access');
+        await click('允許麥克風存取');
         microphones = [
           { kind: 'audioinput', deviceId: 'default', label: 'Default microphone' },
           { kind: 'audioinput', deviceId: 'built-in', label: 'Built-in microphone' },
@@ -8246,8 +8246,8 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         microphones = [{ kind: 'audioinput', deviceId: 'default', label: 'Default microphone' }];
         await act(async () => mediaDevices.dispatchEvent(new Event('devicechange')));
         assert.equal(document.querySelectorAll('[role="menuitemradio"]').length, 1);
-        assert.ok(document.querySelector('[aria-label="System default"]'));
-        assert.equal(document.querySelector('[aria-label="Allow microphone access"]'), null);
+        assert.ok(document.querySelector('[aria-label="系統預設"]'));
+        assert.equal(document.querySelector('[aria-label="允許麥克風存取"]'), null);
         microphones = namedMicrophones;
         await act(async () => mediaDevices.dispatchEvent(new Event('devicechange')));
         await act(async () => document.querySelector('[role="menu"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true })));
@@ -8269,7 +8269,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           localStorage.setItem('nod.microphone', 'built-in');
           window.dispatchEvent(new CustomEvent('nod:microphone-change', { detail: 'built-in' }));
         });
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         assert.deepEqual(microphoneRequests.at(-1).constraints.audio.deviceId, { exact: 'built-in' });
         const chosenMicrophone = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(chosenMicrophone));
@@ -8278,17 +8278,17 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           window.dispatchEvent(new window.StorageEvent('storage', { key: 'nod.microphone', newValue: 'usb' }));
         });
         assert.equal(chosenMicrophone.track.stopped, false);
-        await click('Stop and preview recording');
+        await click('停止並預覽錄音');
         await settle(() => document.querySelector('audio'));
         const priorClip = document.querySelector('audio').src;
-        await click('Record again');
+        await click('重新錄製');
         assert.deepEqual(microphoneRequests.at(-1).constraints.audio.deviceId, { exact: 'usb' });
         await act(async () => microphoneRequests.at(-1).reject(new DOMException('Blocked', 'NotAllowedError')));
         await settle(() => document.querySelector('audio'));
         assert.equal(document.querySelector('audio').src, priorClip);
         assert.equal(revoked.includes(priorClip), false);
         assert.equal(currentText, 'Synthetic review request');
-        await click('Audio needs attention');
+        await click('音訊需要注意');
         await settle(() => document.querySelector('.voice-setup'));
         await act(async () => document.querySelector('.voice-setup button').click());
         await act(async () => changeActive(false));
@@ -8306,7 +8306,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         conversionFails = true;
         await act(async () => window.dispatchEvent(new Event('focus')));
         await submit();
-        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="Send audio message"]').disabled);
+        await settle(() => document.querySelector('audio') && !document.querySelector('[aria-label="傳送語音訊息"]').disabled);
         assert.equal(sends.length, priorSends);
         assert.equal(document.querySelector('audio').src, priorClip);
         assert.equal(revoked.includes(priorClip), false);
@@ -8319,19 +8319,19 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => root.unmount());
         root = createRoot(document.getElementById('root'));
         await act(async () => root.render(createElement(StrictMode, null, createElement(Fixture))));
-        await settle(() => document.querySelector('[aria-label="Record an audio message"]'));
-        await click('Record an audio message');
+        await settle(() => document.querySelector('[aria-label="錄製音訊訊息"]'));
+        await click('錄製音訊訊息');
         assert.deepEqual(microphoneRequests.at(-1).constraints.audio.deviceId, { exact: 'usb' });
-        await click('Cancel recording');
+        await click('取消錄音');
         const cancelledChoice = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(cancelledChoice));
         assert.equal(cancelledChoice.track.stopped, true);
         microphones = microphones.filter(device => device.deviceId !== 'usb');
         await act(async () => mediaDevices.dispatchEvent(new Event('devicechange')));
         assert.equal(localStorage.getItem('nod.microphone'), null);
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         assert.equal(microphoneRequests.at(-1).constraints.audio.deviceId, undefined);
-        await click('Cancel recording');
+        await click('取消錄音');
         const fallback = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(fallback));
         assert.equal(fallback.track.stopped, true);
@@ -8340,18 +8340,18 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await microphoneSettings();
         await settle(() => document.querySelector('[aria-label="USB microphone"]'));
         await click('USB microphone');
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         const beforeFallback = microphoneRequests.length;
         await act(async () => microphoneRequests.at(-1).reject(new DOMException('Unplugged', 'OverconstrainedError')));
         assert.equal(microphoneRequests.length, beforeFallback + 1);
         assert.equal(microphoneRequests.at(-1).constraints.audio.deviceId, undefined);
-        await click('Cancel recording');
+        await click('取消錄音');
         const racedFallback = microphone();
         await act(async () => microphoneRequests.at(-1).resolve(racedFallback));
         assert.equal(racedFallback.track.stopped, true);
         const beforeHoldSend = sends.length;
         const pressRecord = async (keyboard = false) => {
-          await act(async () => document.querySelector('[aria-label="Record an audio message"]').dispatchEvent(keyboard
+          await act(async () => document.querySelector('[aria-label="錄製音訊訊息"]').dispatchEvent(keyboard
             ? new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
             : new dom.window.MouseEvent('pointerdown', { button: 0, bubbles: true, cancelable: true })));
         };
@@ -8381,7 +8381,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
             assert.equal(microphoneRequests.length, count);
             assert.ok(document.querySelector('audio'));
           }
-          await click('Discard recording');
+          await click('捨棄錄音');
         }
         const recordKey = async (modifiers = {}, target = document.querySelector('[contenteditable]')) => {
           const event = new KeyboardEvent('keydown', { key: 'd', code: 'KeyD', metaKey: true, bubbles: true, cancelable: true, ...modifiers });
@@ -8418,7 +8418,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           assert.equal(microphoneRequests.length, before + 1);
           assert.equal(currentText, 'Synthetic ' + platform + ' shortcut draft');
           assert.equal(sends.length, beforeHoldSend);
-          await click('Discard recording');
+          await click('捨棄錄音');
           const dialog = document.createElement('div');
           dialog.setAttribute('role', 'dialog');
           document.body.append(dialog);
@@ -8445,7 +8445,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await refreshAudio();
         const persistentMicrophone = document.querySelector('.record-button');
         const beforeSetupMicrophones = microphoneRequests.length;
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         assert.equal(microphoneRequests.length, beforeSetupMicrophones + 1);
         assert.equal(audioPreparations.length, 0);
         const immediateCapture = microphone();
@@ -8454,16 +8454,16 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.deepEqual(JSON.parse(audioPreparations[0].options.body), { inputOnly: true });
         assert.equal(document.querySelector('.voice-setup'), null);
         assert.ok(document.querySelector('.record-button') === persistentMicrophone);
-        await click('Stop and preview recording');
+        await click('停止並預覽錄音');
         await settle(() => document.querySelector('audio'));
         const initialRecording = document.querySelector('audio').src;
         await submit();
-        await settle(() => document.querySelector('[aria-label="Cancel sending"]'));
+        await settle(() => document.querySelector('[aria-label="取消傳送"]'));
         const preparingCaptureCount = microphoneRequests.length;
         await recordKey();
         assert.equal(microphoneRequests.length, preparingCaptureCount);
         assert.equal(sends.length, beforeHoldSend);
-        await click('Cancel sending');
+        await click('取消傳送');
         await settle(() => document.querySelector('audio'));
         assert.equal(audioPreparations[0].options.signal.aborted, true);
         assert.equal(document.querySelector('audio').src, initialRecording);
@@ -8487,9 +8487,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           speechStatus = { transcription: true, local: { state: localState, progress: 60 } };
           await refreshAudio();
           const beforeProviderRecording = microphoneRequests.length;
-          await click('Record an audio message');
+          await click('錄製音訊訊息');
           assert.equal(microphoneRequests.length, beforeProviderRecording + 1);
-          await click('Cancel recording');
+          await click('取消錄音');
           const cancelledProviderRecording = microphone();
           await act(async () => microphoneRequests.at(-1).resolve(cancelledProviderRecording));
           assert.equal(cancelledProviderRecording.track.stopped, true);
@@ -8497,14 +8497,14 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         }
         speechStatus = { transcription: false, localInput: { state: 'not_downloaded' }, local: { state: 'not_downloaded' } };
         await refreshAudio();
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests.at(-1).resolve(microphone()));
         await settle(() => audioPreparations.length === 4);
         await act(async () => changeActive(false));
         assert.equal(audioPreparations[3].options.signal.aborted, true);
         await act(async () => changeActive(true));
         await settle(() => document.querySelector('audio'));
-        await click('Discard recording');
+        await click('捨棄錄音');
         speechStatus = undefined;
         await act(async () => root.unmount());
         const { Chat } = await import('./src/web/pages/chat.tsx');
@@ -8547,8 +8547,8 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         root = createRoot(document.getElementById('root'));
         speechFormat = undefined;
         await renderChat();
-        await settle(() => document.querySelector('[aria-label="Record an audio message"]:not(:disabled)'));
-        await click('Record an audio message');
+        await settle(() => document.querySelector('[aria-label="錄製音訊訊息"]:not(:disabled)'));
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests.at(-1).resolve(microphone()));
         await submit();
         await settle(() => audioRequests.length === 1 && document.querySelector('.composer audio'));
@@ -8572,7 +8572,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.deepEqual(audioRequests[1].bytes, uncertain.bytes);
         speechFormat = undefined;
         await act(async () => window.dispatchEvent(new Event('focus')));
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests.at(-1).resolve(microphone()));
         outcome = 'retryable';
         await submit();
@@ -8585,7 +8585,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.notEqual(JSON.parse(audioRequests[3].body).clientMessageId, JSON.parse(audioRequests[2].body).clientMessageId);
         assert.equal(audioRequests[3].file.type, 'audio/wav');
         const publicPlayers = document.querySelectorAll('.message-user audio').length;
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests.at(-1).resolve(microphone()));
         outcome = 'private';
         await submit();
@@ -8624,11 +8624,11 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           root = createRoot(document.getElementById('root'));
           await renderChat();
           await settle(() => draft.text.split('\n').every(line => document.querySelector('[contenteditable]')?.textContent.includes(line)));
-          await settle(() => !document.querySelector('[aria-label="Send message"]').disabled);
+          await settle(() => !document.querySelector('[aria-label="傳送訊息"]').disabled);
         };
         const quote = { id: question.id, role: question.role, text: question.text };
         await mountQuestion(false, { text: 'Synthetic historical follow-up' });
-        await click('Reply to message');
+        await click('回覆訊息');
         await submit();
         await settle(() => choiceRequests.length === 1);
         assert.equal(choiceRequests[0].replyToMessageId, question.id);
@@ -8674,7 +8674,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await mountQuestion(true, { text: 'Synthetic audio qualifier', reply: { ...quote, answerQuestion: true } });
         outcome = 'question_unavailable';
         const beforeQuestionAudio = audioRequests.length;
-        await click('Record an audio message');
+        await click('錄製音訊訊息');
         await act(async () => microphoneRequests.at(-1).resolve(microphone()));
         await submit();
         await settle(() => audioRequests.length === beforeQuestionAudio + 1 && document.querySelector('.composer audio'));
@@ -8770,7 +8770,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.ok(check(), 'Expected reply transition to settle');
       };
       const reply = async id => {
-        const button = document.querySelector('[data-message-id="' + id + '"] [aria-label="Reply to message"]');
+        const button = document.querySelector('[data-message-id="' + id + '"] [aria-label="回覆訊息"]');
         assert.ok(button, 'Expected visible reply target ' + id);
         await act(async () => button.click());
         assert.ok(document.querySelector('.composer-reply'));
@@ -8978,7 +8978,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         })));
         await settle(() => visible(older.id));
         await act(async () => new Promise(resolve => setTimeout(resolve, 30)));
-        const reply = document.querySelector('[data-message-id="' + older.id + '"] [aria-label="Reply to message"]');
+        const reply = document.querySelector('[data-message-id="' + older.id + '"] [aria-label="回覆訊息"]');
         assert.ok(reply);
         await act(async () => reply.click());
         assert.ok(document.querySelector('.composer-reply'));
@@ -8992,7 +8992,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await render();
         assert.equal(firstUnread(), latest[52].id);
         const retryReply = () => document.querySelector(
-          '.composer-reply button[aria-label="Retry reply availability"]');
+          '.composer-reply button[aria-label="重新檢查回覆是否可用"]');
         await settle(() => aroundChecks >= 2 && validReload && retryReply());
         assert.ok(!document.querySelector('.composer-reply')?.textContent.includes('Older synthetic confirmation'));
         assert.equal(JSON.parse(localStorage.getItem(draftKey)).reply.text, older.text);
@@ -9021,7 +9021,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
             await new Promise(resolve => setTimeout(resolve, 10));
           });
         assert.ok(oldHistory, 'Expected older pagination to be pending');
-        const pendingReply = document.querySelector('[data-message-id="' + older.id + '"] [aria-label="Reply to message"]');
+        const pendingReply = document.querySelector('[data-message-id="' + older.id + '"] [aria-label="回覆訊息"]');
         assert.ok(pendingReply);
         await act(async () => pendingReply.click());
         assert.ok(document.querySelector('.composer-reply'));
@@ -9261,7 +9261,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         })));
         await settle(() => focusChecks === 1 && messageVisible(focusTarget.id));
         const reply = document.querySelector(
-          '[data-message-id="' + focusTarget.id + '"] [aria-label="Reply to message"]');
+          '[data-message-id="' + focusTarget.id + '"] [aria-label="回覆訊息"]');
         assert.ok(reply);
         await act(async () => reply.click());
         await settle(() => JSON.parse(localStorage.getItem(draftKey)).reply?.id === focusTarget.id);
@@ -9273,7 +9273,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await render();
         await pageFromTop(() => historyChecks >= 2 && messageVisible(earlier.id));
         assert.ok(hasDraft());
-        assert.ok(document.querySelector('.composer-reply button[aria-label="Retry reply availability"]'));
+        assert.ok(document.querySelector('.composer-reply button[aria-label="重新檢查回覆是否可用"]'));
         assert.equal(JSON.parse(localStorage.getItem(draftKey)).reply.id, focusTarget.id);
 
         await act(async () => root.unmount());
@@ -9569,17 +9569,17 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await render({ requestedMessage: { id: 'synthetic-send', text: 'Synthetic request' },
           refresh: () => new Promise(resolve => { releaseRefresh = resolve; }) });
         await settle(() => messageRequest && document.querySelector('.message-user'));
-        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, 'Working…');
+        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, '處理中…');
         await act(async () => releaseMessage(Response.json({
           messageId: messageRequest.clientMessageId, turnId: activity.turnId,
         })));
         await settle(() => releaseRefresh);
-        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, 'Working…');
+        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, '處理中…');
         state = { ...state, activity: [activity] };
         await act(async () => releaseRefresh());
         await render();
-        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, 'Working…');
-        const stop = document.querySelector('[aria-label="Stop all work"]');
+        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, '處理中…');
+        const stop = document.querySelector('[aria-label="停止所有工作"]');
         assert.ok(stop && !stop.disabled);
         await act(async () => stop.click());
         assert.equal(stops, 1);
@@ -9591,20 +9591,20 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           await render();
           if (line) assert.ok(document.querySelector('.thinking')?.textContent?.includes(line));
           else {
-            assert.equal(document.querySelector('.thinking .sr-only')?.textContent, 'Working…');
+            assert.equal(document.querySelector('.thinking .sr-only')?.textContent, '處理中…');
             assert.ok(document.querySelector('.thinking .working-text [aria-hidden="true"]')?.textContent.trim());
           }
-          assert.ok(document.querySelector('[aria-label="Stop all work"]'));
+          assert.ok(document.querySelector('[aria-label="停止所有工作"]'));
         }
         const task = { ...activity, turnId: 'synthetic-task-turn', taskId: 'synthetic-task', title: 'Synthetic task',
           step: 'Checking hotel availability' };
         state = { ...state, activity: [task] };
         await render();
         assert.equal(Boolean(document.querySelector('.thinking')), false);
-        assert.ok(document.querySelector('[aria-label="Stop all work"]'));
+        assert.ok(document.querySelector('[aria-label="停止所有工作"]'));
         state = { ...state, activity: [activity, task] };
         await render();
-        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, 'Working…');
+        assert.equal(document.querySelector('.thinking .sr-only')?.textContent, '處理中…');
         assert.ok(!document.querySelector('.thinking').textContent.includes('hotel'));
         state = { ...state, activity: [{ ...activity, doing: 'tool', site: 'example.test', step: 'Comparing prices',
           quietSince: new Date(Date.now() - 150_000).toISOString(), received: true }] };
@@ -9614,7 +9614,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         state = { ...state, activity: [{ ...activity, background: true }] };
         await render();
         assert.equal(Boolean(document.querySelector('.thinking')), false);
-        assert.equal(Boolean(document.querySelector('[aria-label="Stop all work"]')), false);
+        assert.equal(Boolean(document.querySelector('[aria-label="停止所有工作"]')), false);
         const recent = [{ id: 'synthetic-completed', summary: 'Read the synthetic report', site: null }];
         state = { ...state, activity: [{ ...activity, step: 'Comparing **flight prices**', recent }, task] };
         await render();
@@ -9643,7 +9643,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         state = { ...state, activity: [] };
         await render();
         assert.equal(Boolean(document.querySelector('.thinking')), false);
-        assert.equal(Boolean(document.querySelector('[aria-label="Stop all work"]')), false);
+        assert.equal(Boolean(document.querySelector('[aria-label="停止所有工作"]')), false);
         const pastedDraft = '*priority* # call';
         await act(async () => {
           const field = document.querySelector('[contenteditable]');
@@ -9749,7 +9749,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       const events = event => sent.filter(item => item.event === event);
       const settings = () => events('settings_viewed').map(item => item.properties.tab);
       const tabs = () => events('tab_viewed').map(item => [item.properties.page, item.properties.tab]);
-      const sectionLabels = ['General', 'Notifications', 'Models', 'Voice & audio', 'Memory', 'Computer use', 'Privacy & data'];
+      const sectionLabels = ['一般', '通知', '模型', '語音與音訊', '記憶', '電腦操作', '隱私權與資料'];
       try {
         await act(async () => root.render(createElement(AccountSettings, {
           account, open: true, initialTab: 'General', openRequest: 0, onOpenChange() {},
@@ -10056,6 +10056,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
       window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
       window.HTMLElement.prototype.getClientRects = function() { return [{ top: 0, bottom: 40, left: 0, right: 640 }]; };
+      window.HTMLElement.prototype.scrollTo = function() {};
       let preferences = { quietHoursEnabled: true, quietStart: '22:00', quietEnd: '08:00',
         proactivePaused: true, locale: 'en-GB', timeZone: 'Europe/Lisbon', hourCycle: 'h23', speechReply: 'auto', speechVoice: null };
       globalThis.fetch = async (path, options = {}) => {
@@ -10097,7 +10098,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => pageDataCache.update('/api/preferences', () => preferences));
         await settle();
       };
-      const save = () => click(button('Save changes', document.querySelector('.settings-save-bar')));
+      const save = () => click(button('儲存變更', document.querySelector('.settings-save-bar')));
       const step = async (input, key) => {
         assert.ok(input);
         await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', {
@@ -10111,56 +10112,56 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         })));
         await settle();
         const preparation = () => [...document.querySelectorAll('[role="switch"]')]
-          .find(element => document.getElementById(element.getAttribute('aria-labelledby'))?.textContent === 'Automatic preparation');
+          .find(element => document.getElementById(element.getAttribute('aria-labelledby'))?.textContent === '自動準備');
         assert.equal(preparation().getAttribute('aria-checked'), 'false');
         await click(preparation());
         assert.equal(preferences.proactivePaused, true);
         await save();
         assert.equal(preferences.proactivePaused, false);
         await click(preparation());
-        await click(button('Discard', document.querySelector('.settings-save-bar')));
+        await click(button('捨棄', document.querySelector('.settings-save-bar')));
         assert.equal(preparation().getAttribute('aria-checked'), 'true');
         assert.equal(preferences.proactivePaused, false);
-        assert.equal(field('From hours')?.value, '22');
+        assert.equal(field('從 hours')?.value, '22');
         await click(button('12-hour'));
         assert.equal(preferences.hourCycle, 'h12');
-        assertTime('From', '10', 'PM');
-        assertTime('Until', '8', 'AM');
-        await click(period('From'));
+        assertTime('從', '10', 'PM');
+        assertTime('直到', '8', 'AM');
+        await click(period('從'));
         await save();
         assert.equal(preferences.quietStart, '10:00');
         await replacePreferences({ quietStart: '00:00', quietEnd: '12:00' });
-        assertTime('From', '12', 'AM');
-        assertTime('Until', '12', 'PM');
-        await click(period('From'));
-        await click(period('Until'));
+        assertTime('從', '12', 'AM');
+        assertTime('直到', '12', 'PM');
+        await click(period('從'));
+        await click(period('直到'));
         await save();
         assert.equal(preferences.quietStart, '12:00');
         assert.equal(preferences.quietEnd, '00:00');
         await replacePreferences({ quietStart: '11:00', quietEnd: '23:00' });
-        await step(field('From hours'), 'ArrowUp');
-        await step(field('Until hours'), 'ArrowUp');
-        assertTime('From', '12', 'PM');
-        assertTime('Until', '12', 'AM');
+        await step(field('從 hours'), 'ArrowUp');
+        await step(field('直到 hours'), 'ArrowUp');
+        assertTime('從', '12', 'PM');
+        assertTime('直到', '12', 'AM');
         await save();
         assert.equal(preferences.quietStart, '12:00');
         assert.equal(preferences.quietEnd, '00:00');
-        await step(field('From hours'), 'ArrowDown');
-        await step(field('Until hours'), 'ArrowDown');
-        assertTime('From', '11', 'AM');
-        assertTime('Until', '11', 'PM');
+        await step(field('從 hours'), 'ArrowDown');
+        await step(field('直到 hours'), 'ArrowDown');
+        assertTime('從', '11', 'AM');
+        assertTime('直到', '11', 'PM');
         await save();
         assert.equal(preferences.quietStart, '11:00');
         assert.equal(preferences.quietEnd, '23:00');
         await click(button('24-hour'));
-        assert.equal(field('From hours')?.value, '11');
-        assert.equal(period('From'), null);
-        await click(button('Automatic'));
-        assert.equal(field('Until hours')?.value, '23');
-        assert.equal(period('Until'), null);
+        assert.equal(field('從 hours')?.value, '11');
+        assert.equal(period('從'), null);
+        await click(button('自動'));
+        assert.equal(field('直到 hours')?.value, '23');
+        assert.equal(period('直到'), null);
         await replacePreferences({ locale: 'en-US' });
-        assertTime('From', '11', 'AM');
-        assertTime('Until', '11', 'PM');
+        assertTime('從', '11', 'AM');
+        assertTime('直到', '11', 'PM');
       } finally {
         await act(async () => root.unmount());
         pageDataCache.clear();
@@ -10260,14 +10261,14 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       };
       const startDrafts = async text => {
         const nextHour = preferences.quietStart.startsWith('21') ? '20' : '21';
-        await input(document.querySelector('[aria-label="From hours"]'), nextHour);
+        await input(document.querySelector('[aria-label="從 hours"]'), nextHour);
         await click(document.querySelector('[aria-label="Note options"]'));
         await click(button('Edit note'));
         await input(document.querySelector('.memory-detail textarea'), text);
         return nextHour + ':00';
       };
-      const save = () => click(button('Save changes', document.querySelector('.settings-save-bar')));
-      const discard = () => click(button('Discard', document.querySelector('.settings-save-bar')));
+      const save = () => click(button('儲存變更', document.querySelector('.settings-save-bar')));
+      const discard = () => click(button('捨棄', document.querySelector('.settings-save-bar')));
       try {
         await act(async () => root.render(createElement(AccountSettings, {
           account, open: true, initialTab: 'General', openRequest: 0, onOpenChange() {},
@@ -10322,19 +10323,19 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await click([...document.querySelectorAll('.memory-row')].at(-1));
         await click(document.querySelector('.memory-provenance summary'));
         assert.equal(document.querySelector('.memory-provenance').open, true);
-        await input(document.querySelector('[aria-label="From hours"]'), '19');
+        await input(document.querySelector('[aria-label="從 hours"]'), '19');
         await click(button('View message'));
         assert.deepEqual(opened, []);
-        await click(button('Keep editing', document.querySelector('[role="dialog"]')));
+        await click(button('繼續編輯', document.querySelector('[role="dialog"]')));
         assert.equal(open, true);
         assert.equal(document.querySelector('.memory-search input').value, 'Source');
         await click(button('View message'));
         failPreferences = true;
-        await click(button('Save and continue', document.querySelector('[role="dialog"]')));
+        await click(button('儲存並繼續', document.querySelector('[role="dialog"]')));
         assert.deepEqual(opened, []);
         assert.equal(open, true);
-        assert.equal(document.querySelector('[aria-label="From hours"]').value, '19');
-        await click(button('Discard', document.querySelector('[role="dialog"]')));
+        assert.equal(document.querySelector('[aria-label="從 hours"]').value, '19');
+        await click(button('捨棄', document.querySelector('[role="dialog"]')));
         assert.deepEqual(opened, ['synthetic-source-message']);
         assert.equal(document.querySelector('.memory-panel'), null);
         open = true;
@@ -10344,7 +10345,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.ok(document.querySelector('.memory-stage[aria-pressed="true"]').textContent.startsWith('Learned'));
         assert.ok(document.querySelector('.memory-row[aria-current="true"]').textContent.includes('Source second note'));
         assert.equal(document.querySelector('.memory-provenance').open, true);
-        assert.equal(document.querySelector('[aria-label="From hours"]').value, preferences.quietStart.slice(0, 2));
+        assert.equal(document.querySelector('[aria-label="從 hours"]').value, preferences.quietStart.slice(0, 2));
         await click(button('View message'));
         assert.equal(open, false);
         activeAccount = { ...account, user: { ...account.user, id: 'another-owner' } };
