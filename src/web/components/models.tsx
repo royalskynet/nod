@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react';
 import {
   Brain,
   Check,
@@ -13,14 +21,18 @@ import {
   UserRound,
   Trash2,
 } from './icons';
+import type { Schedule, Task } from '../../shared/contracts';
 import type {
   ModelChoice,
   ModelConnection,
+  ModelLane,
   ModelProvider,
   ModelRoute,
   ModelSelection,
   ModelWorkspace,
+  WorkKind,
   WorkUsage,
+  WorkUsageResponse,
 } from '../../shared/models';
 import { describeModelFailure } from '../../shared/model-quota';
 import { modelKeyError } from '../../shared/model-keys';
@@ -35,10 +47,23 @@ import {
   usesServerAddress,
   canReuseWorkCost,
   repriceUsd,
+  routeModel,
 } from '../../shared/models';
 import { analyticsForCurrentSession } from '../lib/analytics';
 import { money } from '../lib/money';
-import { ModelSentences } from './model-choices';
+import { schedulesPath } from '../lib/schedule-reconciliation';
+import {
+  backupTarget,
+  estimateModelChoices,
+  kept,
+  laneTarget,
+  modelOf,
+  sameModelSelection,
+  scheduleTarget,
+  taskTarget,
+  unavailableLabel,
+  workUsagePath,
+} from './model-targets';
 import {
   keyConnection,
   keySettingsReady,
@@ -308,10 +333,7 @@ export function CloudKeyFields({
         )}
         <details className="model-details">
           <summary>手動輸入工作區 ID</summary>
-          <Field
-            label="工作區 ID（選填）"
-            hint="Leave empty to find the workspace automatically."
-          >
+          <Field label="工作區 ID（選填）" hint="Leave empty to find the workspace automatically.">
             <Input
               value={value.workspaceId}
               maxLength={100}
@@ -443,6 +465,158 @@ type ModelPanel =
   | { type: 'providers' }
   | { type: 'manage'; provider: ModelProvider }
   | { type: 'connect'; provider: ModelProvider; connectionId?: string };
+
+function ModelSentences() {
+  const models = useModels();
+  const usage = usePageData<WorkUsageResponse>(workUsagePath);
+  const schedules = usePageData<Schedule[]>(schedulesPath);
+  const tasks = usePageData<Task[]>('/api/tasks');
+  const data = models.data;
+  if (!data) return null;
+  const chat = modelOf(data, data.selection);
+  const backups = data.backups ?? [];
+  const lane = (kind: ModelLane) => {
+    const value = data.routes?.[kind];
+    const light = value === 'light' && data.light && modelOf(data, data.light);
+    const own = value === 'light' ? null : kept(data, value);
+    return (
+      <>
+        <ModelPicker
+          appearance="statement"
+          manageConnections={false}
+          target={laneTarget(data, kind, usage.data?.lanes[kind])}
+          label={
+            light
+              ? 'the light model'
+              : own
+                ? (modelOf(data, own)?.name ?? unavailableLabel)
+                : 'the same model'
+          }
+        />
+        {light ? `, ${light.name}` : ''}
+      </>
+    );
+  };
+  const ownSchedules = (schedules.data ?? []).filter(
+    (schedule) =>
+      kept(data, schedule.model) &&
+      !sameModelSelection(
+        routeModel(data, 'schedule', { schedule: schedule.model })?.selection,
+        routeModel(data, 'schedule')?.selection,
+      ),
+  );
+  const ownTasks = (tasks.data ?? []).filter(
+    (task): task is Task & { work: WorkKind } =>
+      Boolean(task.work && kept(data, task.model)) &&
+      !task.closedAt &&
+      !sameModelSelection(
+        task.model,
+        routeModel(data, task.work!, { schedule: task.scheduleModel })?.selection,
+      ),
+  );
+  const work = usage.data;
+  const price =
+    work &&
+    estimateModelChoices(data, [
+      { usage: work.lanes.chat, model: data.selection },
+      { usage: work.lanes.schedule, model: routeModel(data, 'schedule')?.selection },
+      { usage: work.lanes.background, model: routeModel(data, 'background')?.selection },
+      ...(work.own ?? []).map(({ kind, task, schedule, ...ownUsage }) => ({
+        usage: ownUsage,
+        model: routeModel(data, kind, { task, schedule })?.selection,
+      })),
+    ]);
+  return (
+    <section className="model-current-section" aria-label="你的模型">
+      <div className="statement-summary model-sentences">
+        <p>
+          你與 Nod 交談時，Nod 會使用{' '}
+          <ModelPicker
+            appearance="statement"
+            manageConnections={false}
+            usage={work?.lanes.chat}
+            label={chat?.name ?? 'no model yet'}
+          />
+          .
+        </p>
+        {chat && (
+          <p>
+            如果忙碌或無法使用，Nod 會嘗試{' '}
+            {backups.length
+              ? backups.map((choice, index) => (
+                  <Fragment key={index}>
+                    {index ? ', then ' : ''}
+                    <ModelPicker
+                      appearance="statement"
+                      manageConnections={false}
+                      target={backupTarget(data, index)}
+                      label={`${modelOf(data, choice)?.name ?? unavailableLabel}${
+                        choice.connectionId === data.selection?.connectionId &&
+                        choice.modelId === data.selection?.modelId
+                          ? ' (already your chat model)'
+                          : ''
+                      }`}
+                    />
+                  </Fragment>
+                ))
+              : 'no other model'}
+            .
+          </p>
+        )}
+        <p>排程使用 {lane('schedule')}.</p>
+        <p>Nod 自行開始的工作會使用 {lane('background')}.</p>
+        {ownSchedules.map((schedule) => (
+          <p key={schedule.id}>
+            {schedule.title} uses{' '}
+            <ModelPicker
+              appearance="statement"
+              manageConnections={false}
+              target={scheduleTarget(data, schedule, work?.schedules[schedule.id])}
+              label={modelOf(data, schedule.model)?.name ?? unavailableLabel}
+            />
+            .
+          </p>
+        ))}
+        {ownTasks.map((task) => (
+          <p key={task.id}>
+            {task.title} uses{' '}
+            <ModelPicker
+              appearance="statement"
+              manageConnections={false}
+              target={taskTarget(data, task, work?.tasks[task.id])}
+              label={modelOf(data, task.model)?.name ?? unavailableLabel}
+            />
+            .
+          </p>
+        ))}
+      </div>
+      {chat && backups.length < 3 && (
+        <p className="model-sentences-note">
+          <ModelPicker
+            appearance="statement"
+            manageConnections={false}
+            target={backupTarget(data, backups.length)}
+            label="新增備用模型"
+          />
+        </p>
+      )}
+      {chat?.audio && (
+        <p className="model-sentences-note">
+          {chat.textModelName ? `文字支援： ${chat.textModelName}` : '文字模型無法使用'}
+        </p>
+      )}
+      {price && price.recorded > 0 && (
+        <p className="model-sentences-note" role="status">
+          {price.unpriced.length
+            ? `處理 ${price.unpriced.join(' and ')} has no price in Nod.`
+            : Math.abs(price.projected - price.recorded) >= 0.01
+              ? `使用這些選項，過去 30 天的費用大約會是 ${money(price.projected)} instead of ${money(price.recorded)}.`
+              : `近 30 天： ${money(price.recorded)}.`}
+        </p>
+      )}
+    </section>
+  );
+}
 
 export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean): void } = {}) {
   const models = useModels();
@@ -1227,6 +1401,7 @@ export function ModelPicker({
         provider: choice.source.provider in modelProviderNames ? choice.source.provider : 'other',
         entry: surface,
         recommended: choice.recommended,
+        source: 'picker',
       });
       setOpen(false);
     } else {
@@ -1368,9 +1543,7 @@ export function ModelPicker({
           }}
         >
           <DialogTitle>{target?.title ?? 'Choose a model'}</DialogTitle>
-          <p className="field-hint">
-            {target ? '從下次執行開始套用。' : '套用到你的下一則訊息。'}
-          </p>
+          <p className="field-hint">{target ? '從下次執行開始套用。' : '套用到你的下一則訊息。'}</p>
           <div className="model-picker-toolbar">
             <SearchField
               inputRef={searchInput}
@@ -1494,9 +1667,7 @@ export function ModelPicker({
                       <span className="model-option-copy">
                         <span className="model-option-heading">
                           <strong>{item.name}</strong>
-                          {recommended && (
-                            <span className="model-option-recommended">建議</span>
-                          )}
+                          {recommended && <span className="model-option-recommended">建議</span>}
                         </span>
                         {source.provider === 'google' && item.id === 'gemini-4-argon' && (
                           <span className="model-option-detail">需要付費的 API 存取</span>

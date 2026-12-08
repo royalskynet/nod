@@ -1,16 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import {
-  ArrowLeft,
-  ArrowUpRight,
-  Bell,
-  Brain,
-  Ellipsis,
-  KeyRound,
-  Mic,
-  Monitor,
-  Settings,
-  ShieldCheck,
-} from './icons';
+import { ArrowLeft, ArrowUpRight, Ellipsis } from './icons';
 import type { AccountControls, AccountTab } from './account-menu';
 import {
   Button,
@@ -41,25 +30,8 @@ import { guardNavigation } from '../lib/navigation';
 import { captureAnalytics, type AnalyticsProperties } from '../lib/analytics';
 import { errorMessage } from '../lib/api';
 
-export const settingsSections = [
-  { id: 'general', label: 'General', display: '一般', path: '/settings', icon: Settings },
-  { id: 'notifications', label: 'Notifications', display: '通知', path: '/settings/notifications', icon: Bell },
-  { id: 'models', label: 'Models', display: '模型', path: '/settings/models', icon: KeyRound },
-  { id: 'voice', label: 'Voice & audio', display: '語音與音訊', path: '/settings/voice', icon: Mic },
-  { id: 'memory', label: 'Memory', display: '記憶', path: '/settings/memory', icon: Brain },
-  {
-    id: 'computer',
-    label: 'Computer use',
-    display: '電腦操作',
-    path: '/settings/computer-use',
-    icon: Monitor,
-  },
-  { id: 'privacy', label: 'Privacy & data', display: '隱私權與資料', path: '/settings/privacy', icon: ShieldCheck },
-] as const;
-
-export function isSettingsPage(path: string) {
-  return settingsSections.some((section) => section.path === path);
-}
+import { isSettingsPage, settingsSections } from '../lib/settings-sections';
+export { isSettingsPage, settingsSections };
 
 export function AccountSettings({
   account,
@@ -443,9 +415,7 @@ export function AccountSettings({
                             }
                           />
                         </div>
-                        <p className="field-hint">
-                          如果沒有出現，請檢查電腦的通知與專注模式設定。
-                        </p>
+                        <p className="field-hint">如果沒有出現，請檢查電腦的通知與專注模式設定。</p>
                       </section>
                     ) : (
                       <BrowserNotificationSettings ownerId={account.user.id} />
@@ -536,9 +506,7 @@ export function AccountSettings({
                           />
                         </div>
                         <p className="field-hint">協助改進回覆。</p>
-                        <p className="field-hint">
-                          保留 14 天。絕不用於訓練 AI 模型。
-                        </p>
+                        <p className="field-hint">保留 14 天。絕不用於訓練 AI 模型。</p>
                       </section>
                     )}
                     <LocalFilesSettings />
@@ -566,9 +534,7 @@ export function AccountSettings({
                             移除所有資料
                           </Button>
                         </div>
-                        <p className="field-hint">
-                          清除這台電腦上的資料並重新開始設定。
-                        </p>
+                        <p className="field-hint">清除這台電腦上的資料並重新開始設定。</p>
                       </section>
                     )}
                     {privacyError && <Notice>{privacyError}</Notice>}
@@ -631,9 +597,7 @@ export function AccountSettings({
             {exitAction.current ? '要儲存你的變更嗎？' : '未儲存的變更'}
           </DialogTitle>
           <DialogDescription>
-            {exitAction.current
-              ? '離開設定前，先檢閱你的編輯。'
-              : '這些變更尚未儲存。'}
+            {exitAction.current ? '離開設定前，先檢閱你的編輯。' : '這些變更尚未儲存。'}
           </DialogDescription>
           <dl className="settings-change-list">
             {changes.map((change, index) => (
