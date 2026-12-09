@@ -43,10 +43,12 @@ The library combines task guides in [`src/runtime/skills`](https://github.com/n8
 | `personal-finance`        | `software-and-websites` | `writing-and-content`    |
 | `privacy-and-accounts`    | `n8n`                   | `visual-replies`         |
 | `shopping`                | `nod`                   | `plain-explain`          |
-| `subscriptions-and-bills` |                         | `plain-speech`           |
+| `subscriptions-and-bills` | `wheel`                 | `plain-speech`           |
 | `travel`                  |                         | `plain-terms`            |
 
 Eight guides have a reference for one specific case: recurring meetings, data imports, government forms, catalog synchronization, corpus research, purchase claims, existing travel bookings and n8n Telegram workflows.
+
+The `wheel` guide is a copy of the Markdown files of [wheel-it](https://github.com/royalskynet/wheel-it), a prior-art check to run before building something new. Its six references cover community search, fault reports, force mode, manual registration, closed-source products and vote counts. The upstream helper scripts are not part of the library, so the guide tells the model to use its fallback steps.
 
 The artifacts guide has two references. `pages.md` holds the rules of the file preview, a base stylesheet with light and dark themes, and rules for type, colour, layout and content of an HTML page. `page-layouts.md` gives the section order for a specification, a runbook, a reference page, a weekly update and meeting notes. The model reads `pages.md` before it writes an HTML page. The workspace has no browser, so the model checks the source of an HTML page and never sees it rendered.
 
