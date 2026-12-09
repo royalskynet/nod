@@ -124,6 +124,7 @@ import { createIntegrationIdentityCheckpoint } from './integration-identity.ts';
 import { createPiAgent } from '../providers/pi/index.ts';
 import { createLadderSearch } from '../providers/ladder-search/index.ts';
 import { createClaudeMem } from '../providers/claude-mem/index.ts';
+import { createPiiScrub } from '../providers/pii-scrub/index.ts';
 import { createSkillLibrary } from '../providers/pi/skills.ts';
 import { createFeedbackActivity, parseFeedbackActivity } from '../shared/feedback-activity.ts';
 import { createFeedbackLog } from './feedback-log.ts';
@@ -944,7 +945,7 @@ async function initializeApplication(
       fileURLToPath(new URL('../../docs/src/content/docs/', import.meta.url)),
     ),
     flights: adapters.flights,
-    hostTools: createHostTools(process.env, sessionMemory),
+    hostTools: createHostTools(process.env, sessionMemory, createPiiScrub),
     computer,
     workspace,
     redactError: createErrorRedactor(secrets),

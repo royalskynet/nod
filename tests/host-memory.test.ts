@@ -253,3 +253,78 @@ test('host memory tool follows the agent switch and degrades unavailable memory'
     'Session memory is unavailable: claude-mem /api/search failed: HTTP 500',
   );
 });
+
+test('host memory tool gives Pi only scrubbed notes and fails closed', async () => {
+  const { createHostTools } = await import('../src/server/host-tools.ts');
+  const { createPiiScrub } = await import('../src/providers/pii-scrub/index.ts');
+  assert.throws(() => createPiiScrub({ url: 'http://10.0.0.5:4102' }));
+  const memory = {
+    ready: async () => true,
+    search: async () => [
+      {
+        id: '1',
+        kind: 'observation' as const,
+        title: 'Mail SYNTHETIC-PERSON',
+        text: 'Reach SYNTHETIC-PERSON at synthetic@example.test',
+        project: 'synthetic-project',
+      },
+    ],
+    recent: async () => [],
+  };
+  let status = 200;
+  let shape: 'ok' | 'short' = 'ok';
+  const received: string[][] = [];
+  const server = createServer((request, response) => {
+    let raw = '';
+    request.on('data', (chunk) => (raw += chunk));
+    request.on('end', () => {
+      const texts = (JSON.parse(raw) as { texts: string[] }).texts;
+      received.push(texts);
+      response.writeHead(status, { 'content-type': 'application/json' });
+      response.end(
+        JSON.stringify({
+          texts:
+            shape === 'short'
+              ? []
+              : texts.map((text) =>
+                  text
+                    .replaceAll('SYNTHETIC-PERSON', '<PERSON_1>')
+                    .replaceAll('synthetic@example.test', '<EMAIL_ADDRESS_1>'),
+                ),
+          mapping: { '<PERSON_1>': 'SYNTHETIC-PERSON' },
+        }),
+      );
+    });
+  });
+  try {
+    const env = { NOD_CLAUDE_MEM_AGENT: '1', NOD_CLAUDE_MEM_SCRUB_URL: await listen(server) };
+    assert.throws(() => createHostTools(env, memory));
+    const [tool] = createHostTools(env, memory, createPiiScrub);
+    const output = await tool.execute({ query: 'synthetic' });
+    assert.deepEqual(
+      received.map((texts) => texts.length),
+      [2],
+    );
+    assert.deepEqual(JSON.parse(output), {
+      results: [
+        {
+          title: 'Mail <PERSON_1>',
+          text: 'Reach <PERSON_1> at <EMAIL_ADDRESS_1>',
+          project: 'synthetic-project',
+          kind: 'observation',
+        },
+      ],
+    });
+    assert.equal(output.includes('SYNTHETIC-PERSON'), false);
+    for (const failure of ['status', 'shape'] as const) {
+      status = failure === 'status' ? 503 : 200;
+      shape = failure === 'shape' ? 'short' : 'ok';
+      const failed = await tool.execute({ query: 'synthetic' });
+      assert.ok(failed.startsWith('Session memory is unavailable: PII scrub'));
+      assert.equal(failed.includes('SYNTHETIC-PERSON'), false);
+      assert.equal(failed.includes('synthetic@example.test'), false);
+    }
+  } finally {
+    await close(server);
+  }
+});
