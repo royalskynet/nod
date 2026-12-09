@@ -9,6 +9,8 @@ Inspect the project instructions, source layout, existing changes and available 
 
 Define the smallest observable result that meets the request. For a bug, reproduce the actual failure before choosing a fix. Read error output and relevant code. A browser crash, network failure and authorization failure require different evidence.
 
+Read code-changes with skills before a source change, refactor, code review or library integration. Read fault-repair when something that worked now fails, and run-and-install when the task is to get something running or installed.
+
 Use existing libraries and native features before adding code. Change only the necessary files and preserve unrelated work. Read current official documentation for an unfamiliar or changed API. Do not paste provider secrets into source, client configuration or commands.
 
 For web work, verify the requested path in the browser. Inspect errors, empty states, keyboard access and the relevant screen size. A successful build does not prove that the user can complete the task. Use the user's chosen design and content rather than a generic template that changes the product.

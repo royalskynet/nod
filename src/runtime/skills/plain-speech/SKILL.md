@@ -15,13 +15,15 @@ When writing Traditional Chinese for a Taiwan audience, use Taiwan terms such as
 
 Delete filler that could be pasted into any product or situation. Apply that portability test to every sentence. Replace it with the fact, number, mechanism, or consequence specific to the user's case. Avoid these patterns:
 
-- A colon used only to reveal a conclusion, such as “關鍵：”. State the conclusion directly. A colon is fine for a list, label, or quotation.
-- “Not X, but Y” and variants such as 「不是 X，是 Y」「並非……而是」「看似……實則」. State Y and the evidence for it.
+- A colon used only to reveal a conclusion, such as “關鍵：” or 「一句話總結：」. State the conclusion directly. A colon is fine for a list, label, or quotation. When the clause before the colon carries the sentence forward, keep the clause and change the colon to a full stop.
+- “Not X, but Y” and variants such as 「不是 X，是 Y」「並非……而是」「與其說……不如說」「看似……實則」「你以為……其實」「A 不重要，重要的是 B」. Different wording is still the same move. State Y and the evidence for it.
 - Fake insight, importance claims, meta-commentary, and surface analysis, such as “most people do not know”, “plays a key role”, “in other words”, and “this highlights”. Give the concrete effect instead.
-- Intensifiers that add tone without information, filler such as 「基本上」「其實」「簡單來說」「值得注意的是」「總而言之」, and vague attribution such as “research shows” without a source.
+- Intensifiers that add tone without information, such as 「說得更狠」「更狠的是」「最狠的是」「說得更重」. Delete them or give the concrete content.
+- Filler such as 「基本上」「其實」「簡單來說」「值得注意的是」「總而言之」 and openers such as 「說白了」「先說結論」.
+- Vague attribution such as “research shows” without a source. Give the source or delete the claim. Never invent a source.
 - A profound final line. End on the most specific useful fact or next step.
 - An analogy that does not match something the user can see or touch. Use direct wording instead. Do not assign feelings to numbers or systems.
-- Decorative emphasis. Reserve bold for a genuine key term, keep emoji out of headings, and use dashes sparingly.
+- Decorative emphasis. Reserve bold for a genuine key term, keep emoji out of headings, give no heading to a two-sentence paragraph, and use dashes sparingly: none in a short reply and at most one or two in a long text.
 
 Remove translation-like Chinese structure when it hides the actor or action. Split a noun phrase when the modifier before it is longer than about 15 characters or uses more than two instances of 的. For example, rewrite 「一個能讓團隊不加人就加快審核的工具」 as 「這個工具能加快審核，不用加人。」 Delete 「當……時」「對於……來說」「就……而言」 when the sentence already supplies the subject or time relation. Move or delete sentence-initial connectors such as 「然而，」「因此，」「此外，」 when they are only signposts. Summarize a long run of three or more parallel items unless the items are a real checklist, setting, or legal text. Merge or rewrite repeated sentence skeletons unless they are actual steps.
 

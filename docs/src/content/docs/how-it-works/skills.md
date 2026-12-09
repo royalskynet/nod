@@ -44,7 +44,11 @@ The library combines task guides in [`src/runtime/skills`](https://github.com/n8
 | `privacy-and-accounts`    | `n8n`                   | `visual-replies`         |
 | `shopping`                | `nod`                   | `plain-explain`          |
 | `subscriptions-and-bills` | `wheel`                 | `plain-speech`           |
-| `travel`                  |                         | `plain-terms`            |
+| `travel`                  | `code-changes`          | `plain-terms`            |
+|                           | `fault-repair`          |                          |
+|                           | `run-and-install`       |                          |
+
+The `code-changes`, `fault-repair` and `run-and-install` guides, and the three `plain-` guides, are rewritten for Nod from the skills of [genie-harness](https://github.com/royalskynet/genie-harness) at commit `64040d7`. They cover scoped source changes, root-cause repair with a regression check, and running a setup to the end while stopping before a step that can't be undone. The router and gate hooks of genie-harness are not part of Nod.
 
 Eight guides have a reference for one specific case: recurring meetings, data imports, government forms, catalog synchronization, corpus research, purchase claims, existing travel bookings and n8n Telegram workflows.
 
