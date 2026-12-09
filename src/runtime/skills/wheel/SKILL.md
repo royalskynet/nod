@@ -5,7 +5,7 @@ description: 找最好解法：動手前查三軸 prior-art（官方文檔／社
 
 # wheel — 先找人解過，再自己想
 
-> **在 Nod 內執行時**：這份指引抄自 royalskynet/wheel-it，這裡只有 Markdown，沒有 `scripts/`。凡提到 `wheel_registry.py`、`wheel_community.py` 的步驟一律走文中「腳本不在」的降級路徑；社群軸改用網路搜尋與 `bash` 內的 `curl`／`gh` 查，沒有收據機制，卡片「收據：」寫「Nod 無腳本」、「降級：」註明。`references/<名稱>.md` 用 `skills` 工具的 `file` 參數讀。登記簿 `~/.wheel/registry.tsv` 只存在於目前工作區，與主機的不共用。
+> **在 Nod 內執行時**：這份指引抄自 royalskynet/wheel-it，這裡只有 Markdown，沒有 `scripts/`。凡提到 `wheel_registry.py`、`wheel_community.py` 的步驟一律走文中「腳本不在」的降級路徑。**官方軸與社群軸用 `web_search` 找、`fetch_content` 讀全文**（主機有設 ladder-search 時這兩個工具會先走它，失敗才退回內建網路工具）：官方查 `site:<官方域> <問題>` 與 release 頁；社群同一題換來源各查一次——`site:github.com <問題> issue`、`site:news.ycombinator.com`、`site:stackoverflow.com`、`site:reddit.com`，命中的討論串用 `fetch_content` 讀留言再下結論（一次最多 5 個網址）。沒查到或被擋的來源寫進「降級：」，不寫成「沒人提」。沒有收據機制，卡片「收據：」寫「Nod 無腳本（web_search）」。`references/<名稱>.md` 用 `skills` 工具的 `file` 參數讀。登記簿 `~/.wheel/registry.tsv` 只存在於目前工作區，與主機的不共用。
 
 位置：查自己的舊紀錄 → **wheel** →（自造或帶警示才）第二意見 → 動手。
 除錯題先驗元件歸屬（崩潰報告的行程名、實際 spawn 的執行檔）；「這麼大的問題竟沒官方修」通常是查錯上游。
