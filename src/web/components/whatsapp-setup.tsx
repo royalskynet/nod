@@ -300,12 +300,7 @@ export function WhatsAppSetup({
             <strong>知道了。</strong> Nod 在那裡回覆時，你的手機不會通知你。如果想收到通知，請改為連結第二個號碼。
           </p>
           <label className="channel-policy whatsapp-consent">
-            <Checkbox
-              checked={policy}
-              required
-              disabled={busy}
-              onChange={(event) => setPolicy(event.target.checked)}
-            />
+            <Checkbox checked={policy} required disabled={busy} onCheckedChange={setPolicy} />
             <span>
               WhatsApp doesn’t officially support this kind of link, so there’s a small risk your
               account gets restricted. I accept this and the{' '}

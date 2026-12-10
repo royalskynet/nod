@@ -254,7 +254,7 @@ export function FeedbackDiagnostics({
     <section className="feedback-diagnostics" aria-label="診斷報告" data-analytics-private>
       <div className="feedback-diagnostics-heading">
         <label>
-          <Checkbox checked={included} disabled={frozen} onChange={onToggleIncluded} />
+          <Checkbox checked={included} disabled={frozen} onCheckedChange={onToggleIncluded} />
           <span>包含診斷報告</span>
         </label>
         {included && (

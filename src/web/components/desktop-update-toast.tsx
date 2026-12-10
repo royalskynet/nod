@@ -105,20 +105,24 @@ export function DesktopUpdateToast() {
                 : '重新啟動以更新'}
           </Button>
           {failure && (
-            <Button asChild variant="outline" size="sm">
-              <a
-                href="https://nod.n8n.io/docs/get-started/install-desktop/"
-                target="_blank"
-                rel="noreferrer"
-                onClick={(event) => {
-                  event.preventDefault();
-                  void downloadDesktopUpdate()
-                    .then((opened) => (opened ? dismissDesktopUpdate(failure.id) : undefined))
-                    .catch((error) => setFailed({ key: statusKey, message: error.message }));
-                }}
-              >
-                下載 Nod
-              </a>
+            <Button
+              variant="outline"
+              size="sm"
+              render={
+                <a
+                  href="https://nod.n8n.io/docs/get-started/install-desktop/"
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    void downloadDesktopUpdate()
+                      .then((opened) => (opened ? dismissDesktopUpdate(failure.id) : undefined))
+                      .catch((error) => setFailed({ key: statusKey, message: error.message }));
+                  }}
+                />
+              }
+            >
+              下載 Nod
             </Button>
           )}
           <Button

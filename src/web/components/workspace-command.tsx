@@ -76,12 +76,11 @@ export function WorkspaceCommandDialog({ id, onClose }: { id: string; onClose():
       <DialogContent
         className="workspace-command-dialog"
         data-analytics-private
-        onCloseAutoFocus={(event) => {
-          if (opener.current instanceof HTMLElement && opener.current.isConnected) {
-            event.preventDefault();
-            opener.current.focus();
-          }
-        }}
+        finalFocus={() =>
+          opener.current instanceof HTMLElement && opener.current.isConnected
+            ? opener.current
+            : true
+        }
       >
         <DialogTitle>工作區指令</DialogTitle>
         <DialogDescription>指令會在 Nod 的隔離工作區中執行。</DialogDescription>

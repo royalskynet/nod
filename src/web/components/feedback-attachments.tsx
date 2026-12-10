@@ -36,7 +36,7 @@ import {
   type FeedbackMark as Mark,
   type FeedbackPoint as Point,
 } from '../lib/feedback-attachment';
-import { Button, Dialog, DialogContent, DialogTitle } from './ui';
+import { AlertDialog, Button, Dialog, DialogContent, DialogTitle, Toggle, ToggleGroup } from './ui';
 import { isPrimaryModifier } from '../lib/navigation';
 
 type Bounds = { x: number; y: number; width: number; height: number };
@@ -981,7 +981,31 @@ function AttachmentEditor({
 
   return (
     <>
-      <Dialog open onOpenChange={(open) => !open && requestClose()}>
+      <Dialog
+        open
+        onOpenChange={(open, details) => {
+          if (open) return;
+          if (
+            details.reason === 'escape-key' &&
+            (pan.current || drawing.current || moving.current || draft)
+          ) {
+            details.cancel();
+            if (pan.current) {
+              endPan(true);
+              setSpaceHeld(false);
+            } else if (drawing.current) {
+              const pointer = drawing.current.pointer;
+              drawing.current = null;
+              if (canvas.current?.hasPointerCapture(pointer))
+                canvas.current.releasePointerCapture(pointer);
+              redraw();
+            } else if (moving.current) cancelMove();
+            else requestClose('comment');
+            return;
+          }
+          requestClose();
+        }}
+      >
         <DialogContent
           className="feedback-image-dialog"
           aria-describedby={description}
@@ -998,31 +1022,6 @@ function AttachmentEditor({
           onDrop={(event) => {
             event.stopPropagation();
             if (event.dataTransfer.files.length) event.preventDefault();
-          }}
-          onEscapeKeyDown={(event) => {
-            if (pan.current) {
-              event.preventDefault();
-              endPan(true);
-              setSpaceHeld(false);
-              return;
-            }
-            if (drawing.current) {
-              event.preventDefault();
-              const pointer = drawing.current.pointer;
-              drawing.current = null;
-              if (canvas.current?.hasPointerCapture(pointer))
-                canvas.current.releasePointerCapture(pointer);
-              redraw();
-              return;
-            }
-            if (moving.current) {
-              event.preventDefault();
-              cancelMove();
-              return;
-            }
-            if (!draft) return;
-            event.preventDefault();
-            requestClose('comment');
           }}
           onKeyDown={(event) => {
             if (
@@ -1086,84 +1085,51 @@ function AttachmentEditor({
             <DialogTitle>標註圖片</DialogTitle>
           </header>
           <div className="feedback-image-toolbar">
-            <div className="feedback-image-tools" role="group" aria-label="圖片工具">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={locked || !!draft || !!movePreview || panning}
-                aria-pressed={tool === 'move'}
-                onClick={() => changeTool('move')}
-              >
-                <MousePointer2 size={15} aria-hidden="true" />
-                移動
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={locked || !!draft || !!movePreview || panning}
-                aria-pressed={tool === 'pen'}
-                onClick={() => changeTool('pen')}
-              >
-                <PenLine size={16} aria-hidden="true" />
-                畫筆
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={locked || !!draft || !!movePreview || panning}
-                aria-pressed={tool === 'highlight'}
-                onClick={() => changeTool('highlight')}
-              >
-                <Highlighter size={16} aria-hidden="true" />
-                螢光筆
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={locked || !!draft || !!movePreview || panning}
-                aria-pressed={tool === 'redact'}
-                onClick={() => changeTool('redact')}
-              >
-                <Square size={14} fill="currentColor" aria-hidden="true" />
-                填滿
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={locked || !!draft || !!movePreview || panning}
-                aria-pressed={tool === 'comment'}
-                onClick={() => changeTool('comment')}
-              >
-                <MessageSquare size={15} aria-hidden="true" />
-                註解
-              </Button>
-            </div>
-            <div className="feedback-image-colors" role="group" aria-label="標註顏色">
+            <ToggleGroup
+              className="feedback-image-tools"
+              aria-label="圖片工具"
+              value={[tool]}
+              disabled={locked || !!draft || !!movePreview || panning}
+              onValueChange={([value]) => changeTool(value ?? tool)}
+            >
+              {(
+                [
+                  ['move', '移動', <MousePointer2 size={15} aria-hidden="true" />],
+                  ['pen', '畫筆', <PenLine size={16} aria-hidden="true" />],
+                  ['highlight', '螢光筆', <Highlighter size={16} aria-hidden="true" />],
+                  ['redact', '填滿', <Square size={14} fill="currentColor" aria-hidden="true" />],
+                  ['comment', '註解', <MessageSquare size={15} aria-hidden="true" />],
+                ] as const
+              ).map(([value, label, icon]) => (
+                <Toggle key={value} value={value} render={<Button variant="ghost" size="sm" />}>
+                  {icon}
+                  {label}
+                </Toggle>
+              ))}
+            </ToggleGroup>
+            <ToggleGroup
+              className="feedback-image-colors"
+              aria-label="標註顏色"
+              value={[color.name]}
+              disabled={locked || !!movePreview || panning || tool === 'redact' || tool === 'move'}
+              onValueChange={([value]) => {
+                const option = annotationColors.find((item) => item.name === value) ?? color;
+                setColor(option);
+                if (tool !== 'move') toolColors.current[tool] = option;
+                setDraft((current) =>
+                  current ? { ...current, mark: { ...current.mark, color: option } } : current,
+                );
+              }}
+            >
               {annotationColors.map((option) => (
-                <button
-                  type="button"
+                <Toggle
                   key={option.name}
+                  value={option.name}
                   aria-label={option.name}
-                  aria-pressed={color.name === option.name}
-                  disabled={
-                    locked || !!movePreview || panning || tool === 'redact' || tool === 'move'
-                  }
                   style={{ backgroundColor: option.ink }}
-                  onClick={() => {
-                    setColor(option);
-                    if (tool !== 'move') toolColors.current[tool] = option;
-                    setDraft((current) =>
-                      current ? { ...current, mark: { ...current.mark, color: option } } : current,
-                    );
-                  }}
                 />
               ))}
-            </div>
+            </ToggleGroup>
             <Button
               type="button"
               variant="ghost"
@@ -1616,20 +1582,18 @@ function AttachmentEditor({
           )}
           <footer className="feedback-image-footer">
             <div className="feedback-image-zoom" role="group" aria-label="圖片縮放">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
+              <Toggle
                 aria-label="平移圖片"
-                aria-pressed={panMode}
+                pressed={panMode}
                 disabled={locked || !!draft || !!movePreview || panning}
-                onClick={() => {
-                  setPanMode(!panMode);
+                onPressedChange={(pressed) => {
+                  setPanMode(pressed);
                   canvas.current?.focus({ preventScroll: true });
                 }}
+                render={<Button variant="ghost" size="icon" />}
               >
                 <Hand size={15} aria-hidden="true" />
-              </Button>
+              </Toggle>
               <Button
                 type="button"
                 variant="ghost"
@@ -1679,45 +1643,44 @@ function AttachmentEditor({
               {saving ? '儲存中…' : '儲存變更'}
             </Button>
           </footer>
-        </DialogContent>
-      </Dialog>
-      <Dialog open={!!discard} onOpenChange={(open) => !open && setDiscard(undefined)}>
-        <DialogContent
-          className="feedback-image-discard"
-          aria-describedby={`${description}-discard`}
-          onCloseAutoFocus={(event) => {
-            event.preventDefault();
-            (commentInput.current ?? canvas.current)?.focus({ preventScroll: true });
-          }}
-          onKeyDown={(event) => event.stopPropagation()}
-          onPaste={(event) => event.stopPropagation()}
-          onDrop={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-          }}
-        >
-          <DialogTitle>捨棄變更？</DialogTitle>
-          <p id={`${description}-discard`}>
-            {discard === 'comment'
-              ? '你的註解有未儲存的變更。'
-              : '你的圖片有未儲存的變更。'}
-          </p>
-          <div>
-            <Button type="button" variant="ghost" onClick={() => setDiscard(undefined)}>
-              繼續編輯
-            </Button>
-            <Button
-              type="button"
-              variant="destructive"
-              onClick={() => {
-                if (discard === 'comment') closeComment();
-                else onClose();
-                setDiscard(undefined);
+          <AlertDialog open={!!discard} onOpenChange={(open) => !open && setDiscard(undefined)}>
+            <DialogContent
+              className="feedback-image-discard"
+              aria-describedby={`${description}-discard`}
+              finalFocus={() => commentInput.current ?? canvas.current}
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') event.stopPropagation();
+              }}
+              onPaste={(event) => event.stopPropagation()}
+              onDrop={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
               }}
             >
-              捨棄變更
-            </Button>
-          </div>
+              <DialogTitle>捨棄變更？</DialogTitle>
+              <p id={`${description}-discard`}>
+                {discard === 'comment'
+                  ? '你的註解有未儲存的變更。'
+                  : '你的圖片有未儲存的變更。'}
+              </p>
+              <div>
+                <Button type="button" variant="ghost" onClick={() => setDiscard(undefined)}>
+                  繼續編輯
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  onClick={() => {
+                    if (discard === 'comment') closeComment();
+                    else onClose();
+                    setDiscard(undefined);
+                  }}
+                >
+                  捨棄變更
+                </Button>
+              </div>
+            </DialogContent>
+          </AlertDialog>
         </DialogContent>
       </Dialog>
     </>

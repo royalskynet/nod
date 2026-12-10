@@ -57,10 +57,8 @@ export function DataSharing({
 }) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <button type="button" className={className}>
-          Nod 如何使用你的資料
-        </button>
+      <DialogTrigger render={<button type="button" className={className} />}>
+        Nod 如何使用你的資料
       </DialogTrigger>
       <DialogContent className="data-sharing">
         <DialogTitle>Nod 如何使用你的資料</DialogTitle>
@@ -127,9 +125,7 @@ export function DataSharing({
           <a href={detailsUrl} target="_blank" rel="noreferrer">
             完整細節 <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <DialogClose asChild>
-            <Button>知道了</Button>
-          </DialogClose>
+          <DialogClose render={<Button />}>知道了</DialogClose>
         </div>
       </DialogContent>
     </Dialog>

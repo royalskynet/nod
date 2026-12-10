@@ -120,11 +120,14 @@ export function SharedMessageCard({
       {content && 'contacts' in content && content.contacts.length > 3 && (
         <p>{content.contacts.length - 3} more contacts in the file</p>
       )}
-      <Button variant="ghost" size="sm" className="shared-message-download" asChild>
-        <a href={item.url} download={item.name}>
-          <Download size={14} aria-hidden="true" />
-          {locationFile ? '位置檔案' : '儲存聯絡人'}
-        </a>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="shared-message-download"
+        render={<a href={item.url} download={item.name} />}
+      >
+        <Download size={14} aria-hidden="true" />
+        {locationFile ? '位置檔案' : '儲存聯絡人'}
       </Button>
     </div>
   );

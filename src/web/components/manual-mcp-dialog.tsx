@@ -11,7 +11,14 @@ import {
   Field,
   Input,
   Notice,
+  Select,
 } from './ui';
+
+const authOptions = [
+  { value: 'oauth', label: '透過你的瀏覽器登入' },
+  { value: 'bearer', label: '存取權杖' },
+  { value: 'x-api-key', label: 'API 金鑰' },
+];
 
 export function ManualMcpDialog({
   onClose,
@@ -63,10 +70,7 @@ export function ManualMcpDialog({
       <DialogContent
         className="app-discovery-dialog"
         aria-busy={saving}
-        onCloseAutoFocus={(event) => {
-          event.preventDefault();
-          if (!continuing.current) returnFocus()?.focus({ preventScroll: true });
-        }}
+        finalFocus={() => (continuing.current ? false : (returnFocus() ?? false))}
       >
         <div className="app-discovery-heading">
           <span className="app-discovery-logo">
@@ -98,23 +102,20 @@ export function ManualMcpDialog({
             />
           </Field>
           <Field label="身分驗證">
-            <select
+            <Select
               className="input"
               name="auth"
+              options={authOptions}
               value={auth}
-              onChange={(event) => setAuth(event.target.value)}
+              onValueChange={setAuth}
               disabled={saving}
-            >
-              <option value="oauth">透過你的瀏覽器登入</option>
-              <option value="bearer">存取權杖</option>
-              <option value="x-api-key">API 金鑰</option>
-            </select>
+            />
           </Field>
           {auth === 'oauth' && (
             <label className="app-discovery-client">
               <Checkbox
                 checked={clientIdRequired}
-                onChange={(event) => setClientIdRequired(event.target.checked)}
+                onCheckedChange={setClientIdRequired}
                 disabled={saving}
               />
               <span>此伺服器需要客戶端 ID</span>

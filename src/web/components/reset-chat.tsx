@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { RotateCcw } from './icons';
 import {
+  AlertDialog,
+  AlertDialogTrigger,
   Button,
-  Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
   Notice,
 } from './ui';
 import { Tooltip } from './tooltip';
@@ -29,13 +29,20 @@ export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
     }
   }
   return (
-    <Dialog open={open} onOpenChange={(value) => !busy && setOpen(value)}>
+    <AlertDialog open={open} onOpenChange={(value) => !busy && setOpen(value)}>
       <Tooltip content="Reset chat">
-        <DialogTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="重設聊天" onClick={() => setError('')}>
-            <RotateCcw size={16} />
-          </Button>
-        </DialogTrigger>
+        <AlertDialogTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="重設聊天"
+              onClick={() => setError('')}
+            />
+          }
+        >
+          <RotateCcw size={16} />
+        </AlertDialogTrigger>
       </Tooltip>
       <DialogContent className="delete-plan-dialog">
         <DialogTitle>要重設聊天嗎？</DialogTitle>
@@ -55,6 +62,6 @@ export function ResetChat({ onReset }: { onReset(): Promise<unknown> }) {
           </Button>
         </div>
       </DialogContent>
-    </Dialog>
+    </AlertDialog>
   );
 }

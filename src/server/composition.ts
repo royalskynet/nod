@@ -398,6 +398,7 @@ export function createDefaultAdapters(
     keyStore,
     backend: createPiModelBackend(),
     origin: publicOrigin,
+    desktop: desktopMode,
     bootstrap,
     changed: refresh,
   });
@@ -1075,8 +1076,6 @@ async function initializeApplication(
     pool,
     ownerId,
     review,
-    canDeliverLiteral: (channel, text, literal) =>
-      channels?.canDeliverLiteral(channel, text, literal) ?? false,
     preferences: async () =>
       (await memory.load()).entries
         .filter(
