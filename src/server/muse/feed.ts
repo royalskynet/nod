@@ -6,7 +6,7 @@ import {
   type MuseGoal,
   type MuseIdea,
 } from './lists.ts';
-import type { SessionMemory } from '../../ports/session-memory.ts';
+import type { SessionMemory, SessionMemoryItem } from '../../ports/session-memory.ts';
 
 export type MuseTaskRow = {
   id: string;
@@ -16,75 +16,17 @@ export type MuseTaskRow = {
   result?: string | null;
   now?: string | null;
 };
-export type MuseFeedCard = {
-  id: string;
-  title: string;
-  summary: string;
-  time: string;
-  source: 'task' | 'memory';
-};
 type SourceState = 'ok' | 'off' | 'unavailable';
-
-function clip(value: string) {
-  return value.slice(0, 200);
-}
 
 function contains(value: string, query: string) {
   return value.toLowerCase().includes(query);
 }
 
-export async function museFeed(input: {
-  root?: string;
-  tasks?: () => Promise<MuseTaskRow[]>;
-  memory?: SessionMemory;
-}) {
-  const cards: MuseFeedCard[] = [];
-  const sources: { tasks: SourceState; memory: SourceState } = {
-    tasks: 'off',
-    memory: 'off',
-  };
-  if (input.tasks) {
-    try {
-      const tasks = [...(await input.tasks())]
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-        .slice(0, 20);
-      for (const task of tasks)
-        cards.push({
-          id: `task:${task.id}`,
-          title: task.title,
-          summary: clip(task.result || task.now || task.status),
-          time: task.updatedAt,
-          source: 'task',
-        });
-      sources.tasks = 'ok';
-    } catch {
-      sources.tasks = 'unavailable';
-    }
-  }
-  if (input.memory) {
-    try {
-      for (const item of await input.memory.recent(20)) {
-        if (!item.at) continue;
-        cards.push({
-          id: `memory:${item.id}`,
-          title: item.title || '工作階段筆記',
-          summary: clip(item.text),
-          time: item.at,
-          source: 'memory',
-        });
-      }
-      sources.memory = 'ok';
-    } catch {
-      sources.memory = 'unavailable';
-    }
-  }
-  cards.sort((a, b) => b.time.localeCompare(a.time));
-  return { cards: cards.slice(0, 50), sources };
-}
-
 export async function museSearch(input: { root?: string; query: string; memory?: SessionMemory }) {
   const query = input.query.trim().toLowerCase();
   let files: MuseFile[] = [];
+  let goals: MuseGoal[] = [];
+  let ideas: MuseIdea[] = [];
   const sources: { files: SourceState; memory: SourceState } = { files: 'off', memory: 'off' };
   if (input.root) {
     try {
@@ -98,10 +40,6 @@ export async function museSearch(input: { root?: string; query: string; memory?:
     } catch {
       sources.files = 'unavailable';
     }
-  }
-  let goals: MuseGoal[] = [];
-  let ideas: MuseIdea[] = [];
-  if (input.root) {
     goals = (await readMuseList(input.root, 'goals', normalizeGoal)).items.filter(
       (item) => contains(item.title, query) || contains(item.detail, query),
     );
@@ -109,12 +47,7 @@ export async function museSearch(input: { root?: string; query: string; memory?:
       (item) => contains(item.title, query) || contains(item.detail, query),
     );
   }
-  let memory: Array<
-    Pick<
-      import('../../ports/session-memory.ts').SessionMemoryItem,
-      'kind' | 'title' | 'text' | 'project' | 'at'
-    >
-  > = [];
+  let memory: Array<Pick<SessionMemoryItem, 'kind' | 'title' | 'text' | 'project' | 'at'>> = [];
   if (input.memory) {
     try {
       memory = (await input.memory.search(input.query.trim(), 10)).map((item) => ({

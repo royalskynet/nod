@@ -14,11 +14,6 @@ export function sessionMemoryFrom(
   return create({ url, token: env.NOD_CLAUDE_MEM_TOKEN || undefined, projects });
 }
 
-function limit(value: unknown) {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return 5;
-  return Math.max(1, Math.min(10, Math.trunc(value)));
-}
-
 export function createHostTools(
   env: Record<string, string | undefined>,
   memory: SessionMemory | undefined,
@@ -44,7 +39,9 @@ export function createHostTools(
         if (typeof query !== 'string' || query.trim().length === 0)
           return 'Session memory needs a query.';
         try {
-          const results = (await memory.search(query, limit(args.limit), signal)).map((item) => ({
+          const take =
+            typeof args.limit === 'number' && Number.isFinite(args.limit) ? args.limit : 5;
+          const results = (await memory.search(query, take, signal)).map((item) => ({
             title: item.title,
             text: item.text,
             ...(item.project ? { project: item.project } : {}),

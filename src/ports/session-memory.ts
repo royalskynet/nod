@@ -8,7 +8,5 @@ export type SessionMemoryItem = {
 };
 
 export interface SessionMemory {
-  ready(): Promise<boolean>;
   search(query: string, limit?: number, signal?: AbortSignal): Promise<SessionMemoryItem[]>;
-  recent(limit?: number, signal?: AbortSignal): Promise<SessionMemoryItem[]>;
 }

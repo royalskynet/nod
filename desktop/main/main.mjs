@@ -1710,6 +1710,11 @@ function baseEnvironment() {
       'NOD_TRACES_URL',
       'NOD_TRACES_TOKEN',
       'NOD_ONBOARDING_EMAIL_URL',
+      'NOD_CLAUDE_MEM_URL',
+      'NOD_CLAUDE_MEM_PROJECTS',
+      'NOD_CLAUDE_MEM_TOKEN',
+      'NOD_CLAUDE_MEM_AGENT',
+      'NOD_CLAUDE_MEM_UI',
       'OTEL_EXPORTER_OTLP_ENDPOINT',
       'AWS_BEDROCK_FORCE_HTTP1',
     ]
@@ -3337,6 +3342,7 @@ async function startEngine({ database, signal }) {
   const providerEnvironment = await settings.environment();
   const owner = await profileOwner();
   if (providerEnvironment.NOD_VAULT_KEY) knownSecrets.add(providerEnvironment.NOD_VAULT_KEY);
+  if (process.env.NOD_CLAUDE_MEM_TOKEN) knownSecrets.add(process.env.NOD_CLAUDE_MEM_TOKEN);
   knownSecrets.add(database.url);
   const { computerNames } = await import(
     pathToFileURL(join(engineRoot, 'desktop', 'runtime', 'index.mjs')).href
