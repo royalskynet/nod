@@ -133,8 +133,8 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
     : modelFailure
       ? modelFailure.sentence
       : run.link === 'models'
-        ? 'The model request failed.'
-        : firstSentence(run.reason ?? '') || 'Something went wrong while it ran.';
+        ? '模型請求失敗。'
+        : firstSentence(run.reason ?? '') || '執行時發生問題。';
   const alternative = modelFailure ? modelFailureAlternative(run.reason ?? '') : undefined;
   const stated = run.reason?.trim().replace(/(?<![.!?])$/, '.');
   const details = modelFailure
@@ -188,7 +188,7 @@ export function ScheduleRunTrack({ run }: { run: ScheduleRunPresentation }) {
               href="/usage"
               onClick={followed('usage')}
             >
-              Raise the limit
+              提高上限
             </a>
           )}
           {!blocked && <RunNow run={run} onStarted={() => setRestarted(true)} />}

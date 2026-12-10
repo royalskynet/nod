@@ -167,7 +167,7 @@ export function MicrophonePicker({
               ) : (
                 <Mic size={14} />
               )}
-              {recorder.discovering ? '正在等待權限…' : 'Allow microphone access'}
+              {recorder.discovering ? '正在等待權限…' : '允許使用麥克風'}
             </ActionMenuItem>
           )}
           {recorder.microphoneFailure && <p role="alert">{recorder.microphoneFailure}</p>}

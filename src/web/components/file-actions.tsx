@@ -296,9 +296,7 @@ export function FileActions({
             variant="ghost"
             size="icon"
             title="下載檔案"
-            render={
-              <a href={artifact.url} download={item.name} aria-label={`Download ${item.name}`} />
-            }
+            render={<a href={artifact.url} download={item.name} aria-label={`下載 ${item.name}`} />}
           >
             <Download size={15} />
           </Button>

@@ -282,7 +282,7 @@ export default function PdfPreview({
           <div className="artifact-zoom" role="group" aria-label="PDF 檢視">
             <ToggleGroup
               className="artifact-zoom-fit"
-              aria-label="Fit"
+              aria-label="符合方式"
               value={zoom === 1 ? [fit] : []}
               onValueChange={([value]) => fitTo(value ?? fit)}
             >

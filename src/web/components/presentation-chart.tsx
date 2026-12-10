@@ -162,7 +162,7 @@ function CartesianChart({ visual }: { visual: ChartVisual }) {
             ))}
           </ToggleGroup>
         ) : (
-          <div className="chart-legend" aria-label="Chart series">
+          <div className="chart-legend" aria-label="圖表序列">
             {visual.series.map((series, index) => (
               <span className="chart-series" key={series.id}>
                 <i style={{ background: colours[index] }} />

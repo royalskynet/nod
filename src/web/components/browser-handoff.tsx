@@ -722,7 +722,7 @@ export function BrowserHandoff({
           <textarea
             ref={keyboard}
             className="browser-handoff-keyboard"
-            aria-label="Type in Nod's browser"
+            aria-label="在 Nod 的瀏覽器中輸入"
             tabIndex={-1}
             autoCapitalize="off"
             autoComplete="off"
@@ -816,8 +816,8 @@ export function BrowserHandoff({
               size="icon"
               onClick={showKeyboard}
               disabled={!live || busy}
-              aria-label="Keyboard"
-              title="Keyboard"
+              aria-label="鍵盤"
+              title="鍵盤"
             >
               <Keyboard size={16} />
             </Button>

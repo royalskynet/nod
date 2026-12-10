@@ -1027,7 +1027,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
                       : panel.provider === 'openai'
                         ? '使用 ChatGPT 登入'
                         : panel.provider === 'anthropic'
-                          ? 'Sign in with Claude'
+                          ? '使用 Claude 登入'
                           : '使用 OpenRouter 登入'}
                   </Button>
                   <Button
@@ -1133,7 +1133,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
               <p>
                 {flow.signIn.url
                   ? '請在瀏覽器中完成登入。'
-                  : 'Connecting through Claude Code. If it opens a sign-in page in your browser, finish there, then return here.'}
+                  : '正在透過 Claude Code 連線。如果瀏覽器開啟登入頁面，請在那裡完成，再回到這裡。'}
               </p>
               <div className="model-service-actions">
                 {flow.signIn.url && (

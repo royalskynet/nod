@@ -22,15 +22,15 @@ export function ModelFailureFix({
         {...(failure.billingUrl ? { target: '_blank', rel: 'noreferrer' } : {})}
         onClick={onFollow}
       >
-        Add credits
+        儲值
         {failure.billingUrl && <ExternalLink size={14} aria-hidden="true" />}
       </a>
     );
   const label =
     failure.kind === 'sign_in'
-      ? 'Reconnect'
+      ? '重新連線'
       : failure.kind === 'zero_quota'
-        ? 'Choose another model'
+        ? '選擇其他模型'
         : undefined;
   if (!label) return null;
   return (
@@ -43,7 +43,7 @@ export function ModelFailureFix({
 export function NoticeDetails({ children }: { children: string }) {
   return (
     <details className="model-failure-details" data-analytics-private>
-      <summary>Details</summary>
+      <summary>詳細資料</summary>
       <pre>{children}</pre>
     </details>
   );
@@ -89,7 +89,7 @@ export function ModelFailureCard({
             disabled={retryDisabled}
             onClick={useAlternative.use}
           >
-            Use {useAlternative.label}
+            使用 {useAlternative.label}
           </Button>
         )}
         {onRetry && !blocked && (
@@ -100,7 +100,7 @@ export function ModelFailureCard({
             disabled={retryDisabled}
             onClick={onRetry}
           >
-            Try again
+            再試一次
           </Button>
         )}
         {!blocked && (

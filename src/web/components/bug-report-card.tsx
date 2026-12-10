@@ -291,15 +291,15 @@ export function BugReportNotice({
   const [reporting, setReporting] = useState(false);
   if (reporting) return <BugReportCard draftId={draftId} title={title} summary={summary} />;
   return (
-    <section className="chat-notice" aria-label="Something broke on Nod's side">
+    <section className="chat-notice" aria-label="Nod 這邊出了問題">
       <header className="chat-notice-header">
         <CircleAlert size={16} className="chat-notice-icon" aria-hidden="true" />
-        <span className="chat-notice-title">Something broke on Nod's side.</span>
+        <span className="chat-notice-title">Nod 這邊出了問題。</span>
       </header>
-      <p className="chat-notice-text">Ask again, or send us a report so we can fix it.</p>
+      <p className="chat-notice-text">請再問一次，或傳送報告給我們，讓我們修正。</p>
       <div className="chat-notice-actions">
         <Button type="button" size="sm" variant="secondary" onClick={() => setReporting(true)}>
-          Send report
+          傳送報告
         </Button>
       </div>
       {details.trim() && <NoticeDetails>{details.trim()}</NoticeDetails>}
