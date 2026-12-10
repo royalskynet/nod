@@ -9,6 +9,8 @@ The skill library is a set of task guides that the model loads only when a task 
 
 The short version: the system prompt lists guide names. The model reads a full guide with the `skills` tool when it needs that procedure.
 
+On a small context window, the prompt leaves out the names of the coding and plain-language guides (`code-changes`, `fault-repair`, `run-and-install`, `wheel`, `plain-explain`, `plain-speech`, `plain-terms`). `skills` with `{action: "list"}` still returns them, and the model can read them by name.
+
 ## Progressive disclosure
 
 Nod follows the [Agent Skills integration guide](https://agentskills.io/client-implementation/adding-skills-support): metadata at session start, instructions when a skill applies and references when needed.

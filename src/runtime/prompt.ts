@@ -16,6 +16,16 @@ import { userFormat } from './time-context.ts';
 
 export const coreSkills = ['connected-apps', 'schedules-and-watches', 'artifacts', 'video-links'];
 
+const largeContextSkills = new Set([
+  'code-changes',
+  'fault-repair',
+  'plain-explain',
+  'plain-speech',
+  'plain-terms',
+  'run-and-install',
+  'wheel',
+]);
+
 const formatExample = new Date('2026-03-07T15:30:00Z');
 const firstConversationGuide =
   'Setup is complete. For a greeting, a request for ideas, or a message that only sets how you talk, such as a language or tone, read the nod guide and offer one useful first task in the same reply. Do not start an interview.';
@@ -41,11 +51,13 @@ const offerGuide =
 function guides(skills?: SkillLibrary, compact = false) {
   return [
     ...coreSkills,
-    ...(skills?.catalog.map(({ name }) =>
-      !compact && skills.tools?.(name).length
-        ? `${name} (adds ${skills.tools(name).join(', ')})`
-        : name,
-    ) ?? []),
+    ...(skills?.catalog
+      .filter(({ name }) => !compact || !largeContextSkills.has(name))
+      .map(({ name }) =>
+        !compact && skills.tools?.(name).length
+          ? `${name} (adds ${skills.tools(name).join(', ')})`
+          : name,
+      ) ?? []),
   ].join(', ');
 }
 
