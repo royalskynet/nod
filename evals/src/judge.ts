@@ -39,7 +39,11 @@ export async function createLlm(model: Model): Promise<Llm> {
             systemPrompt: system,
             messages: [{ role: 'user', content: input, timestamp: Date.now() }],
           },
-          { signal: AbortSignal.timeout(180_000), maxTokens },
+          {
+            signal: AbortSignal.timeout(180_000),
+            maxTokens,
+            ...(model.provider === 'opencode-go' ? { sessionId: crypto.randomUUID() } : {}),
+          },
         );
         tokens += reply.usage?.totalTokens ?? 0;
         if (typeof reply.usage?.cost?.total === 'number') {

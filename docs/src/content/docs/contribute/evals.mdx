@@ -71,6 +71,8 @@ The fake apps are hand-written approximations of Composio's responses, not recor
 
 For a small run, add `--tier pr --repeat 1`. To cap the spend at $20, add `--budget 20`. There's no default limit.
 
+To run on an OpenCode Go subscription, set `OPENCODE_GO_API_KEY` and name the model for both roles, for example `--model opencode-go/deepseek-v4.1-flash --judge opencode-go/deepseek-v4.1-flash`. If the canary case fails on that model, add `--no-canary`.
+
 ### Run the release suite
 
 The release suite adds 251 cases. These include 204 cases of everyday work across every connected app, the browser, computer use, Vault and payments, files, memory, schedules, background events and the trust check, and 47 generated proactivity cases: 45 stress and population cases and two attention cases. Run it on your computer before a release. CI never runs it, because a full pass is several hundred attempts.

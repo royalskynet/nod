@@ -38,7 +38,7 @@ export async function loadWaitingTurnSql(source: string): Promise<(alias: string
   return legacy.waitingTurnSql ?? ((alias) => `${alias}.status='waiting'`);
 }
 
-export type Provider = 'openai' | 'anthropic' | 'openrouter';
+export type Provider = 'openai' | 'anthropic' | 'openrouter' | 'opencode-go';
 
 export interface Model {
   provider: Provider;
@@ -51,6 +51,7 @@ export const keyVariables: Record<Provider, string> = {
   openai: 'OPENAI_API_KEY',
   anthropic: 'ANTHROPIC_API_KEY',
   openrouter: 'OPENROUTER_API_KEY',
+  'opencode-go': 'OPENCODE_GO_API_KEY',
 };
 
 export async function loadEnvironment() {
@@ -65,14 +66,21 @@ function selectModel(
   provider: string = environment.LLM_PROVIDER || 'openai',
   name = environment.LLM_MODEL,
 ): Model {
-  if (provider !== 'openai' && provider !== 'anthropic' && provider !== 'openrouter')
+  if (
+    provider !== 'openai' &&
+    provider !== 'anthropic' &&
+    provider !== 'openrouter' &&
+    provider !== 'opencode-go'
+  )
     throw new Error(
-      'Choose the openai, anthropic or openrouter provider, for example openai/gpt-6.1-sol or openrouter/moonshotai/kimi-k3.',
+      'Choose the openai, anthropic, openrouter or opencode-go provider, for example openai/gpt-6.1-sol or openrouter/moonshotai/kimi-k3.',
     );
   const apiKey = environment[keyVariables[provider]];
   if (!apiKey) throw new Error(`Set ${keyVariables[provider]} to run ${provider} models.`);
   if (provider === 'openrouter' && !name)
     throw new Error('Name the OpenRouter model, for example openrouter/moonshotai/kimi-k3.');
+  if (provider === 'opencode-go' && !name)
+    throw new Error('Name the OpenCode Go model, for example opencode-go/deepseek-v4.1-flash.');
   const model = name || agentModels[provider];
   if (!model) throw new Error(`Name the ${provider} model.`);
   return { provider, name: model, apiKey };
