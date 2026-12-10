@@ -523,7 +523,7 @@ export async function startStack(options: {
               ).createOpenAIRelevanceClassifier({ apiKey: environment.OPENAI_API_KEY }),
             }
           : {}),
-        ...((typesafe || model.provider !== 'anthropic') &&
+        ...((typesafe || (model.provider !== 'anthropic' && model.provider !== 'opencode-go')) &&
         existsSync(join(appSource, 'src/providers/decisions.ts'))
           ? {
               decisions: (
