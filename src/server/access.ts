@@ -121,7 +121,12 @@ export function registerLocalAccess(
       }
       if (
         (origin && !loopbackOrigin
-          ? request.headers.origin !== origin.origin
+          ? request.headers.origin !== origin.origin &&
+            !(
+              requested.protocol === 'http:' &&
+              request.headers.origin === requested.origin &&
+              [`localhost:${port}`, `127.0.0.1:${port}`, `[::1]:${port}`].includes(requested.host)
+            )
           : requested.protocol !== 'http:' ||
             request.headers.origin !== requested.origin ||
             !hosts.has(requested.host)) ||
