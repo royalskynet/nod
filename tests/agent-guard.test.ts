@@ -2300,6 +2300,70 @@ test('past the monthly spending limit a turn can only reply and change spending 
   assert.ok(replies.includes('Synthetic limit reply.'));
 });
 
+test('delegation loop: ends a foreground turn that keeps polling its task', async () => {
+  const id = '22222222-2222-4222-8222-222222222222';
+  const starts: unknown[] = [];
+  let polls = 0;
+  let steps = 0;
+  const { result } = await fixture(
+    async (tools, _emit, options) => {
+      const start = () =>
+        call(tools, 'task', {
+          action: 'start',
+          title: 'Synthetic lookup',
+          doneWhen: 'The synthetic answer exists.',
+          now: 'Search the synthetic memory.',
+          message: 'Synthetic task started.',
+        });
+      await start();
+      while (steps < 40) {
+        steps++;
+        if (steps > 1) await call(tools, 'task', { action: 'reply', ids: [id] });
+        if (options.shouldStop([{ name: 'task' }])) break;
+      }
+    },
+    {
+      task: async (input) => {
+        const action = String((input as { action?: unknown }).action);
+        if (action === 'start') starts.push(input);
+        if (action === 'reply') polls++;
+        return {};
+      },
+    },
+  );
+  assert.equal(result.status, 'succeeded');
+  assert.ok(steps <= 3, `turn ended after ${steps} steps`);
+  assert.equal(starts.length, 1);
+  assert.ok(polls <= 2, `polled ${polls} times`);
+});
+
+test('delegation loop: refuses a repeated start for the same request', async () => {
+  const started: string[] = [];
+  await fixture(
+    async (tools) => {
+      const start = (title: string) =>
+        call(tools, 'task', {
+          action: 'start',
+          title,
+          doneWhen: 'The synthetic answer exists.',
+          now: 'Search the synthetic memory.',
+          message: 'Synthetic task started.',
+        });
+      await start('Synthetic  Lookup');
+      await assert.rejects(start('synthetic lookup'), /already running/);
+      await start('Another lookup');
+    },
+    {
+      task: async (input) => {
+        if ((input as { action?: unknown }).action === 'start')
+          started.push(String((input as { title?: unknown }).title));
+        return {};
+      },
+    },
+  );
+  assert.deepEqual(started, ['Synthetic  Lookup', 'Another lookup']);
+});
+
 test('app time annotations reach Pi inside the data boundary while scripts and browser observations stay unchanged', async () => {
   const data = { items: [{ start: { dateTime: '2026-10-30T10:00:00Z' } }] };
   const raw = JSON.stringify(data);

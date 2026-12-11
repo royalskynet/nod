@@ -194,6 +194,12 @@ const handedOffTools = new Set([
   'task',
   'tool_search',
 ]);
+const handoffStepLimit = 3;
+const taskStartKey = (revision: number, title: unknown) =>
+  `${revision}:${String(title ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ')}`;
 const dollars = (value: number) => `$${Number.isInteger(value) ? value : value.toFixed(2)}`;
 const delimitedTools = new Set([
   'read_source',
@@ -434,6 +440,8 @@ export function createAgentRuntime(dependencies: {
     let finalDelivered = false;
     let requestRevision = 0;
     let taskStartRevision: number | undefined;
+    let handoffSteps = 0;
+    const startedTasks = new Set<string>();
     const activeToolCalls = new Set<Promise<unknown>>();
     const observe = (event: RuntimeObservation) => {
       if (signal.aborted && !(event.type === 'tool_end' && event.status === 'cancelled')) return;
@@ -707,6 +715,19 @@ export function createAgentRuntime(dependencies: {
         if (
           coordinator &&
           !nested &&
+          name === 'task' &&
+          (params as { action?: unknown } | null)?.action === 'start'
+        ) {
+          const title = (params as { title?: unknown } | null)?.title;
+          const key = taskStartKey(revision, title);
+          if (String(title ?? '').trim() && startedTasks.has(key))
+            throw new Error(
+              `Not started: a task titled ${JSON.stringify(String(title).trim())} is already running for this request. Its result arrives in chat when it finishes. End the turn.`,
+            );
+        }
+        if (
+          coordinator &&
+          !nested &&
           taskStartRevision === revision &&
           !owed.length &&
           !handedOffTools.has(name)
@@ -841,6 +862,8 @@ export function createAgentRuntime(dependencies: {
             ['start', 'reply'].includes(String((params as { action?: unknown } | null)?.action))
           ) {
             taskStartRevision = revision;
+            if ((params as { action?: unknown } | null)?.action === 'start')
+              startedTasks.add(taskStartKey(revision, (params as { title?: unknown }).title));
             const request = (params as { request?: unknown }).request;
             owed = owed.filter((owedId) => owedId !== request);
           }
@@ -875,7 +898,10 @@ export function createAgentRuntime(dependencies: {
           if (
             !nested &&
             !notice &&
-            (delimitedTools.has(name) || name.startsWith('mcp__') || catalogResult || isHostTool(name))
+            (delimitedTools.has(name) ||
+              name.startsWith('mcp__') ||
+              catalogResult ||
+              isHostTool(name))
           )
             result = delimit(
               name,
@@ -1607,6 +1633,14 @@ export function createAgentRuntime(dependencies: {
         shouldStop: (results) => {
           if (stopped || finalDelivered) return true;
           if (progress.stopped(results)) return true;
+          if (
+            coordinator &&
+            results?.length &&
+            taskStartRevision === requestRevision &&
+            !owed.length &&
+            ++handoffSteps >= handoffStepLimit
+          )
+            return true;
           if (checkInBlocked) checkInStrikes++;
           checkInBlocked = false;
           return (checkInStopped = checkInStrikes >= 2);
@@ -1622,6 +1656,7 @@ export function createAgentRuntime(dependencies: {
               finalDelivered = false;
               context.memoryBrief = undefined;
               checkInSpent = checkInPlan = checkInStrikes = 0;
+              handoffSteps = 0;
               owed = [...owed, ...incoming.map((message) => message.id)];
               owedRefused = false;
             }
