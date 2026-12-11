@@ -149,6 +149,22 @@ app.setPath(
   developmentDataRoot || join(app.getPath('appData'), testInstall ? 'nod Setup Test' : 'nod'),
 );
 const profileRoot = join(app.getPath('userData'), 'profiles', 'local');
+const claudeMemEnvironmentKeys = new Set([
+  'NOD_CLAUDE_MEM_URL',
+  'NOD_CLAUDE_MEM_PROJECTS',
+  'NOD_CLAUDE_MEM_AGENT',
+  'NOD_CLAUDE_MEM_UI',
+  'NOD_CLAUDE_MEM_SCRUB_URL',
+]);
+try {
+  for (const line of readFileSync(join(profileRoot, 'claude-mem.env'), 'utf8').split(/\r?\n/)) {
+    const match = /^([A-Z0-9_]+)=(.*)$/.exec(line);
+    if (match && claudeMemEnvironmentKeys.has(match[1]) && process.env[match[1]] === undefined)
+      process.env[match[1]] = match[2];
+  }
+} catch (error) {
+  if (error?.code !== 'ENOENT') throw error;
+}
 const agentDesktop = app.isPackaged
   ? process.platform === 'darwin'
     ? join(process.resourcesPath, '..', 'Helpers')
@@ -1789,6 +1805,12 @@ function baseEnvironment() {
       'TEMP',
       'TMP',
       ...(developmentDataRoot ? ['NOD_DESKTOP_USER_DATA', 'NOD_COMPOSIO_PROXY_URL'] : []),
+      'NOD_CLAUDE_MEM_URL',
+      'NOD_CLAUDE_MEM_PROJECTS',
+      'NOD_CLAUDE_MEM_TOKEN',
+      'NOD_CLAUDE_MEM_AGENT',
+      'NOD_CLAUDE_MEM_UI',
+      'NOD_CLAUDE_MEM_SCRUB_URL',
       'NOD_FEEDBACK_ENABLED',
       'NOD_FEEDBACK_URL',
       'NOD_FEEDBACK_TOKEN',

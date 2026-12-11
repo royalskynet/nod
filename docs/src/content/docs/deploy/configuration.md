@@ -38,6 +38,8 @@ If you use the bundled HTTPS proxy, run `docker compose --profile https up -d --
 
 For a direct source install, stop and start the Nod process. The desktop app does not read `.env`; it uses the configuration of the server it connects to.
 
+A desktop app running its own local engine reads claude-mem settings from `claude-mem.env` in its local profile folder before starting that engine. On macOS this is `~/Library/Application Support/nod/profiles/local/claude-mem.env`. Write one `NAME=value` per line. The file supports `NOD_CLAUDE_MEM_URL`, `NOD_CLAUDE_MEM_PROJECTS`, `NOD_CLAUDE_MEM_AGENT`, `NOD_CLAUDE_MEM_UI` and `NOD_CLAUDE_MEM_SCRUB_URL`; keep it private to the owner account. It does not replace the settings of a remote server the desktop app connects to.
+
 ## Server and data
 
 | Variable                   | What it does                                                                                                                                                                                                                                                 | Default                                             |
