@@ -42,17 +42,23 @@ export async function collectMuseTurnCandidate(input: {
   const title = value.title;
   const summary = value.summary;
   if (input.signal?.aborted) return;
-  await withTurnLock({ turnId: input.turnId, signal: input.signal ?? new AbortController().signal, fenceToken: input.fenceToken }, (client) =>
-    collectCandidate(client, {
-      ownerId: input.ownerId,
-      kind: value.kind as (typeof answerKinds)[number],
-      source: 'conversation',
-      payload: {
-        title: title.slice(0, 80),
-        summary: summary.slice(0, 300),
-        turnId: input.turnId,
-      },
-    }),
+  await withTurnLock(
+    {
+      turnId: input.turnId,
+      signal: input.signal ?? new AbortController().signal,
+      fenceToken: input.fenceToken,
+    },
+    (client) =>
+      collectCandidate(client, {
+        ownerId: input.ownerId,
+        kind: value.kind as (typeof answerKinds)[number],
+        source: 'conversation',
+        payload: {
+          title: title.slice(0, 80),
+          summary: summary.slice(0, 300),
+          turnId: input.turnId,
+        },
+      }),
   );
 }
 

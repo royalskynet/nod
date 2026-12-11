@@ -377,9 +377,7 @@ export function VoiceConnections({
                 </div>
                 <details>
                   <summary>遇到問題了嗎？</summary>
-                  <p className="field-hint">
-                    如果瀏覽器最後停在無法載入的頁面，請貼上完整網址。
-                  </p>
+                  <p className="field-hint">如果瀏覽器最後停在無法載入的頁面，請貼上完整網址。</p>
                   <form
                     onSubmit={(event) => {
                       event.preventDefault();
@@ -439,9 +437,7 @@ export function VoiceConnections({
       >
         <DialogContent>
           <DialogTitle>中斷連線 {modelProviderNames[provider]}?</DialogTitle>
-          <p className="field-hint">
-            使用這個連線的語音和模型將需要另一個帳號。
-          </p>
+          <p className="field-hint">使用這個連線的語音和模型將需要另一個帳號。</p>
           {models.error && <Notice>{models.error}</Notice>}
           <div className="dialog-actions">
             <Button

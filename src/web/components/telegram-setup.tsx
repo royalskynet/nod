@@ -101,11 +101,7 @@ export function TelegramSetup({
   return (
     <div className="telegram-setup">
       {setupError && <Notice>{setupError}</Notice>}
-      {setup?.managed && (
-        <p>
-          Telegram 由伺服器環境管理。請在該處變更其設定並重新啟動 Nod。
-        </p>
-      )}
+      {setup?.managed && <p>Telegram 由伺服器環境管理。請在該處變更其設定並重新啟動 Nod。</p>}
       {state.paired || setup?.managed ? null : (
         <ol className="telegram-setup-steps">
           {steps.map((title, index) => {
@@ -246,11 +242,7 @@ export function TelegramSetup({
                                   </Button>
 
                                   {copyResult?.url === liveUrl && !copyResult.ok && (
-                                    <Input
-                                      aria-label="配對指令"
-                                      readOnly
-                                      value={pairingCommand}
-                                    />
+                                    <Input aria-label="配對指令" readOnly value={pairingCommand} />
                                   )}
                                 </div>
                               )}

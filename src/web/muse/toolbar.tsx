@@ -1,12 +1,13 @@
 import type { Ref } from 'react';
-import { DesktopToolbar } from '../components/desktop-toolbar';
 import { desktopSettingsAvailable } from '../lib/desktop';
 
 export function MuseDesktopToolbar({ actionsRef }: { actionsRef?: Ref<HTMLDivElement> }) {
   if (!desktopSettingsAvailable()) return null;
   return (
     <div data-testid="muse-toolbar" className="muse-toolbar">
-      <DesktopToolbar actionsRef={actionsRef} />
+      <header className="desktop-toolbar">
+        <div className="desktop-toolbar-actions" ref={actionsRef} />
+      </header>
     </div>
   );
 }

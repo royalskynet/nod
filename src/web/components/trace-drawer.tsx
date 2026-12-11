@@ -287,8 +287,7 @@ function Timeline({
     trace.turn.finishedAt ? time(trace.turn.finishedAt) : start,
   );
   const span = Math.max(end - start, 1);
-  if (!trace.calls.length)
-    return <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
+  if (!trace.calls.length) return <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
   return (
     <ol className="trace-timeline">
       {trace.calls.map((call, index) => {
@@ -523,8 +522,7 @@ export function TraceDrawer({ changed, onClose }: { changed: unknown; onClose():
         )}
       </>
     );
-  else if (!selected)
-    body = <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
+  else if (!selected) body = <p className="trace-empty">此回合尚無模型呼叫記錄。</p>;
   else if (view === 'prompt')
     body = (
       <>

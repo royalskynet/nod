@@ -225,9 +225,7 @@ function FeedbackDraftDialog({
       }
     } catch {
       if (active.current && storageVersion.current === version)
-        setDraftError(
-          '你的草稿保留在這裡，但無法儲存。請保持這個視窗開啟，或再試一次。',
-        );
+        setDraftError('你的草稿保留在這裡，但無法儲存。請保持這個視窗開啟，或再試一次。');
     } finally {
       if (active.current && storageVersion.current === version) setSavingDraft(false);
     }
@@ -579,8 +577,7 @@ function FeedbackDraftDialog({
       });
       if (!controller.signal.aborted && !discardingRef.current) applyReceipt(result);
     } catch {
-      if (!controller.signal.aborted)
-        setError('無法檢查結果。連線後請再試一次。');
+      if (!controller.signal.aborted) setError('無法檢查結果。連線後請再試一次。');
     } finally {
       if (sendRequest.current === controller) sendRequest.current = null;
       if (statusRequest.current === controller) statusRequest.current = null;
@@ -799,11 +796,7 @@ function FeedbackDraftDialog({
             >
               {(!pendingId || feedback) && (
                 <>
-                  <div
-                    className="feedback-category-options"
-                    role="group"
-                    aria-label="意見回饋類型"
-                  >
+                  <div className="feedback-category-options" role="group" aria-label="意見回饋類型">
                     {categories.map((item) => (
                       <button
                         type="button"
@@ -922,9 +915,7 @@ function FeedbackDraftDialog({
                     else void persistDraft(currentDraft.current);
                   }}
                 >
-                  {receipt?.status === 'submitted' || confirmDiscard
-                    ? '再試一次'
-                    : '儲存這份草稿'}
+                  {receipt?.status === 'submitted' || confirmDiscard ? '再試一次' : '儲存這份草稿'}
                 </button>
               </div>
             )}
@@ -959,8 +950,8 @@ function FeedbackDraftDialog({
             )}
             {context?.enabled && context.recipient && (
               <p className="feedback-send-notice">
-                將你的意見回饋和所選檔案照原樣傳送給 {context.recipient}. Check them
-                for private details.
+                將你的意見回饋和所選檔案照原樣傳送給 {context.recipient}. Check them for private
+                details.
               </p>
             )}
             {(contextError || (context && !context.enabled)) && (

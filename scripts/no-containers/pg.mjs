@@ -13,7 +13,9 @@ const password = 'password';
 
 if (process.argv[2] === 'stop') {
   const pid = Math.trunc(
-    Number((await readFile(join(dataDir, 'postmaster.pid'), 'utf8').catch(() => '')).split('\n')[0]),
+    Number(
+      (await readFile(join(dataDir, 'postmaster.pid'), 'utf8').catch(() => '')).split('\n')[0],
+    ),
   );
   let comm = '';
   try {

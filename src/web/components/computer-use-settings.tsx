@@ -64,11 +64,7 @@ export function ComputerUseSettings() {
 
   const mac = data.platform === 'darwin';
   const label = mac ? '允許 Nod 使用這台 Mac 上的應用程式' : '允許 Nod 使用這台電腦上的應用程式';
-  const fileManager = mac
-    ? 'Finder'
-    : data.platform === 'win32'
-      ? '檔案總管'
-      : 'file managers';
+  const fileManager = mac ? 'Finder' : data.platform === 'win32' ? '檔案總管' : 'file managers';
   const permissions = (['accessibility', 'screen'] as const).filter(
     (which) => data.permissions[which] !== 'not_required' && (mac || which === 'accessibility'),
   );

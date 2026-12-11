@@ -581,10 +581,7 @@ export function VaultDetails({
           )}
           {details.kind === 'card' ? (
             <>
-              {field(
-                '卡號',
-                secretControls('cardNumber', '卡號', `•••• ${details.last4}`),
-              )}
+              {field('卡號', secretControls('cardNumber', '卡號', `•••• ${details.last4}`))}
               {field(
                 '有效期限',
                 editableValue('expiry', formatCardExpiry(details.expiryMonth, details.expiryYear)),

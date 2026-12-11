@@ -64,9 +64,7 @@ export function ScheduleIdeas({ first, onAsk }: { first: boolean; onAsk(text: st
   if (loading && !personal) return null;
   return (
     <section className="schedule-ideas" aria-labelledby="schedule-ideas-title">
-      <h2 id="schedule-ideas-title">
-        {first ? '或從想法開始' : '其他排程的想法'}
-      </h2>
+      <h2 id="schedule-ideas-title">{first ? '或從想法開始' : '其他排程的想法'}</h2>
       <div className="task-cards">
         {shown.map((idea) => {
           const app = idea.app && !connected.has(idea.app) ? idea.app : undefined;

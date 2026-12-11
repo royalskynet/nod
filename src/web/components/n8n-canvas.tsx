@@ -735,8 +735,7 @@ function Canvas({ workflow }: { workflow: Workflow }) {
             size="sm"
             render={<a href={workflow.url} target="_blank" rel="noopener noreferrer" />}
           >
-            <ExternalLink size={16} aria-hidden="true" />
-            在 n8n 中開啟
+            <ExternalLink size={16} aria-hidden="true" />在 n8n 中開啟
           </Button>
         )}
       </div>

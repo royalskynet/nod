@@ -158,12 +158,7 @@ export function Places({ visual }: { visual: PlacesVisual }) {
             />
           ) : (
             <>
-              <div
-                ref={plot}
-                className="places-plot"
-                aria-label="相對位置總覽"
-                data-place-options
-              >
+              <div ref={plot} className="places-plot" aria-label="相對位置總覽" data-place-options>
                 {groups.map((group) => {
                   const { columns, x, y } = position(group);
                   return (

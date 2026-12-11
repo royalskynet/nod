@@ -60,9 +60,7 @@ function CommandOutput({ id }: { id: string }) {
         </pre>
       ) : (
         <p className="workspace-command-empty">
-          {command.state === 'running'
-            ? '指令結束時會儲存輸出。'
-            : '沒有記錄到輸出。'}
+          {command.state === 'running' ? '指令結束時會儲存輸出。' : '沒有記錄到輸出。'}
         </p>
       )}
     </>

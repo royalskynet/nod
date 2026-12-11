@@ -53,9 +53,7 @@ function ReportValue({ value, depth = 0 }: { value: unknown; depth?: number }) {
   if (typeof value !== 'object')
     return <span className="feedback-diagnostics-value">{String(value)}</span>;
   if (depth >= 6)
-    return (
-      <span className="feedback-diagnostics-empty">查看完整報告中的巢狀詳細資訊。</span>
-    );
+    return <span className="feedback-diagnostics-empty">查看完整報告中的巢狀詳細資訊。</span>;
   if (Array.isArray(value))
     return value.length ? (
       <ul className="feedback-diagnostics-values">
@@ -347,9 +345,7 @@ export function FeedbackDiagnostics({
                       </div>
                     ))}
                     {!messages.length && (
-                      <p className="feedback-diagnostics-empty">
-                        此報告沒有訊息內容。
-                      </p>
+                      <p className="feedback-diagnostics-empty">此報告沒有訊息內容。</p>
                     )}
                   </div>
                 )}
@@ -440,9 +436,7 @@ export function FeedbackDiagnostics({
                       </section>
                     )}
                     {!turns.length && !logs.length && !execution.length && !activity.length && (
-                      <p className="feedback-diagnostics-empty">
-                        此報告沒有近期活動。
-                      </p>
+                      <p className="feedback-diagnostics-empty">此報告沒有近期活動。</p>
                     )}
                   </div>
                 )}

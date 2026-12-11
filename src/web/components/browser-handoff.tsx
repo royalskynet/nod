@@ -157,16 +157,14 @@ export function BrowserHandoff({
           if (deferred) {
             if (copiedText) {
               void deferred.writing.catch(() => {
-                if (!signal.aborted)
-                  setError('無法將所選文字複製到你的剪貼簿。');
+                if (!signal.aborted) setError('無法將所選文字複製到你的剪貼簿。');
               });
               deferred.resolve(new Blob([copiedText], { type: 'text/plain' }));
             } else deferred.reject(new Error('No selected text.'));
           } else if (copy && copiedText)
             try {
               void navigator.clipboard.writeText(copiedText).catch(() => {
-                if (!signal.aborted)
-                  setError('無法將所選文字複製到你的剪貼簿。');
+                if (!signal.aborted) setError('無法將所選文字複製到你的剪貼簿。');
               });
             } catch {
               setError('無法將所選文字複製到你的剪貼簿。');
@@ -690,7 +688,7 @@ export function BrowserHandoff({
       className={`browser-handoff${expanded ? ' browser-handoff-expanded' : ''}`}
       role={expanded ? 'dialog' : undefined}
       aria-modal={expanded || undefined}
-      aria-label={expanded ? "Nod 的瀏覽器" : undefined}
+      aria-label={expanded ? 'Nod 的瀏覽器' : undefined}
       style={
         expanded && naturalSize.width
           ? { width: `min(${naturalSize.width + 2}px, calc(100vw - 48px))` }
@@ -764,9 +762,7 @@ export function BrowserHandoff({
         {unavailable ? (
           <div className="browser-handoff-recovery">
             <strong>瀏覽器畫面無法連線。</strong>
-            <p>
-              你的任務正在等待。請嘗試重新連線這個畫面。你最後一次的輸入不會再次執行。
-            </p>
+            <p>你的任務正在等待。請嘗試重新連線這個畫面。你最後一次的輸入不會再次執行。</p>
             <Button
               variant="outline"
               onClick={() => {
@@ -823,11 +819,7 @@ export function BrowserHandoff({
             </Button>
           )}
         </div>
-        <span>
-          {paused
-            ? '在聊天中回覆以繼續此任務。'
-            : '你使用此頁面時，Nod 會暫停。'}
-        </span>
+        <span>{paused ? '在聊天中回覆以繼續此任務。' : '你使用此頁面時，Nod 會暫停。'}</span>
         <div className="browser-handoff-actions">
           <Button
             onClick={() => void done()}

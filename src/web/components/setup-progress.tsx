@@ -100,9 +100,8 @@ export function SetupProgress({
       </div>
       <footer className="setup-progress-footer">
         <p className="setup-progress-note">
-          你的工作區、瀏覽器和資料會保留在 {local ? 'this computer' : 'your server'}. Your
-          chosen AI providers process requests; browsing and connected apps contact external
-          services.
+          你的工作區、瀏覽器和資料會保留在 {local ? 'this computer' : 'your server'}. Your chosen AI
+          providers process requests; browsing and connected apps contact external services.
         </p>
         {footer}
       </footer>

@@ -146,8 +146,7 @@ export function VoicePicker({
     ),
   );
   const groups = [...new Set(matches.map(voiceProvider))];
-  const showAutomatic =
-    voices.length > 0 && matchesText('自動會配合對話語言');
+  const showAutomatic = voices.length > 0 && matchesText('自動會配合對話語言');
   const showLocal = local?.state !== 'ready' && matchesText('此裝置上的本機免費語音');
   const more = providers.filter((provider) => matchesText(voiceProviderNames[provider.id]));
   const downloading = preparing || local?.state === 'downloading';

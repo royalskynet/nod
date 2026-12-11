@@ -972,8 +972,7 @@ function AttachmentEditor({
       if (mounted.current && !onSave(result))
         setError('編輯後的圖片超過 4 MB 的附件總量上限。你的編輯已保留。');
     } catch (cause) {
-      if (mounted.current)
-        setError(cause instanceof Error ? cause.message : '無法儲存此圖片。');
+      if (mounted.current) setError(cause instanceof Error ? cause.message : '無法儲存此圖片。');
     } finally {
       if (mounted.current) setSaving(false);
     }
@@ -1659,9 +1658,7 @@ function AttachmentEditor({
             >
               <DialogTitle>捨棄變更？</DialogTitle>
               <p id={`${description}-discard`}>
-                {discard === 'comment'
-                  ? '你的註解有未儲存的變更。'
-                  : '你的圖片有未儲存的變更。'}
+                {discard === 'comment' ? '你的註解有未儲存的變更。' : '你的圖片有未儲存的變更。'}
               </p>
               <div>
                 <Button type="button" variant="ghost" onClick={() => setDiscard(undefined)}>

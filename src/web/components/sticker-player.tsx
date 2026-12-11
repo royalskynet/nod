@@ -111,9 +111,7 @@ export function StickerPlayer({ item, onError }: { item: ImagePreview; onError?(
         />
       )}
       {!ready && (
-        <span className="sticker-player-status">
-          {failed ? '無法顯示貼圖預覽' : '貼圖'}
-        </span>
+        <span className="sticker-player-status">{failed ? '無法顯示貼圖預覽' : '貼圖'}</span>
       )}
     </span>
   );

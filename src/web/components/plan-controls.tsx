@@ -226,9 +226,7 @@ export function useDirectChange(id: string) {
 type ScheduleChange = ReturnType<typeof useDirectChange>;
 
 function pauseNote(pausing: boolean, title: string) {
-  return pausing
-    ? `已暫停 ${title}. Nod will not run it until you resume it.`
-    : `已繼續 ${title}.`;
+  return pausing ? `已暫停 ${title}. Nod will not run it until you resume it.` : `已繼續 ${title}.`;
 }
 
 const frequencies = [
@@ -597,9 +595,7 @@ function ScheduleEditorForm({
           )}
           {schedule.kind === 'recurring' &&
             draft.frequency === 'monthly' &&
-            Number(draft.day) > 28 && (
-              <p className="field-hint">沒有該日期的月份會略過。</p>
-            )}
+            Number(draft.day) > 28 && <p className="field-hint">沒有該日期的月份會略過。</p>}
           <div
             className="schedule-editor-status"
             role="status"
@@ -798,14 +794,10 @@ function TaskScheduleForm({
             />
           </Field>
           {draft.omittedSensitive && (
-            <Notice kind="info">
-              包含敏感細節的登入代碼和訊息已省略。請檢閱其餘指示。
-            </Notice>
+            <Notice kind="info">包含敏感細節的登入代碼和訊息已省略。請檢閱其餘指示。</Notice>
           )}
           {draft.hasAttachments && (
-            <Notice kind="info">
-              此任務的附件不會加入排程。請附上每次執行所需的細節。
-            </Notice>
+            <Notice kind="info">此任務的附件不會加入排程。請附上每次執行所需的細節。</Notice>
           )}
           <div className="schedule-timing-fields">
             <SchedulePicker
@@ -936,16 +928,11 @@ export function ScheduleTask({ taskId, onCreated }: { taskId: string; onCreated?
   );
 }
 
+export const newPlanPrompt = '幫我建立排程。一次問我一個問題，一起決定要做什麼和什麼時候做。';
+
 export function NewPlan({ onAsk }: { onAsk(text: string): void }) {
   return (
-    <Button
-      size="sm"
-      onClick={() =>
-        onAsk(
-          '幫我建立排程。一次問我一個問題，一起決定要做什麼和什麼時候做。',
-        )
-      }
-    >
+    <Button size="sm" onClick={() => onAsk(newPlanPrompt)}>
       <Plus size={16} aria-hidden="true" />
       新增排程
     </Button>

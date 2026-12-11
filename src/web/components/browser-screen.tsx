@@ -40,9 +40,7 @@ export function BrowserScreen({
     setCapturePaused(false);
     if (imageUrl.current) URL.revokeObjectURL(imageUrl.current);
     imageUrl.current = '';
-    setScreenState(
-      browserId ? '正在開啟瀏覽器畫面…' : 'Nod 使用瀏覽器時，瀏覽器會出現。',
-    );
+    setScreenState(browserId ? '正在開啟瀏覽器畫面…' : 'Nod 使用瀏覽器時，瀏覽器會出現。');
     async function frame() {
       if (
         !browserId ||
@@ -153,7 +151,7 @@ export function BrowserScreen({
                   onClick={() => {
                     const id = browserId;
                     setStoppingBrowser(id);
-                    void post('/api/thread/stop')
+                    void post('/api/thread/stop', { all: true })
                       .then(() => {
                         setError('');
                         onStopped(id);

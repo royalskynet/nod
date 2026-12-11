@@ -144,6 +144,14 @@ const modelPrice = new Intl.NumberFormat('en-US', {
   maximumSignificantDigits: 4,
 });
 
+function offersSignIn(provider: ModelProvider) {
+  return (
+    provider === 'openai' ||
+    provider === 'openrouter' ||
+    (provider === 'anthropic' && desktopLinksAvailable())
+  );
+}
+
 export function ModelProviderLogo({
   provider,
   size = 16,
@@ -730,7 +738,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
   function startConnection(provider: ModelProvider, connectionId?: string) {
     resetForm();
     setUrl(provider === 'compatible' ? localServerAddress : '');
-    setKeyForm(provider !== 'openai' && provider !== 'openrouter');
+    setKeyForm(!offersSignIn(provider));
     setPanel({ type: 'connect', provider, connectionId });
   }
   const panelProvider = panel && 'provider' in panel ? panel.provider : null;
@@ -1009,10 +1017,7 @@ export function ModelSettings({ onDirtyChange }: { onDirtyChange?(dirty: boolean
           )}
           {panel?.type === 'connect' && !flow.signIn && (
             <>
-              {!keyForm &&
-              (panel.provider === 'openai' ||
-                (panel.provider === 'anthropic' && desktopLinksAvailable()) ||
-                panel.provider === 'openrouter') ? (
+              {!keyForm && offersSignIn(panel.provider) ? (
                 <div className="model-connect-methods">
                   <p>{providerDescription(panel.provider)}</p>
                   <Button

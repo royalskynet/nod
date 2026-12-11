@@ -273,9 +273,7 @@ export function Flights({ visual, action }: { visual: FlightsVisual; action?: Re
                                         <div key={end}>
                                           <dt>{end === 'departure' ? '出發' : '抵達'}</dt>
                                           <dd>
-                                            {point.terminal && (
-                                              <span>航廈 {point.terminal}</span>
-                                            )}
+                                            {point.terminal && <span>航廈 {point.terminal}</span>}
                                             {point.timeZone && <span>{point.timeZone}</span>}
                                           </dd>
                                         </div>
@@ -473,11 +471,7 @@ export function Seats({ visual }: { visual: SeatsVisual }) {
           .map((status) => (
             <span key={status}>
               <i className={`is-${status}`} />
-              {status === 'available'
-                ? '可用'
-                : status === 'unavailable'
-                  ? '無法使用'
-                  : '未知'}
+              {status === 'available' ? '可用' : status === 'unavailable' ? '無法使用' : '未知'}
             </span>
           ))}
         {noted.length > 0 && (

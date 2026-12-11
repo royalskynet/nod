@@ -294,10 +294,12 @@ export function WhatsAppSetup({
           }}
         >
           <p>
-            <strong>運作方式。</strong> Nod 會以 WhatsApp Web 的方式連結你的 WhatsApp。接著你可以在 <strong>傳訊息給自己</strong>, the chat with your own number.
+            <strong>運作方式。</strong> Nod 會以 WhatsApp Web 的方式連結你的 WhatsApp。接著你可以在{' '}
+            <strong>傳訊息給自己</strong>, the chat with your own number.
           </p>
           <p>
-            <strong>知道了。</strong> Nod 在那裡回覆時，你的手機不會通知你。如果想收到通知，請改為連結第二個號碼。
+            <strong>知道了。</strong> Nod
+            在那裡回覆時，你的手機不會通知你。如果想收到通知，請改為連結第二個號碼。
           </p>
           <label className="channel-policy whatsapp-consent">
             <Checkbox checked={policy} required disabled={busy} onCheckedChange={setPolicy} />
@@ -403,9 +405,7 @@ export function WhatsAppSetup({
           ) : startAgain ? (
             <div className="channel-wizard-actions">{startAgain}</div>
           ) : (
-            link?.pairingId && (
-              <p className="whatsapp-setup-hint">關閉此視窗會取消設定。</p>
-            )
+            link?.pairingId && <p className="whatsapp-setup-hint">關閉此視窗會取消設定。</p>
           )}
         </>
       ) : step === 'hello' || step === 'done' ? (
@@ -453,8 +453,8 @@ export function WhatsAppSetup({
             {step === 'done' ? (
               paired ? (
                 <p>
-                  Nod 的回覆來源 <strong>{accountHandle}</strong>, so you get notifications like
-                  any other chat.
+                  Nod 的回覆來源 <strong>{accountHandle}</strong>, so you get notifications like any
+                  other chat.
                 </p>
               ) : (
                 <p>
@@ -481,9 +481,7 @@ export function WhatsAppSetup({
                     代碼已過期
                   </p>
                 ) : (
-                  <Waiting>
-                    {pairing ? '正在等待你的手機…' : '正在等待你的訊息…'}
-                  </Waiting>
+                  <Waiting>{pairing ? '正在等待你的手機…' : '正在等待你的訊息…'}</Waiting>
                 )}
               </>
             )}
@@ -535,9 +533,7 @@ export function WhatsAppSetup({
                     title="在另一支手機上開啟 WhatsApp"
                   />
                 </div>
-                <p>
-                  用你的另一支手機掃描，並傳送隨之開啟的訊息。這組代碼在 15 分鐘內有效。
-                </p>
+                <p>用你的另一支手機掃描，並傳送隨之開啟的訊息。這組代碼在 15 分鐘內有效。</p>
               </div>
             ) : (
               <>

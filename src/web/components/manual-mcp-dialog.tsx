@@ -83,13 +83,7 @@ export function ManualMcpDialog({
         </div>
         <form onSubmit={(event) => void submit(event)} autoComplete="off">
           <Field label="名稱">
-            <Input
-              name="name"
-              placeholder="我的工作區"
-              required
-              maxLength={80}
-              disabled={saving}
-            />
+            <Input name="name" placeholder="我的工作區" required maxLength={80} disabled={saving} />
           </Field>
           <Field label="伺服器 URL">
             <Input

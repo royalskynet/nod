@@ -510,9 +510,7 @@ export function VoiceSettings({ onBusyChange }: { onBusyChange(busy: boolean): v
         }}
       >
         <DialogContent className="voice-connection-dialog" finalFocus={false}>
-          <DialogTitle>
-            {connection ? voiceProviderNames[connection] : '語音連線'}
-          </DialogTitle>
+          <DialogTitle>{connection ? voiceProviderNames[connection] : '語音連線'}</DialogTitle>
           {connection && (
             <VoiceConnections
               key={connection}

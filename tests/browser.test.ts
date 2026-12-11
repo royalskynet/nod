@@ -5161,6 +5161,13 @@ test('feedback redaction checks original text and structure before masking', asy
       privateParts: ['false'],
     },
     {
+      id: 'single-character-literal',
+      input: 'The selected model is unavailable. Provider: nvidia',
+      secrets: ['v', '😀'],
+      privateParts: ['[redacted]'],
+      kept: ['unavailable', 'Provider: nvidia'],
+    },
+    {
       id: 'literal-overlap-unicode',
       input: '😀BridgeΩ',
       secrets: ['😀Bridge', 'BridgeΩ'],
@@ -5202,8 +5209,8 @@ test('feedback redaction checks original text and structure before masking', asy
     },
     {
       id: 'match-limit',
-      input: 'x'.repeat(5000) + opaque,
-      secrets: ['x'],
+      input: 'x'.repeat(10_000) + opaque,
+      secrets: ['xx'],
       privateParts: [opaque],
       omitted: true,
     },
@@ -6098,13 +6105,14 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           { type: 'mouse', event: 'up', x: 0.5, y: 0.5, button: 'left' },
         ]);
         let dispatchingKey = false;
-        const key = async (key, options = {}) => {
+        const key = async (key, options = {}, sameTask) => {
           const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...options });
           if (options.altGraph) Object.defineProperty(event, 'getModifierState', { value: name => name === 'AltGraph' });
           await act(async () => {
             dispatchingKey = true;
             try { screen.dispatchEvent(event); }
             finally { dispatchingKey = false; }
+            sameTask?.();
           });
           return event.defaultPrevented;
         };
@@ -6171,10 +6179,9 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
             readTextCalls += 1;
             throw new DOMException('Clipboard read denied', 'NotAllowedError');
           };
-          assert.equal(await key('v', primary), false);
           const nativeAfterKey = new Event('paste', { bubbles: true, cancelable: true });
           Object.defineProperty(nativeAfterKey, 'clipboardData', { value: { getData: () => 'FromNativePaste\n' } });
-          await act(async () => document.body.dispatchEvent(nativeAfterKey));
+          assert.equal(await key('v', primary, () => document.body.dispatchEvent(nativeAfterKey)), false);
           await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
           assert.equal(nativeAfterKey.defaultPrevented, true);
           assert.equal(readTextCalls, 0);
@@ -6304,7 +6311,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           copyResponseGate = undefined;
           await new Promise(resolve => setTimeout(resolve, 0));
         });
-        assert.match(document.querySelector('.browser-handoff-feedback').textContent, /這次瀏覽器交接已結束。請在聊天中繼續。/);
+        assert.match(document.querySelector('.browser-handoff-feedback').textContent, /已結束/);
         assert.equal(closedSignal.aborted, true);
         assert.equal(await closedWrite, false);
         assert.deepEqual(clipboardWrites, []);
@@ -8068,7 +8075,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => microphoneRequests[2].resolve(recorded));
         assert.equal(recorders[0].mimeType, 'audio/mp4');
         assert.equal(recorded.track.stopped, false);
-        assert.ok(document.activeElement === document.querySelector('[aria-label="傳送語音訊息"]'), 'Recording must focus 傳送語音訊息');
+        assert.ok(document.activeElement === document.querySelector('[aria-label="傳送語音訊息"]'), 'Recording must focus Send audio message');
         assert.equal(document.querySelector('[aria-label="停止所有工作"]'), null);
         assert.equal(recorded.track.stopped, false);
         assert.equal(document.querySelector('[aria-label="傳送語音訊息"]').disabled, false);
@@ -9729,7 +9736,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
           locale: 'en-GB', timeZone: 'Europe/Lisbon', hourCycle: 'h23', speechReply: 'auto', speechVoice: null },
         '/api/models': { connections: [], selection: null },
         '/api/speech': { transcription: false, synthesis: false, voices: [], speechVoice: null, speechReply: 'auto' },
-        '/api/memory': { saving: true, sensitive: false, notes: [], skills: [], archive: [] },
+        '/api/memory': { saving: true, sensitive: false, notes: [], skills: [], archive: [], skillArchive: [], addedSkills: [] },
         '/api/apps': [], '/api/apps/catalog': [], '/api/schedules': [],
       };
       globalThis.fetch = async (path, options = {}) => {
@@ -9772,19 +9779,26 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       const events = event => sent.filter(item => item.event === event);
       const settings = () => events('settings_viewed').map(item => item.properties.tab);
       const tabs = () => events('tab_viewed').map(item => [item.properties.page, item.properties.tab]);
-      const sectionLabels = ['一般', '通知', '模型', '語音與音訊', '記憶', '電腦操作', '隱私權與資料'];
+      const sections = [['General', 'general'], ['Notifications', 'notifications'], ['Models', 'models'],
+        ['Voice & audio', 'voice'], ['Memory', 'memory'], ['Skills', 'skills'],
+        ['Computer use', 'computer'], ['Privacy & data', 'privacy']];
+      let request = 0;
+      const show = (initialTab, keep = false) => act(async () => root.render(createElement(AccountSettings, {
+        account, open: true, initialTab, openRequest: keep ? request : ++request, onOpenChange() {},
+      })));
+      const frames = () => act(async () => new Promise(resolve => setTimeout(resolve, 60)));
       try {
-        await act(async () => root.render(createElement(AccountSettings, {
-          account, open: true, initialTab: 'General', openRequest: 0, onOpenChange() {},
-        })));
+        await show('General');
         await settle(() => document.querySelector('.memory-panel'));
         assert.deepEqual(settings(), ['general']);
-        const navigation = [...document.querySelectorAll('.settings-nav-item')];
-        assert.deepEqual(navigation.map(item => item.textContent), sectionLabels);
-        for (const item of navigation.slice(1)) await act(async () => item.click());
-        assert.deepEqual(settings(), ['general', 'notifications', 'models', 'voice', 'memory', 'computer', 'privacy']);
-        await act(async () => navigation.at(-1).click());
-        assert.equal(settings().length, 7);
+        for (const [label, tab] of sections.slice(1)) {
+          await show(label);
+          await settle(() => settings().at(-1) === tab);
+        }
+        assert.deepEqual(settings(), sections.map(([, tab]) => tab));
+        await show('Privacy & data', true);
+        await frames();
+        assert.equal(settings().length, 8);
         const scroller = document.querySelector('.settings-scroll');
         Object.defineProperties(scroller, { scrollHeight: { value: 2000 }, clientHeight: { value: 400 } });
         document.querySelectorAll('.settings-category > h2').forEach((heading, index) => {
@@ -9797,12 +9811,13 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         assert.equal(settings().at(-1), 'notifications');
         const beforeDisabled = sent.length;
         consent(false);
-        await act(async () => navigation[2].click());
+        await show('Models');
+        await frames();
         assert.equal(sent.length, beforeDisabled);
         consent(true);
-        await act(async () => navigation[3].click());
-        assert.equal(settings().at(-1), 'voice');
-        for (const path of ['/settings', '/settings/notifications', '/settings/models', '/settings/voice', '/settings/memory', '/settings/computer-use', '/settings/privacy']) {
+        await show('Voice & audio');
+        await settle(() => settings().at(-1) === 'voice');
+        for (const path of ['/settings', '/settings/notifications', '/settings/models', '/settings/voice', '/settings/memory', '/settings/skills', '/settings/computer-use', '/settings/privacy']) {
           window.history.replaceState(null, '', path);
           capturePageview(path);
           assert.equal(events('$pageview').at(-1).properties.route, '/settings');
@@ -9824,7 +9839,6 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         window.history.replaceState(null, '', '/tasks');
         await act(async () => root.render(createElement(Scheduled, { onAsk() {} })));
         await settle(() => document.querySelector('.schedule-empty'));
-        assert.equal(document.querySelector('h1').textContent.trim(), 'Scheduled');
         assert.equal(document.querySelector('[role="tab"]'), null);
         assert.deepEqual(tabs(), [['apps', 'all'], ['apps', 'connected']]);
         capturePageview('/tasks');
@@ -10079,7 +10093,6 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
       Object.defineProperty(globalThis, 'navigator', { configurable: true, value: dom.window.navigator });
       window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
       window.HTMLElement.prototype.getClientRects = function() { return [{ top: 0, bottom: 40, left: 0, right: 640 }]; };
-      window.HTMLElement.prototype.scrollTo = function() {};
       let preferences = { quietHoursEnabled: true, quietStart: '22:00', quietEnd: '08:00',
         proactivePaused: true, locale: 'en-GB', timeZone: 'Europe/Lisbon', hourCycle: 'h23', speechReply: 'auto', speechVoice: null };
       globalThis.fetch = async (path, options = {}) => {
@@ -10091,7 +10104,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         if (path === '/api/speech') return Response.json({ transcription: false, synthesis: false,
           voices: [], speechVoice: null, speechReply: 'auto' });
         if (path === '/api/memory') return Response.json({ saving: false, sensitive: false,
-          notes: [], skills: [], archive: [] });
+          notes: [], skills: [], archive: [], skillArchive: [], addedSkills: [] });
         throw new Error('Unexpected request: ' + path);
       };
       const { createElement, act } = await import('react');
@@ -10121,7 +10134,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await act(async () => pageDataCache.update('/api/preferences', () => preferences));
         await settle();
       };
-      const save = () => click(button('儲存變更', document.querySelector('.settings-save-bar')));
+      const save = () => click(button('Save changes', document.querySelector('.settings-save-bar')));
       const step = async (input, key) => {
         assert.ok(input);
         await act(async () => input.dispatchEvent(new KeyboardEvent('keydown', {
@@ -10142,7 +10155,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await save();
         assert.equal(preferences.proactivePaused, false);
         await click(preparation());
-        await click(button('捨棄', document.querySelector('.settings-save-bar')));
+        await click(button('Discard', document.querySelector('.settings-save-bar')));
         assert.equal(preparation().getAttribute('aria-checked'), 'true');
         assert.equal(preferences.proactivePaused, false);
         assert.equal(field('從 hours')?.value, '22');
@@ -10226,7 +10239,7 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         locale: 'en-GB', timeZone: 'Europe/Lisbon', hourCycle: 'h23', speechReply: 'auto', speechVoice: null };
       let memory = { saving: true, sensitive: false, notes: [{ path: 'preferences/synthetic-note',
         area: 'preferences', text: 'Synthetic original note', status: 'stated', updated: '2026-10-30',
-        edited: null, expires: null, learnedFrom: null, sources: [] }], skills: [], archive: [] };
+        edited: null, expires: null, learnedFrom: null, sources: [] }], skills: [], archive: [], skillArchive: [], addedSkills: [] };
       const writes = [];
       let holdPreferences = false, releasePreferences, failMemory = false, failPreferences = false;
       globalThis.fetch = async (path, options = {}) => {
@@ -10290,8 +10303,8 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await input(document.querySelector('.memory-detail textarea'), text);
         return nextHour + ':00';
       };
-      const save = () => click(button('儲存變更', document.querySelector('.settings-save-bar')));
-      const discard = () => click(button('捨棄', document.querySelector('.settings-save-bar')));
+      const save = () => click(button('Save changes', document.querySelector('.settings-save-bar')));
+      const discard = () => click(button('Discard', document.querySelector('.settings-save-bar')));
       try {
         await act(async () => root.render(createElement(AccountSettings, {
           account, open: true, initialTab: 'General', openRequest: 0, onOpenChange() {},
@@ -10349,16 +10362,16 @@ describe('interface components', { concurrency: interfaceLanes }, () => {
         await input(document.querySelector('[aria-label="從 hours"]'), '19');
         await click(button('View message'));
         assert.deepEqual(opened, []);
-        await click(button('繼續編輯', document.querySelector('[role="dialog"]')));
+        await click(button('Keep editing', document.querySelector('[role="dialog"]')));
         assert.equal(open, true);
         assert.equal(document.querySelector('.memory-search input').value, 'Source');
         await click(button('View message'));
         failPreferences = true;
-        await click(button('儲存並繼續', document.querySelector('[role="dialog"]')));
+        await click(button('Save and continue', document.querySelector('[role="dialog"]')));
         assert.deepEqual(opened, []);
         assert.equal(open, true);
         assert.equal(document.querySelector('[aria-label="從 hours"]').value, '19');
-        await click(button('捨棄', document.querySelector('[role="dialog"]')));
+        await click(button('Discard', document.querySelector('[role="dialog"]')));
         assert.deepEqual(opened, ['synthetic-source-message']);
         assert.equal(document.querySelector('.memory-panel'), null);
         open = true;

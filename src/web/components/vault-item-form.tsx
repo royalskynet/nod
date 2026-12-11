@@ -67,11 +67,7 @@ function AuthenticatorKeyField({ saved, disabled }: { saved: boolean; disabled: 
           name="authenticatorKey"
           type="password"
           placeholder={
-            removing
-              ? '將被移除'
-              : saved
-                ? '留空表示維持目前值'
-                : '設定用金鑰或 otpauth:// 連結'
+            removing ? '將被移除' : saved ? '留空表示維持目前值' : '設定用金鑰或 otpauth:// 連結'
           }
           autoComplete="off"
           autoCapitalize="none"

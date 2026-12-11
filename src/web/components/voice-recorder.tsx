@@ -61,9 +61,7 @@ export function MicrophonePicker({
     restoreFocus: () => !currentlyDisabled.current,
     onOpened(popup) {
       focusMenuItem(
-        popup.querySelector<HTMLElement>(
-          '[aria-checked="true"], [aria-label="允許麥克風存取"]',
-        ),
+        popup.querySelector<HTMLElement>('[aria-checked="true"], [aria-label="允許麥克風存取"]'),
       );
       if (microphoneAccess && (!recorder.microphoneId || selected)) awaitSelected.current = false;
     },
@@ -456,20 +454,8 @@ export function VoiceRecorder({
             type="button"
             variant="ghost"
             size="icon"
-            aria-label={
-              preparing
-                ? '取消傳送'
-                : phase === 'requesting'
-                  ? '取消錄音'
-                  : '捨棄錄音'
-            }
-            title={
-              preparing
-                ? '取消傳送'
-                : phase === 'requesting'
-                  ? '取消錄音'
-                  : '捨棄錄音'
-            }
+            aria-label={preparing ? '取消傳送' : phase === 'requesting' ? '取消錄音' : '捨棄錄音'}
+            title={preparing ? '取消傳送' : phase === 'requesting' ? '取消錄音' : '捨棄錄音'}
             onClick={preparing ? onCancel : onDiscard}
             disabled={sending && !preparing}
           >
